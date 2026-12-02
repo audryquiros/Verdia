@@ -236,15 +236,21 @@ Las categorías deben tener colores semánticos consistentes en toda Verdia. El 
 
 | Categoría | Color | HEX |
 |---|---|---|
-| Alimentación | Verde oliva | `#6FAF7A` |
-| Transporte | Azul | `#5B8DEF` |
-| Vivienda | Verde azulado | `#3E9B8F` |
-| Servicios | Violeta | `#8B72D8` |
-| Salud | Coral | `#D96B6B` |
-| Compras | Naranja | `#E49A52` |
-| Entretenimiento | Morado | `#9A6DD7` |
-| Educación | Índigo | `#6574C4` |
-| Otros | Gris verdoso | `#7D8F86` |
+| Alimentación | Coral | `#D96845` |
+| Servicios | Dorado | `#D49A24` |
+| Transporte | Violeta | `#7658C7` |
+| Entretenimiento | Rosa | `#D9788E` |
+| Salud | Azul | `#4F8FC4` |
+| Hogar | Terracota | `#B87945` |
+| Salario | Azul | `#5876A8` |
+| Viajes | Naranja | `#E28A3B` |
+| Tecnología | Índigo | `#5876C9` |
+| Educación | Magenta | `#A65BB8` |
+| Emergencias | Rojo suave | `#D45C5C` |
+| Préstamos | Café | `#9A6247` |
+| Tarjetas | Azul grisáceo | `#5B7895` |
+| Vivienda | Violeta suave | `#8068B8` |
+| Otros | Gris neutro | `#7A7D85` |
 
 ### Deudas
 
@@ -287,15 +293,21 @@ Las metas utilizan una paleta propia, compatible con la identidad visual de Verd
 
 ```css
 :root {
-  --category-food: #6FAF7A;
-  --category-transport: #5B8DEF;
-  --category-housing: #3E9B8F;
-  --category-services: #8B72D8;
-  --category-health: #D96B6B;
-  --category-shopping: #E49A52;
-  --category-entertainment: #9A6DD7;
-  --category-education: #6574C4;
-  --category-other: #7D8F86;
+  --category-food: #D96845;
+  --category-services: #D49A24;
+  --category-transport: #7658C7;
+  --category-entertainment: #D9788E;
+  --category-health: #4F8FC4;
+  --category-home: #B87945;
+  --category-salary: #5876A8;
+  --category-travel: #E28A3B;
+  --category-technology: #5876C9;
+  --category-education: #A65BB8;
+  --category-emergency: #D45C5C;
+  --category-loans: #9A6247;
+  --category-cards: #5B7895;
+  --category-housing: #8068B8;
+  --category-other: #7A7D85;
 
   --goal-travel: #5B9BD5;
   --goal-emergency: #6FAF7A;
