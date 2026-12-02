@@ -4,42 +4,92 @@ import SectionCard from '../../components/SectionCard/SectionCard.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import MovementRow from '../../components/MovementRow/MovementRow.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
-import DatePicker from '../../components/DatePicker/DatePicker.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
 import '../SimplePage.css';
 import './Movements.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
 
-const periods = ['Noviembre de 2026','Octubre de 2026','Septiembre de 2026','Agosto de 2026','Julio de 2026','Junio de 2026','Mayo de 2026','Abril de 2026','Marzo de 2026','Febrero de 2026','Enero de 2026'];
+function formatPeriod(year, month) {
+  return new Date(year, month, 1).toLocaleDateString('es-CR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+}
+
+function getCurrentPeriod() {
+  const now = new Date();
+  return formatPeriod(now.getFullYear(), now.getMonth());
+}
+
+function getPeriodOptions(movements) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const currentYearMonthsWithData = new Set(
+    movements
+      .filter((item) => new Date(`${item.date}T12:00:00`).getFullYear() === currentYear)
+      .map((item) => new Date(`${item.date}T12:00:00`).getMonth())
+  );
+  const options = [];
+  for (let month = currentMonth; month >= 0; month -= 1) options.push(formatPeriod(currentYear, month));
+
+  if (currentYearMonthsWithData.size >= 3) {
+    const previousYear = currentYear - 1;
+    for (let month = 11; month >= 0; month -= 1) options.push(formatPeriod(previousYear, month));
+  }
+
+  return options;
+}
 const categories = ['Alimentación','Transporte','Servicios','Entretenimiento','Salud','Hogar','Salario','Otros'];
 const typeOptions = [
   { value: 'expense', label: 'Gasto' },
   { value: 'income', label: 'Ingreso' },
   { value: 'transfer', label: 'Transferencia' },
-  { value: 'card_expense', label: 'Gasto con tarjeta' },
-  { value: 'debt_received', label: 'Préstamo recibido' },
-  { value: 'debt_given', label: 'Préstamo dado' },
+  { value: 'goal_contribution', label: 'Aporte a meta' },
+  { value: 'goal_withdrawal', label: 'Retiro de meta' },
   { value: 'debt_collection', label: 'Cobro de deuda' },
-  { value: 'debt_payment', label: 'Pago de deuda o tarjeta' },
+  { value: 'debt_payment', label: 'Pago de deuda' },
+  { value: 'card_payment', label: 'Pago de tarjeta' },
   { value: 'adjustment', label: 'Ajuste de saldo' },
 ];
 const categoryOptions = categories.map((item) => ({ value: item, label: item }));
 const currencyOptions = [{ value: 'CRC', label: 'CRC — Colones' }, { value: 'USD', label: 'USD — Dólares' }];
 const statusOptions = [{ value: 'confirmed', label: 'Confirmado · afecta tu balance' }, { value: 'planned', label: 'Planificado · no cambia tu balance' }];
 const iconMap = { Alimentación: ShoppingBag, Servicios: ReceiptText, Transporte: Car, Salario: ArrowDownLeft };
-const emptyForm = { date: new Date().toISOString().slice(0, 10), name: '', category: 'Alimentación', type: 'expense', amount: '', currency: 'CRC', status: 'confirmed', originAccountId: '', destinationAccountId: '', cardId: '' };
+const getLocalDateISO = () => {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+};
+const paymentMethodOptions = [
+  { value: 'account', label: 'Cuenta bancaria / efectivo' },
+  { value: 'debit_card', label: 'Tarjeta de débito' },
+  { value: 'credit_card', label: 'Tarjeta de crédito' },
+  { value: 'sinpe', label: 'SINPE Móvil' },
+  { value: 'bank_transfer', label: 'Transferencia bancaria' },
+  { value: 'other', label: 'Otro' },
+];
+const emptyForm = { date: getLocalDateISO(), name: '', category: 'Alimentación', type: 'expense', amount: '', currency: 'CRC', status: 'confirmed', originAccountId: '', destinationAccountId: '', cardId: '', goalId: '', debtId: '', paymentMethod: 'account' };
 
-function requiresOrigin(type) { return ['expense','transfer','debt_given','debt_payment','adjustment'].includes(type); }
-function requiresDestination(type) { return ['income','transfer','debt_received','debt_collection','adjustment'].includes(type); }
-function requiresCard(type) { return type === 'card_expense' || type === 'debt_payment'; }
+function requiresOrigin(type, paymentMethod = 'account') {
+  if (type === 'expense') return paymentMethod !== 'credit_card';
+  return ['transfer','goal_contribution','debt_payment','card_payment','adjustment'].includes(type);
+}
+function requiresDestination(type) { return ['income','transfer','goal_withdrawal','debt_collection','adjustment'].includes(type); }
+function requiresCard(type, paymentMethod = '') { return type === 'card_payment' || (type === 'expense' && paymentMethod === 'credit_card'); }
+function requiresGoal(type) { return ['goal_contribution', 'goal_withdrawal'].includes(type); }
+function requiresDebt(type) { return ['debt_collection', 'debt_payment'].includes(type); }
+
 
 export default function Movements() {
   const { data, addMovement, updateMovement, confirmMovement, cancelMovement } = useFinanceData();
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
-  const [period, setPeriod] = useState('Noviembre de 2026');
+  const [period, setPeriod] = useState(getCurrentPeriod);
+  const periods = useMemo(() => getPeriodOptions(data.movements), [data.movements]);
+
+  useEffect(() => {
+    if (!periods.includes(period)) setPeriod(getCurrentPeriod());
+  }, [periods, period]);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [feedback, setFeedback] = useState(null);
@@ -47,7 +97,18 @@ export default function Movements() {
   const feedbackTimer = useRef(null);
 
   const accountOptions = (data.accounts || []).filter((account) => !account.archived).map((account) => ({ value: account.id, label: `${account.name} · ${account.currency}` }));
-  const cardOptions = (data.cards || []).map((card) => ({ value: card.id, label: `${card.marca} ·•••• ${card.ultimosCuatro}` }));
+  const availableTypeOptions = useMemo(() => typeOptions.filter((option) => {
+    if (option.value === 'debt_payment') return (data.debts || []).some((debt) => debt.direction === 'owed' && Number(debt.remaining || 0) > 0);
+    if (option.value === 'debt_collection') return (data.debts || []).some((debt) => debt.direction === 'receivable' && Number(debt.remaining || 0) > 0);
+    if (option.value === 'card_payment') return (data.cards || []).some((card) => String(card.tipo || '').toLowerCase() === 'crédito');
+    return true;
+  }), [data.debts, data.cards]);
+  const cardOptions = (data.cards || []).filter((card) => String(card.tipo || '').toLowerCase() === 'crédito').map((card) => ({ value: card.id, label: `${card.marca} · •••• ${card.ultimosCuatro}` }));
+  const debtPaymentOptions = (data.debts || []).filter((debt) => debt.direction === 'owed').map((debt) => ({ value: debt.id, label: `${debt.title} · Yo debo` }));
+  const debtCollectionOptions = (data.debts || []).filter((debt) => debt.direction === 'receivable').map((debt) => ({ value: debt.id, label: `${debt.title} · Me deben` }));
+  const debtOptionsByType = form.type === 'debt_payment' ? debtPaymentOptions : debtCollectionOptions;
+  const goalOptions = (data.goals || []).map((goal) => ({ value: goal.id, label: `${goal.title} · ${goal.currency}` }));
+  const debtOptions = (data.debts || []).map((debt) => ({ value: debt.id, label: `${debt.title} · ${debt.direction === 'owed' ? 'Yo debo' : 'Me deben'}` }));
 
   const visible = useMemo(() => data.movements.filter((item) => {
     const matchesType = filter === 'all' || (filter === 'income' ? item.type === 'income' : filter === 'expense' ? ['expense','card_expense'].includes(item.type) : item.type === filter);
@@ -95,9 +156,16 @@ export default function Movements() {
 
   const submit = (event) => {
     event.preventDefault();
-    const payload = { ...form, amount: Number(form.amount) };
+    const payload = { ...form, amount: Number(form.amount), date: form.date || getLocalDateISO() };
     if (!payload.name.trim() || payload.amount <= 0) return;
     if (payload.type === 'transfer' && (!payload.originAccountId || !payload.destinationAccountId || payload.originAccountId === payload.destinationAccountId)) return;
+    if (payload.type === 'expense' && payload.paymentMethod === 'credit_card' && !payload.cardId) return;
+    if (payload.type === 'expense' && payload.paymentMethod !== 'credit_card' && !payload.originAccountId) return;
+    if (payload.type === 'card_payment' && (!payload.originAccountId || !payload.cardId)) return;
+    if (payload.type === 'debt_payment' && (!payload.originAccountId || !payload.debtId)) return;
+    if (payload.type === 'debt_collection' && (!payload.destinationAccountId || !payload.debtId)) return;
+    if (payload.type === 'goal_contribution' && (!payload.originAccountId || !payload.goalId)) return;
+    if (payload.type === 'goal_withdrawal' && (!payload.destinationAccountId || !payload.goalId)) return;
 
     const selectedAccountIds = [payload.originAccountId, payload.destinationAccountId].filter(Boolean);
     const openingWarnings = selectedAccountIds
@@ -115,7 +183,8 @@ export default function Movements() {
     setModal(null);
   };
 
-  const updateType = (type) => setForm((current) => ({ ...current, type, category: type === 'income' ? 'Salario' : current.category, originAccountId: '', destinationAccountId: '', cardId: '' }));
+  const updateType = (type) => setForm((current) => ({ ...current, type, category: type === 'income' ? 'Salario' : current.category, originAccountId: '', destinationAccountId: '', cardId: '', goalId: '', debtId: '', paymentMethod: type === 'expense' ? 'account' : current.paymentMethod }));
+  const updatePaymentMethod = (paymentMethod) => setForm((current) => ({ ...current, paymentMethod, originAccountId: '', cardId: '' }));
 
   return (
     <div className="simple-page movements-page">
@@ -209,13 +278,16 @@ export default function Movements() {
           <div className="form-grid">
             <div className="form-field"><label htmlFor="movement-name">Descripción</label><input id="movement-name" value={form.name} onChange={(e) => setForm({...form,name:e.target.value})} placeholder="Ej. Supermercado" required /></div>
             <div className="form-field"><label htmlFor="movement-amount">Monto</label><input id="movement-amount" type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({...form,amount:e.target.value})} placeholder="0" required /></div>
-            <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de movimiento" value={form.type} onChange={updateType} options={typeOptions} className="modal-select" /></div>
+            <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de movimiento" value={form.type} onChange={updateType} options={availableTypeOptions} className="modal-select" /></div>
             <div className="form-field"><label>Categoría</label><CustomSelect ariaLabel="Categoría del movimiento" value={form.category} onChange={(value) => setForm({...form,category:value})} options={categoryOptions} className="modal-select" /></div>
-            <div className="form-field"><label>Fecha</label><DatePicker value={form.date} onChange={(value) => setForm({...form,date:value})} /></div>
+            <div className="form-field"><label>Fecha</label><div className="movement-date-readonly" aria-label="Fecha del movimiento">{new Date(`${form.date}T12:00:00`).toLocaleDateString('es-CR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div></div>
             <div className="form-field"><label>Moneda</label><CustomSelect ariaLabel="Moneda del movimiento" value={form.currency} onChange={(value) => setForm({...form,currency:value})} options={currencyOptions} className="modal-select" /></div>
-            {requiresOrigin(form.type) && <div className="form-field"><label>Cuenta origen</label><CustomSelect ariaLabel="Cuenta origen" value={form.originAccountId} onChange={(value) => setForm({...form,originAccountId:value})} options={accountOptions} className="modal-select" /></div>}
+            {form.type === 'expense' && <div className="form-field"><label>Método de pago</label><CustomSelect ariaLabel="Método de pago" value={form.paymentMethod} onChange={updatePaymentMethod} options={paymentMethodOptions} className="modal-select" /></div>}
+            {requiresOrigin(form.type, form.paymentMethod) && <div className="form-field"><label>{form.type === 'goal_contribution' || form.type === 'debt_payment' || form.type === 'card_payment' ? 'Cuenta origen' : 'Cuenta'}</label><CustomSelect ariaLabel="Cuenta origen" value={form.originAccountId} onChange={(value) => setForm({...form,originAccountId:value})} options={accountOptions} className="modal-select" /></div>}
             {requiresDestination(form.type) && <div className="form-field"><label>Cuenta destino</label><CustomSelect ariaLabel="Cuenta destino" value={form.destinationAccountId} onChange={(value) => setForm({...form,destinationAccountId:value})} options={accountOptions} className="modal-select" /></div>}
-            {requiresCard(form.type) && <div className="form-field"><label>Tarjeta</label><CustomSelect ariaLabel="Tarjeta relacionada" value={form.cardId} onChange={(value) => setForm({...form,cardId:value})} options={cardOptions} className="modal-select" /></div>}
+            {requiresCard(form.type, form.paymentMethod) && <div className="form-field"><label>{form.type === 'card_payment' ? 'Tarjeta de crédito' : 'Tarjeta de crédito utilizada'}</label><CustomSelect ariaLabel="Tarjeta de crédito" value={form.cardId} onChange={(value) => setForm({...form,cardId:value})} options={cardOptions} className="modal-select" /></div>}
+            {requiresGoal(form.type) && <div className="form-field"><label>Meta</label><CustomSelect ariaLabel="Meta relacionada" value={form.goalId} onChange={(value) => setForm({...form,goalId:value})} options={goalOptions} className="modal-select" /></div>}
+            {requiresDebt(form.type) && <div className="form-field"><label>{form.type === 'debt_payment' ? 'Deuda que debes' : 'Deuda que te deben'}</label><CustomSelect ariaLabel="Deuda relacionada" value={form.debtId} onChange={(value) => setForm({...form,debtId:value})} options={debtOptionsByType} className="modal-select" /></div>}
             <div className="form-field form-field-full"><label>Estado</label>{modal.mode === 'create' ? <CustomSelect ariaLabel="Estado del movimiento" value={form.status} onChange={(value) => setForm({...form,status:value})} options={statusOptions} className="modal-select" /> : <div className="movement-status-readonly">{form.status === 'planned' ? 'Planificado' : form.status === 'confirmed' ? 'Confirmado' : form.status === 'canceled' ? 'Cancelado' : 'Anulado'}</div>}
               <p className="movement-status-help">{form.status === 'confirmed' ? 'Se registra como ocurrido y sí se refleja en tu balance.' : 'Se guarda como esperado y no modifica tu balance hasta que lo confirmes.'}</p>
             </div>

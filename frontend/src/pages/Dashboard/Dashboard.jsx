@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Wallet, ArrowDown, ArrowUp, Target, BarChart3, Eye, EyeOff, ArrowLeftRight, DollarSign } from 'lucide-react';
+import { Wallet, ArrowDown, ArrowUp, Target, BarChart3, Eye, EyeOff, ArrowLeftRight, DollarSign, WalletCards } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getSession } from '../../services/auth.js';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
@@ -98,7 +98,7 @@ export default function Dashboard() {
           <div className="top-panels">
             <SectionCard title={<><BarChart3 className="summary-title-icon" size={16} strokeWidth={2.4} />Resumen del mes</>} action={<span className="dashboard-period-label">Confirmados</span>} className="summary-card">
               <div className="summary">
-                <DonutChart segments={donutSegments} />
+                <DonutChart value={formatMoney(summary.expenses, summary.baseCurrency)} segments={donutSegments} />
                 <div className="legend">
                   {categoryRows.map((item) => <Legend key={item.name} color={item.color} name={item.name} value={formatMoney(item.value, summary.baseCurrency)} percent={`${item.percent}%`} />)}
                   {!categoryRows.length && <div className="empty-summary">Todavía no hay gastos confirmados en este periodo.</div>}
@@ -141,7 +141,22 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="side-col"><VeraCard /></div>
+        <div className="side-col">
+          <section className="free-amount-card card" aria-label="Monto libre">
+            <div className="free-amount-head">
+              <div className="free-amount-icon"><WalletCards size={18} strokeWidth={2.2} /></div>
+              <div>
+                <strong>Monto libre</strong>
+                <span>Después de considerar compromisos, metas y tarjeta pendiente</span>
+              </div>
+            </div>
+            <div className="free-amount-values">
+              <div><small>Colones</small><strong>{formatMoney(summary.libreByCurrency?.CRC || 0, 'CRC')}</strong></div>
+              <div><small>Dólares</small><strong>{formatMoney(summary.libreByCurrency?.USD || 0, 'USD')}</strong></div>
+            </div>
+          </section>
+          <VeraCard />
+        </div>
       </div>
       <MobileBottomNav />
     </div>

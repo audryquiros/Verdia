@@ -1,44 +1,403 @@
 import { useEffect, useRef, useState } from 'react';
-import { Car, Gamepad2, Plus, Utensils, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Car, Gamepad2, LockKeyhole, Pencil, PiggyBank, Plus, SlidersHorizontal, Trash2, Utensils } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import ProgressBar from '../../components/ProgressBar/ProgressBar.jsx';
 import ViewSwitcher from '../../components/ViewSwitcher/ViewSwitcher.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
+import { calculateSummary, getCurrentPeriodKey } from '../../utils/financeCalculations.js';
 import '../SimplePage.css';
 import './Budgets.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
 
 const icons = { Alimentación: Utensils, Transporte: Car, Entretenimiento: Gamepad2 };
-const categoryOptions = ['Alimentación','Transporte','Entretenimiento','Salud','Hogar','Otros'].map((value) => ({ value, label: value }));
-const emptyForm = { name: 'Alimentación', limit: '' };
+const categoryOptions = ['Alimentación', 'Transporte', 'Entretenimiento', 'Salud', 'Hogar', 'Otros'].map((value) => ({ value, label: value }));
+const typeOptions = [
+  { value: 'FIJO', label: 'Fijo' },
+  { value: 'TEMPORAL', label: 'Temporal' },
+];
+const emptyForm = { name: 'Alimentación', limit: '', type: 'FIJO' };
 
-function BudgetIcon({ name }) { const Icon = icons[name] || Utensils; const visual = getCategoryColor(name); return <div className="budget-icon" style={{ background: visual.background, color: visual.color }} aria-hidden="true"><Icon size={19} strokeWidth={2}/></div>; }
-function toneFor(name){ return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'); }
+function BudgetIcon({ name }) {
+  const Icon = icons[name] || Utensils;
+  const visual = getCategoryColor(name);
+  return <div className="budget-icon" style={{ background: visual.background, color: visual.color }} aria-hidden="true"><Icon size={19} strokeWidth={2} /></div>;
+}
 
-export default function Budgets(){
-  const { data, summary, addBudget, updateBudget, removeBudget } = useFinanceData();
-  const [view,setView]=useState('cards'); const [modal,setModal]=useState(null); const [form,setForm]=useState(emptyForm);
-  const [pendingSave,setPendingSave]=useState(null); const [pendingDelete,setPendingDelete]=useState(null); const [feedback,setFeedback]=useState(null); const feedbackTimer=useRef(null);
-  useEffect(()=>()=>feedbackTimer.current&&clearTimeout(feedbackTimer.current),[]);
-  const openCreate=()=>{setForm(emptyForm);setModal({mode:'create'});};
-  const openEdit=(item)=>{setForm({name:item.name,limit:item.limit});setModal({mode:'edit',id:item.id});};
-  const submit=(e)=>{e.preventDefault(); const payload={...form,limit:Number(form.limit),currency:summary.baseCurrency}; if(!payload.name||payload.limit<=0)return; setPendingSave({ mode: modal.mode, id: modal.id, payload }); setModal(null); };
-  const showFeedback=(message,tone='success')=>{setFeedback({message,tone}); if(feedbackTimer.current)clearTimeout(feedbackTimer.current); feedbackTimer.current=setTimeout(()=>setFeedback(null),3200);};
-  const executeSave=()=>{if(!pendingSave)return; const {mode,id,payload}=pendingSave; if(mode==='create'){addBudget(payload);showFeedback(`El presupuesto de ${payload.name} fue creado correctamente.`);}else{updateBudget(id,payload);showFeedback(`El presupuesto de ${payload.name} fue actualizado correctamente.`);} setPendingSave(null);};
-  const requestDelete=(item)=>setPendingDelete({item});
-  const executeDelete=()=>{if(!pendingDelete)return; const name=pendingDelete.item.name; removeBudget(pendingDelete.item.id); setPendingDelete(null); showFeedback(`El presupuesto de ${name} fue eliminado correctamente.`);};
-  const items=data.budgets.map(item=>{
-    const spent=summary.spentByCategory[item.name] || 0;
-    const planned=summary.periodPlanned.filter((movement)=>movement.type==='expense'&&movement.category===item.name).reduce((sum,movement)=>sum+Number(movement.amount||0),0);
-    return {...item,spent,planned,value:item.limit?Math.min(100,Math.round((spent/item.limit)*100)):0,availableAfterPlanned:item.limit-spent-planned};
+function formatPeriod(period) {
+  const [year, month] = String(period).split('-').map(Number);
+  if (!year || !month) return period;
+  const label = new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function comparePeriods(a, b) {
+  return String(b).localeCompare(String(a));
+}
+
+function isCurrentPeriod(period) {
+  return period === getCurrentPeriodKey();
+}
+
+export default function Budgets() {
+  const { data, summary, addBudget, updateBudget, adjustBudget, removeBudget, ensureFixedBudgetsForPeriod } = useFinanceData();
+  const currentPeriod = getCurrentPeriodKey();
+  const availablePeriods = Array.from(new Set([currentPeriod, ...(data.budgets || []).map((item) => item.period).filter(Boolean)])).sort(comparePeriods);
+  const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod);
+  const [view, setView] = useState('cards');
+  const [modal, setModal] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [pendingSave, setPendingSave] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [pendingAdjustment, setPendingAdjustment] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [comparisonModal, setComparisonModal] = useState(null);
+  const feedbackTimer = useRef(null);
+
+  useEffect(() => {
+    if (!availablePeriods.includes(selectedPeriod)) setSelectedPeriod(currentPeriod);
+  }, [availablePeriods.join('|'), currentPeriod, selectedPeriod]);
+
+  useEffect(() => {
+    ensureFixedBudgetsForPeriod(selectedPeriod);
+  }, [selectedPeriod, ensureFixedBudgetsForPeriod]);
+
+  useEffect(() => () => feedbackTimer.current && clearTimeout(feedbackTimer.current), []);
+
+  const periodSummary = calculateSummary(data, selectedPeriod);
+  const selectedIsCurrent = isCurrentPeriod(selectedPeriod);
+  const selectedIsPast = selectedPeriod < currentPeriod;
+  const selectedIsFuture = selectedPeriod > currentPeriod;
+
+  const showFeedback = (message, tone = 'success') => {
+    setFeedback({ message, tone });
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = setTimeout(() => setFeedback(null), 3200);
+  };
+
+  const openCreate = () => {
+    setForm({ ...emptyForm });
+    setModal({ mode: 'create' });
+  };
+
+  const openEdit = (item) => {
+    if (!selectedIsFuture) return;
+    setForm({ name: item.name, limit: item.limit, type: item.type || 'FIJO' });
+    setModal({ mode: 'edit', id: item.id });
+  };
+
+  const openAdjustment = (item, suggestedLimit = '') => {
+    if (!selectedIsCurrent) return;
+    setPendingAdjustment({
+      item,
+      newLimit: suggestedLimit ? String(suggestedLimit) : '',
+      reason: 'Cambio del límite',
+      note: '',
+    });
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    const payload = {
+      name: form.name,
+      limit: Number(form.limit),
+      currency: summary.baseCurrency,
+      period: selectedPeriod,
+      type: form.type,
+      adjustments: modal.mode === 'edit' ? undefined : [],
+    };
+    if (!payload.name || payload.limit <= 0) return;
+    if (modal.mode === 'edit' && !payload.adjustments) delete payload.adjustments;
+    setPendingSave({ mode: modal.mode, id: modal.id, payload });
+    setModal(null);
+  };
+
+  const executeSave = () => {
+    if (!pendingSave) return;
+    const { mode, id, payload } = pendingSave;
+    if (mode === 'create') {
+      addBudget(payload);
+      showFeedback(`El presupuesto de ${payload.name} fue creado para ${formatPeriod(payload.period)}.`);
+    } else {
+      updateBudget(id, payload);
+      showFeedback(`El presupuesto de ${payload.name} fue actualizado correctamente.`);
+    }
+    setPendingSave(null);
+  };
+
+  const executeAdjustment = () => {
+    if (!pendingAdjustment) return;
+    const newLimit = Number(pendingAdjustment.newLimit);
+    if (!Number.isFinite(newLimit) || newLimit <= 0 || newLimit === Number(pendingAdjustment.item.limit)) return;
+    adjustBudget(pendingAdjustment.item.id, {
+      newLimit,
+      reason: pendingAdjustment.reason,
+      note: pendingAdjustment.note,
+    });
+    showFeedback(`El presupuesto de ${pendingAdjustment.item.name} fue ajustado de ${formatMoney(pendingAdjustment.item.limit, summary.baseCurrency)} a ${formatMoney(newLimit, summary.baseCurrency)}.`);
+    setPendingAdjustment(null);
+  };
+
+  const requestDelete = (item) => {
+    if (selectedIsPast) return;
+    setPendingDelete({ item });
+  };
+
+  const executeDelete = () => {
+    if (!pendingDelete) return;
+    const name = pendingDelete.item.name;
+    removeBudget(pendingDelete.item.id);
+    setPendingDelete(null);
+    showFeedback(`El presupuesto de ${name} fue eliminado correctamente.`);
+  };
+
+  const items = (data.budgets || [])
+    .filter((item) => item.period === selectedPeriod)
+    .map((item) => {
+      const spent = periodSummary.spentByCategory[item.name] || 0;
+      const planned = periodSummary.periodPlanned
+        .filter((movement) => movement.type === 'expense' && movement.category === item.name)
+        .reduce((sum, movement) => sum + Number(movement.amount || 0), 0);
+      return {
+        ...item,
+        spent,
+        planned,
+        value: item.limit ? Math.min(100, Math.round((spent / item.limit) * 100)) : 0,
+        availableAfterPlanned: item.limit - spent - planned,
+      };
+    });
+
+  const previousPeriodDate = new Date(Number(selectedPeriod.slice(0, 4)), Number(selectedPeriod.slice(5, 7)) - 2, 1);
+  const previousPeriod = `${previousPeriodDate.getFullYear()}-${String(previousPeriodDate.getMonth() + 1).padStart(2, '0')}`;
+  const previousSummary = calculateSummary(data, previousPeriod);
+  const comparisonItems = items.map((item) => {
+    const previousBudget = (data.budgets || []).find((budget) => budget.period === previousPeriod && budget.name === item.name);
+    const previousSpent = previousSummary.spentByCategory[item.name] || 0;
+    const previousLimit = previousBudget ? Number(previousBudget.limit) : null;
+    const previousSurplus = previousLimit !== null ? previousLimit - previousSpent : null;
+    return { ...item, previousBudget, previousSpent, previousLimit, previousSurplus };
   });
-  return <div className="simple-page budgets-page"><PageHeader action={<div className="budgets-page-actions"><button className="btn btn-primary" onClick={openCreate}><Plus size={16}/>Nuevo presupuesto</button><ViewSwitcher value={view} onChange={setView} ariaLabel="Vista de presupuestos" options={[{value:'cards',label:'Cards'},{value:'list',label:'Lista'}]}/></div>}/>
-    {view==='list'?<div className="budget-list card">{items.map(item=><article className="budget-list-item" style={{'--category-border': getCategoryColor(item.name).border}} key={item.id}><BudgetIcon name={item.name}/><div className="budget-list-content"><div className="budget-list-title-row"><h2>{item.name}</h2><div className="inline-actions"><button className="action-hover-button action-edit" onClick={()=>openEdit(item)} aria-label="Editar presupuesto"><Pencil size={15}/><span>Editar</span></button><button className="action-hover-button action-danger action-delete" onClick={()=>requestDelete(item)} aria-label="Eliminar presupuesto"><Trash2 size={15}/><span>Eliminar</span></button></div></div><div className="budget-list-values"><span>{formatMoney(item.spent)} de {formatMoney(item.limit)}</span><span>Disponible después de lo planificado: {formatMoney(item.availableAfterPlanned)}</span></div><div className="budget-list-progress"><ProgressBar value={item.value}/><strong className={item.value > 50 ? 'is-over-fill' : ''}>{item.value}%</strong></div></div></article>)}</div>:<div className="budget-grid">{items.map(item=><section className="budget-card card" style={{ '--category-border': getCategoryColor(item.name).border }} key={item.id}><div className="budget-card-top"><BudgetIcon name={item.name}/><div className="budget-card-title"><h2>{item.name}</h2><div className="budget-line"><span>{formatMoney(item.spent)} de {formatMoney(item.limit)}</span></div></div><div className="inline-actions"><button className="action-hover-button action-edit" onClick={()=>openEdit(item)} aria-label="Editar presupuesto"><Pencil size={15}/><span>Editar</span></button><button className="action-hover-button action-danger action-delete" onClick={()=>requestDelete(item)} aria-label="Eliminar presupuesto"><Trash2 size={15}/><span>Eliminar</span></button></div></div><div className="budget-progress"><ProgressBar value={item.value}/><strong className={item.value > 50 ? 'is-over-fill' : ''}>{item.value}%</strong></div><div className="budget-derived"><span>Planificado: {formatMoney(item.planned)}</span><strong>Disponible después de lo planificado: {formatMoney(item.availableAfterPlanned)}</strong></div></section>)}</div>}
-    {pendingSave&&<Modal size="small" title={pendingSave.mode==='create'?'Confirmar presupuesto':'Confirmar cambios'} description={pendingSave.mode==='create'?'Revisa los datos antes de crear este presupuesto.':'Revisa los cambios antes de actualizar este presupuesto.'} onClose={()=>setPendingSave(null)}><div className="budget-confirmation"><div className="budget-confirmation-summary"><strong>{pendingSave.payload.name}</strong><span>{formatMoney(pendingSave.payload.limit, summary.baseCurrency)}</span></div><p>{pendingSave.mode==='create'?'¿Quieres crear este presupuesto con este límite?':'¿Quieres guardar los cambios realizados en este presupuesto?'}</p><div className="modal-actions budget-confirmation-actions"><button type="button" className="btn btn-outline" onClick={()=>setPendingSave(null)}>Volver</button><button type="button" className="btn btn-primary" onClick={executeSave}>{pendingSave.mode==='create'?'Crear presupuesto':'Guardar cambios'}</button></div></div></Modal>}
-      {pendingDelete&&<Modal size="small" title="Eliminar presupuesto" description="Esta acción eliminará el presupuesto seleccionado." onClose={()=>setPendingDelete(null)}><div className="budget-confirmation"><div className="budget-confirmation-summary budget-confirmation-summary--danger"><strong>{pendingDelete.item.name}</strong><span>{formatMoney(pendingDelete.item.limit, summary.baseCurrency)}</span></div><p>¿Confirmas que deseas eliminar este presupuesto? Esta acción no se puede deshacer desde esta pantalla.</p><div className="modal-actions budget-confirmation-actions"><button type="button" className="btn btn-outline" onClick={()=>setPendingDelete(null)}>Cancelar</button><button type="button" className="btn btn-danger" onClick={executeDelete}>Eliminar presupuesto</button></div></div></Modal>}
-      {feedback&&<div className={`budget-feedback budget-feedback--${feedback.tone}`} role="status" aria-live="polite"><span className="budget-feedback-icon">✓</span><span>{feedback.message}</span></div>}
-      {modal&&<Modal title={modal.mode==='create'?'Nuevo presupuesto':'Editar presupuesto'} description="Gastado se calcula únicamente con movimientos confirmados. Lo planificado se muestra aparte y no cambia tu balance." onClose={()=>setModal(null)}><form onSubmit={submit}><div className="form-grid"><div className="form-field"><label>Categoría</label><CustomSelect ariaLabel="Categoría del presupuesto" value={form.name} onChange={(value)=>setForm({...form,name:value})} options={categoryOptions} className="modal-select"/></div><div className="form-field"><label htmlFor="budget-limit">Límite</label><input id="budget-limit" type="number" min="0" value={form.limit} onChange={e=>setForm({...form,limit:e.target.value})} required/></div></div><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>setModal(null)}>Cancelar</button><button className="btn btn-primary">Guardar presupuesto</button></div></form></Modal>}
-  </div>;
+  const fixedSuggestions = comparisonItems.filter((item) => item.type === 'FIJO' && item.previousSurplus !== null && item.previousSurplus > 0 && !(item.adjustments || []).length);
+
+  const periodOptions = availablePeriods.map((period) => ({
+    value: period,
+    label: `${formatPeriod(period)}${period === currentPeriod ? ' · Actual' : ''}`,
+  }));
+
+  const comparisonPeriodOptions = availablePeriods.map((period) => ({
+    value: period,
+    label: formatPeriod(period),
+  }));
+
+  const comparisonBasePeriod = comparisonModal?.basePeriod || previousPeriod;
+  const comparisonCurrentPeriod = comparisonModal?.currentPeriod || selectedPeriod;
+  const comparisonBaseSummary = calculateSummary(data, comparisonBasePeriod);
+  const comparisonCurrentSummary = calculateSummary(data, comparisonCurrentPeriod);
+  const comparisonBudgetNames = Array.from(new Set([
+    ...(data.budgets || []).filter((budget) => budget.period === comparisonBasePeriod).map((budget) => budget.name),
+    ...(data.budgets || []).filter((budget) => budget.period === comparisonCurrentPeriod).map((budget) => budget.name),
+  ]));
+  const modalComparisonItems = comparisonBudgetNames.map((name) => {
+    const baseBudget = (data.budgets || []).find((budget) => budget.period === comparisonBasePeriod && budget.name === name);
+    const currentBudget = (data.budgets || []).find((budget) => budget.period === comparisonCurrentPeriod && budget.name === name);
+    const baseSpent = comparisonBaseSummary.spentByCategory[name] || 0;
+    const currentSpent = comparisonCurrentSummary.spentByCategory[name] || 0;
+    const baseLimit = baseBudget ? Number(baseBudget.limit) : null;
+    const currentLimit = currentBudget ? Number(currentBudget.limit) : null;
+    const baseDifference = baseLimit === null ? null : baseLimit - baseSpent;
+    const currentDifference = currentLimit === null ? null : currentLimit - currentSpent;
+    return { name, baseBudget, currentBudget, baseSpent, currentSpent, baseLimit, currentLimit, baseDifference, currentDifference };
+  });
+
+  const openComparison = () => {
+    setComparisonModal({ basePeriod: previousPeriod, currentPeriod: selectedPeriod });
+  };
+
+  return (
+    <div className="simple-page budgets-page">
+      <PageHeader action={
+        <div className="budgets-page-actions">
+          <div className="budgets-primary-actions">
+            <button className="btn btn-primary" onClick={openCreate}><Plus size={16} />Nuevo presupuesto</button>
+            <button className="btn btn-outline budget-compare-trigger" onClick={openComparison}><ArrowLeftRight size={16} />Comparar meses</button>
+          </div>
+          <ViewSwitcher value={view} onChange={setView} ariaLabel="Vista de presupuestos" options={[{ value: 'cards', label: 'Cards' }, { value: 'list', label: 'Lista' }]} />
+        </div>
+      } />
+
+      <section className="budget-period-bar card" aria-label="Periodo de presupuestos">
+        <div className="budget-period-copy">
+          <span>Periodo consultado</span>
+          <strong>{formatPeriod(selectedPeriod)}</strong>
+          {selectedIsPast && <small><LockKeyhole size={13} /> Solo lectura · historial conservado</small>}
+          {selectedIsCurrent && <small>Periodo actual · los cambios de límite se registran como ajustes</small>}
+          {selectedIsFuture && <small>Periodo futuro · puedes planificar y modificar este presupuesto</small>}
+        </div>
+        <CustomSelect ariaLabel="Periodo de presupuestos" value={selectedPeriod} onChange={setSelectedPeriod} options={periodOptions} className="budget-period-select" />
+      </section>
+
+      {!!fixedSuggestions.length && ( 
+        <section className="budget-suggestion card" aria-label="Sugerencias del periodo anterior">
+          <div className="budget-suggestion-icon" aria-hidden="true"><PiggyBank size={19} strokeWidth={2} /></div>
+          <div className="budget-suggestion-content">
+            <strong>Hay sobrantes del periodo anterior</strong>
+            <span>Tu presupuesto fijo se mantiene en {formatPeriod(selectedPeriod)}. Si quieres, puedes considerar el sobrante de {formatPeriod(previousPeriod)} al ajustar el nuevo límite.</span>
+            <div className="budget-suggestion-list">
+              {fixedSuggestions.map((item) => (
+                <div className="budget-suggestion-row" key={`suggestion-${item.id}`} style={{ '--category-accent': getCategoryColor(item.name).border, '--category-soft': getCategoryColor(item.name).background, '--category-text': getCategoryColor(item.name).color }}>
+                  <div className="budget-suggestion-category">
+                    <BudgetIcon name={item.name} />
+                    <span>{item.name}</span>
+                  </div>
+                  <div className="budget-suggestion-surplus">
+                    <small>Sobrante</small>
+                    <strong>Sobraron {formatMoney(item.previousSurplus, summary.baseCurrency)}</strong>
+                  </div>
+                  <button type="button" className="action-hover-button action-edit" onClick={() => selectedIsCurrent ? openAdjustment(item, Number(item.limit) + Number(item.previousSurplus || 0)) : openEdit(item)}>Revisar</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+
+
+      {!items.length ? (
+        <div className="budget-empty card">
+          <LockKeyhole size={22} />
+          <strong>No hay presupuestos para {formatPeriod(selectedPeriod)}</strong>
+          <span>{selectedIsPast ? 'Este periodo no tiene presupuestos registrados. Los periodos anteriores se conservan cuando existen datos.' : 'Puedes crear un presupuesto para este periodo.'}</span>
+          {!selectedIsPast && <button className="btn btn-primary" onClick={openCreate}><Plus size={16} />Crear presupuesto</button>}
+        </div>
+      ) : view === 'list' ? (
+        <div className="budget-list card">
+          {items.map((item) => (
+            <article className="budget-list-item" style={{ '--category-border': getCategoryColor(item.name).border }} key={item.id}>
+              <BudgetIcon name={item.name} />
+              <div className="budget-list-content">
+                <div className="budget-list-title-row">
+                  <div className="budget-name-group"><h2>{item.name}</h2><span className={`budget-type-badge budget-type-${item.type === 'TEMPORAL' ? 'temporary' : 'fixed'}`}>{item.type === 'TEMPORAL' ? 'Temporal' : 'Fijo'}</span></div>
+                  <div className="inline-actions">
+                    {selectedIsCurrent && <button className="action-hover-button action-adjust" onClick={() => openAdjustment(item)} aria-label={`Ajustar presupuesto de ${item.name}`}><SlidersHorizontal size={15} /><span>Ajustar</span></button>}
+                    {selectedIsFuture && <button className="action-hover-button action-edit" onClick={() => openEdit(item)} aria-label={`Editar presupuesto de ${item.name}`}><Pencil size={15} /><span>Editar</span></button>}
+                    {!selectedIsPast && <button className="action-hover-button action-danger action-delete" onClick={() => requestDelete(item)} aria-label={`Eliminar presupuesto de ${item.name}`}><Trash2 size={15} /><span>Eliminar</span></button>}
+                    {selectedIsPast && <span className="budget-locked-action"><LockKeyhole size={14} />Bloqueado</span>}
+                  </div>
+                </div>
+                <div className="budget-list-values"><span>{formatMoney(item.spent)} de {formatMoney(item.limit)}</span><span>Disponible después de lo planificado: {formatMoney(item.availableAfterPlanned)}</span></div>
+                <div className="budget-list-progress"><ProgressBar value={item.value} /><strong className={item.value > 50 ? 'is-over-fill' : ''}>{item.value}%</strong></div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="budget-grid">
+          {items.map((item) => (
+            <section className="budget-card card" style={{ '--category-border': getCategoryColor(item.name).border }} key={item.id}>
+              <div className="budget-card-top">
+                <BudgetIcon name={item.name} />
+                <div className="budget-card-title">
+                  <div className="budget-name-group"><h2>{item.name}</h2><span className={`budget-type-badge budget-type-${item.type === 'TEMPORAL' ? 'temporary' : 'fixed'}`}>{item.type === 'TEMPORAL' ? 'Temporal' : 'Fijo'}</span></div>
+                  <div className="budget-line"><span>{formatMoney(item.spent)} de {formatMoney(item.limit)}</span></div>
+                </div>
+                <div className="inline-actions">
+                  {selectedIsCurrent && <button className="action-hover-button action-adjust" onClick={() => openAdjustment(item)} aria-label={`Ajustar presupuesto de ${item.name}`}><SlidersHorizontal size={15} /><span>Ajustar</span></button>}
+                  {selectedIsFuture && <button className="action-hover-button action-edit" onClick={() => openEdit(item)} aria-label={`Editar presupuesto de ${item.name}`}><Pencil size={15} /><span>Editar</span></button>}
+                  {!selectedIsPast && <button className="action-hover-button action-danger action-delete" onClick={() => requestDelete(item)} aria-label={`Eliminar presupuesto de ${item.name}`}><Trash2 size={15} /><span>Eliminar</span></button>}
+                  {selectedIsPast && <span className="budget-locked-action"><LockKeyhole size={14} />Bloqueado</span>}
+                </div>
+              </div>
+              <div className="budget-progress"><ProgressBar value={item.value} /><strong className={item.value > 50 ? 'is-over-fill' : ''}>{item.value}%</strong></div>
+              <div className="budget-derived"><span>Planificado: {formatMoney(item.planned)}</span><strong>Disponible después de lo planificado: {formatMoney(item.availableAfterPlanned)}</strong></div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {comparisonModal && <Modal size="large" title="Comparar meses" description="Compara presupuesto y gasto por categoría entre dos periodos." onClose={() => setComparisonModal(null)}>
+        <div className="budget-comparison-modal">
+          <div className="budget-comparison-controls">
+            <div className="form-field">
+              <label>Periodo anterior</label>
+              <CustomSelect ariaLabel="Periodo anterior" value={comparisonBasePeriod} onChange={(value) => setComparisonModal((current) => ({ ...current, basePeriod: value }))} options={comparisonPeriodOptions} className="modal-select" />
+            </div>
+            <div className="budget-comparison-arrow-large" aria-hidden="true">→</div>
+            <div className="form-field">
+              <label>Periodo actual</label>
+              <CustomSelect ariaLabel="Periodo actual" value={comparisonCurrentPeriod} onChange={(value) => setComparisonModal((current) => ({ ...current, currentPeriod: value }))} options={comparisonPeriodOptions} className="modal-select" />
+            </div>
+          </div>
+
+          {!modalComparisonItems.length ? (
+            <div className="budget-comparison-empty">No hay presupuestos registrados en ninguno de los periodos seleccionados.</div>
+          ) : (
+            <div className="budget-comparison-grid">
+              {modalComparisonItems.map((item) => (
+                <div className="budget-comparison-item" key={`modal-comparison-${item.name}`}>
+                  <div className="budget-comparison-title"><BudgetIcon name={item.name} /><strong>{item.name}</strong></div>
+                  <div className="budget-comparison-values">
+                    <span><small>Presupuesto anterior</small><strong>{item.baseLimit === null ? '—' : formatMoney(item.baseLimit, summary.baseCurrency)}</strong></span>
+                    <span className="budget-comparison-arrow">→</span>
+                    <span><small>Presupuesto actual</small><strong>{item.currentLimit === null ? '—' : formatMoney(item.currentLimit, summary.baseCurrency)}</strong></span>
+                  </div>
+                  <div className="budget-comparison-spent">
+                    <span>Gastado: {formatMoney(item.baseSpent, summary.baseCurrency)} → {formatMoney(item.currentSpent, summary.baseCurrency)}</span>
+                    <span>
+                      {item.baseDifference === null ? 'Sin presupuesto anterior' : item.baseDifference >= 0 ? `Sobraron ${formatMoney(item.baseDifference, summary.baseCurrency)}` : `Exceso de ${formatMoney(Math.abs(item.baseDifference), summary.baseCurrency)}`}
+                      {' · '}
+                      {item.currentDifference === null ? 'Sin presupuesto actual' : item.currentDifference >= 0 ? `Sobraron ${formatMoney(item.currentDifference, summary.baseCurrency)}` : `Exceso de ${formatMoney(Math.abs(item.currentDifference), summary.baseCurrency)}`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Modal>}
+
+      {pendingSave && <Modal size="small" title={pendingSave.mode === 'create' ? 'Confirmar presupuesto' : 'Confirmar cambios'} description={pendingSave.mode === 'create' ? 'Revisa los datos antes de crear este presupuesto.' : 'Revisa los cambios antes de actualizar este presupuesto.'} onClose={() => setPendingSave(null)}>
+        <div className="budget-confirmation">
+          <div className="budget-confirmation-summary"><strong>{pendingSave.payload.name}</strong><span>{formatMoney(pendingSave.payload.limit, summary.baseCurrency)}</span></div>
+          <p>{pendingSave.mode === 'create' ? `Se guardará como presupuesto ${pendingSave.payload.type === 'TEMPORAL' ? 'temporal' : 'fijo'} para ${formatPeriod(pendingSave.payload.period)}.` : `Se actualizará el presupuesto ${pendingSave.payload.type === 'TEMPORAL' ? 'temporal' : 'fijo'} para ${formatPeriod(pendingSave.payload.period)}.`}</p>
+          <div className="modal-actions budget-confirmation-actions"><button type="button" className="btn btn-outline" onClick={() => setPendingSave(null)}>Volver</button><button type="button" className="btn btn-primary" onClick={executeSave}>{pendingSave.mode === 'create' ? 'Crear presupuesto' : 'Guardar cambios'}</button></div>
+        </div>
+      </Modal>}
+
+      {pendingAdjustment && <Modal size="small" title={`Ajustar presupuesto · ${pendingAdjustment.item.name}`} description="El ajuste conserva el límite anterior y registra el nuevo valor para mantener trazabilidad." onClose={() => setPendingAdjustment(null)}>
+        <form onSubmit={(event) => { event.preventDefault(); executeAdjustment(); }}>
+          <div className="budget-adjustment-grid">
+            <div className="adjustment-card"><div className="adjustment-card-label"><span>Límite vigente</span><span className="adjustment-label-badge adjustment-label-badge--calculated">VIGENTE</span></div><strong>{formatMoney(pendingAdjustment.item.limit, summary.baseCurrency)}</strong><small>Este es el límite vigente del presupuesto.</small></div>
+            <div className="adjustment-card adjustment-card--observed"><div className="adjustment-card-label"><span>Nuevo límite</span><span className="adjustment-label-badge adjustment-label-badge--real">PROPUESTA</span></div><input type="number" min="0" step="0.01" value={pendingAdjustment.newLimit} onChange={(event) => setPendingAdjustment({ ...pendingAdjustment, newLimit: event.target.value })} placeholder="Ingresa el nuevo límite" required /><small>Define el nuevo monto. Si vienes de una sugerencia, el valor considera el sobrante del periodo anterior.</small></div>
+          </div>
+          <div className="form-grid budget-adjustment-details">
+            <div className="form-field"><label>Motivo</label><CustomSelect ariaLabel="Motivo del ajuste de presupuesto" value={pendingAdjustment.reason} onChange={(value) => setPendingAdjustment({ ...pendingAdjustment, reason: value })} options={[{ value: 'Cambio del límite', label: 'Cambio del límite' }, { value: 'Corrección', label: 'Corrección' }, { value: 'Replanificación', label: 'Replanificación' }]} className="modal-select" /></div>
+            <div className="form-field form-field-full"><label htmlFor="budget-adjustment-note">Nota</label><input id="budget-adjustment-note" value={pendingAdjustment.note} onChange={(event) => setPendingAdjustment({ ...pendingAdjustment, note: event.target.value })} placeholder="Opcional: por qué cambiaste el límite" /></div>
+          </div>
+          <div className="budget-adjustment-impact"><span>Variación</span><strong>{formatMoney(Number(pendingAdjustment.newLimit || 0) - Number(pendingAdjustment.item.limit), summary.baseCurrency)}</strong></div>
+          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setPendingAdjustment(null)}>Cancelar</button><button type="submit" className="btn btn-primary" disabled={Number(pendingAdjustment.newLimit || 0) <= 0 || Number(pendingAdjustment.newLimit || 0) === Number(pendingAdjustment.item.limit)}>Confirmar ajuste</button></div>
+        </form>
+      </Modal>}
+
+      {pendingDelete && <Modal size="small" title="Eliminar presupuesto" description="Esta acción eliminará el presupuesto seleccionado." onClose={() => setPendingDelete(null)}>
+        <div className="budget-confirmation"><div className="budget-confirmation-summary budget-confirmation-summary--danger"><strong>{pendingDelete.item.name}</strong><span>{formatMoney(pendingDelete.item.limit, summary.baseCurrency)}</span></div><p>¿Confirmas que deseas eliminar este presupuesto? Esta acción no se puede deshacer desde esta pantalla.</p><div className="modal-actions budget-confirmation-actions"><button type="button" className="btn btn-outline" onClick={() => setPendingDelete(null)}>Cancelar</button><button type="button" className="btn btn-danger" onClick={executeDelete}>Eliminar presupuesto</button></div></div>
+      </Modal>}
+
+      {feedback && <div className={`budget-feedback budget-feedback--${feedback.tone}`} role="status" aria-live="polite"><span className="budget-feedback-icon">✓</span><span>{feedback.message}</span></div>}
+
+      {modal && <Modal title={modal.mode === 'create' ? 'Nuevo presupuesto' : 'Editar presupuesto'} description="Gastado se calcula únicamente con movimientos confirmados. Lo planificado se muestra aparte y no cambia tu balance." onClose={() => setModal(null)}>
+        <form onSubmit={submit}>
+          <div className="form-grid">
+            <div className="form-field"><label>Categoría</label><CustomSelect ariaLabel="Categoría del presupuesto" value={form.name} onChange={(value) => setForm({ ...form, name: value })} options={categoryOptions} className="modal-select" /></div>
+            <div className="form-field"><label htmlFor="budget-limit">Límite</label><input id="budget-limit" type="number" min="0" step="0.01" value={form.limit} onChange={(event) => setForm({ ...form, limit: event.target.value })} required /></div>
+            <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de presupuesto" value={form.type} onChange={(value) => setForm({ ...form, type: value })} options={typeOptions} className="modal-select" /></div>
+            <div className="form-field"><label>Periodo</label><div className="budget-form-period">{formatPeriod(selectedPeriod)}</div></div>
+          </div>
+          <p className="budget-type-help">Fijo: sirve como referencia para presupuestos recurrentes. Temporal: aplica solo a este periodo y no se considera una referencia para el siguiente.</p>
+          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-primary">Guardar presupuesto</button></div>
+        </form>
+      </Modal>}
+    </div>
+  );
 }

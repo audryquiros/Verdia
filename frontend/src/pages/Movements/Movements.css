@@ -924,3 +924,16 @@
     gap: 4px;
   }
 }
+
+.movement-date-readonly,
+.movement-status-readonly {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid #dfe6df;
+  border-radius: 14px;
+  background: #f3f6ef;
+  color: #26342b;
+  font-weight: 600;
+}
