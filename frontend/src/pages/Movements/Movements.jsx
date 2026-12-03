@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Plus, Search, ShoppingBag, ReceiptText, ArrowDownLeft, Car, Pencil, XCircle, Check, ArrowLeftRight, CreditCard, BarChart3 } from 'lucide-react';
 import SectionCard from '../../components/SectionCard/SectionCard.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
@@ -89,6 +90,7 @@ const typeOptions = [
   { value: 'goal_withdrawal', label: 'Retiro de meta' },
   { value: 'debt_collection', label: 'Cobro de deuda' },
   { value: 'debt_payment', label: 'Pago de deuda' },
+  { value: 'card_payment', label: 'Pago de tarjeta' },
   { value: 'adjustment', label: 'Ajuste de saldo' },
 ];
 const categoryOptions = categories.map((item) => ({ value: item, label: item }));
@@ -115,13 +117,16 @@ function requiresOrigin(type, paymentMethod = 'account') {
   return ['transfer','debt_payment','card_payment','adjustment'].includes(type);
 }
 function requiresDestination(type) { return ['income','transfer','goal_withdrawal','debt_collection','adjustment'].includes(type); }
-function requiresCard(type, paymentMethod = '') { return type === 'expense' && paymentMethod === 'credit_card'; }
+function requiresCard(type, paymentMethod = '') { return type === 'card_payment' || (type === 'expense' && paymentMethod === 'credit_card'); }
 function requiresGoal(type) { return ['goal_contribution', 'goal_withdrawal'].includes(type); }
 function requiresDebt(type) { return ['debt_collection', 'debt_payment'].includes(type); }
 
 
 export default function Movements() {
   const { data, addMovement, updateMovement, confirmMovement, cancelMovement } = useFinanceData();
+  const location = useLocation();
+  const navigationRequest = location.state || {};
+  const [cardFilterId, setCardFilterId] = useState(navigationRequest.cardId || '');
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -131,6 +136,29 @@ export default function Movements() {
   useEffect(() => {
     if (!periods.includes(period)) setPeriod(getCurrentPeriod());
   }, [periods, period]);
+  useEffect(() => {
+    if (navigationRequest.cardId) {
+      setCardFilterId(navigationRequest.cardId);
+      if (navigationRequest.cardPayment) {
+        const card = (data.cards || []).find((item) => item.id === navigationRequest.cardId);
+        if (card) {
+          setForm({
+            ...emptyForm,
+            name: `Pago de tarjeta: ${card.alias || card.banco || 'Tarjeta'}`,
+            type: 'card_payment',
+            cardId: card.id,
+            currency: card.moneda || 'CRC',
+            category: '',
+            status: 'confirmed',
+          });
+          setModal({ mode: 'create' });
+        }
+      } else {
+        setSearch('');
+      }
+      window.history.replaceState({}, document.title);
+    }
+  }, [navigationRequest.cardId, navigationRequest.cardPayment, data.cards]);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [feedback, setFeedback] = useState(null);
@@ -157,6 +185,7 @@ export default function Movements() {
     .map((account) => ({ value: account.id, label: `${account.name} · ${account.currency} · ${formatMoney(account.balance, account.currency)}` })),
   [accountBalances, form.currency]);
   const availableTypeOptions = useMemo(() => typeOptions.filter((option) => {
+    if (option.value === 'card_payment') return (data.cards || []).some((card) => String(card.tipo || '').toLowerCase() === 'crédito');
     if (option.value === 'debt_payment') return (data.debts || []).some((debt) => debt.direction === 'owed' && Number(debt.remaining || 0) > 0);
     if (option.value === 'debt_collection') return (data.debts || []).some((debt) => debt.direction === 'receivable' && Number(debt.remaining || 0) > 0);
     return true;
@@ -173,8 +202,9 @@ export default function Movements() {
     const q = search.trim().toLowerCase();
     const matchesSearch = !q || `${item.name} ${item.category}`.toLowerCase().includes(q);
     const matchesPeriod = !period || new Date(`${item.date}T12:00:00`).toLocaleDateString('es-CR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase()) === period;
-    return matchesType && matchesSearch && matchesPeriod;
-  }), [data.movements, filter, search, period]);
+    const matchesCard = !cardFilterId || item.cardId === cardFilterId;
+    return matchesType && matchesSearch && matchesPeriod && matchesCard;
+  }), [data.movements, filter, search, period, cardFilterId]);
   const comparison = useMemo(() => comparePeriodData(data.movements || [], period), [data.movements, period]);
 
   useEffect(() => () => { if (feedbackTimer.current) clearTimeout(feedbackTimer.current); }, []);
@@ -230,6 +260,7 @@ export default function Movements() {
     if (!payload.name.trim() || payload.amount <= 0) return;
     if (payload.type === 'transfer' && (!payload.originAccountId || !payload.destinationAccountId || payload.originAccountId === payload.destinationAccountId)) return;
     if (payload.type === 'expense' && payload.paymentMethod === 'credit_card' && !payload.cardId) return;
+    if (payload.type === 'card_payment' && (!payload.cardId || !payload.originAccountId)) return;
     if (payload.type === 'expense' && payload.paymentMethod !== 'credit_card' && !payload.originAccountId) return;
     if (payload.type === 'debt_payment' && (!payload.originAccountId || !payload.debtId)) return;
     if (payload.type === 'debt_collection' && (!payload.destinationAccountId || !payload.debtId)) return;
@@ -273,7 +304,7 @@ export default function Movements() {
   const updateType = (type) => setForm((current) => ({
     ...current,
     type,
-    category: type === 'income' ? 'Salario' : ['transfer', 'goal_contribution', 'goal_withdrawal', 'debt_payment', 'debt_collection', 'adjustment'].includes(type) ? '' : current.category,
+    category: type === 'income' ? 'Salario' : ['transfer', 'goal_contribution', 'goal_withdrawal', 'debt_payment', 'debt_collection', 'card_payment', 'adjustment'].includes(type) ? '' : current.category,
     originAccountId: '',
     destinationAccountId: '',
     cardId: '',
@@ -420,18 +451,18 @@ export default function Movements() {
                 <div className="movement-derived-field" aria-label="Categoría heredada de la meta">{data.goals.find((goal) => goal.id === form.goalId)?.category || 'Sin categoría'}</div>
               ) : ['debt_payment', 'debt_collection'].includes(form.type) && form.debtId ? (
                 <div className="movement-derived-field" aria-label="Categoría heredada de la deuda">{data.debts.find((debt) => debt.id === form.debtId)?.category || 'Sin categoría'}</div>
-              ) : ['transfer', 'adjustment'].includes(form.type) ? (
+              ) : ['transfer', 'adjustment', 'card_payment'].includes(form.type) ? (
                 <div className="movement-derived-field movement-derived-field--muted">No aplica</div>
               ) : (
                 <CustomSelect ariaLabel="Categoría del movimiento" value={form.category} onChange={(value) => setForm({...form,category:value})} options={categoryOptions} className="modal-select" />
               )}
             </div>
             <div className="form-field"><label>Fecha</label><div className="movement-date-readonly" aria-label="Fecha del movimiento">{new Date(`${form.date}T12:00:00`).toLocaleDateString('es-CR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div></div>
-            <div className="form-field"><label>Moneda</label><CustomSelect ariaLabel="Moneda del movimiento" value={form.currency} onChange={(value) => setForm((current) => ({ ...current, currency: value, originAccountId: '', destinationAccountId: '', cardId: '' }))} options={currencyOptions} className="modal-select" /></div>
+            <div className="form-field"><label>Moneda</label>{form.type === 'card_payment' ? <div className="movement-derived-field">{form.currency === 'USD' ? 'USD — Dólares' : 'CRC — Colones'}</div> : <CustomSelect ariaLabel="Moneda del movimiento" value={form.currency} onChange={(value) => setForm((current) => ({ ...current, currency: value, originAccountId: '', destinationAccountId: '', cardId: '' }))} options={currencyOptions} className="modal-select" />}</div>
             {form.type === 'expense' && <div className="form-field"><label>Método de pago</label><CustomSelect ariaLabel="Método de pago" value={form.paymentMethod} onChange={updatePaymentMethod} options={paymentMethodOptions} className="modal-select" /></div>}
             {requiresOrigin(form.type, form.paymentMethod) && form.type !== 'goal_contribution' && <div className="form-field"><label>{form.type === 'debt_payment' || form.type === 'card_payment' ? 'Cuenta origen' : 'Cuenta'}</label><CustomSelect ariaLabel="Cuenta origen" value={form.originAccountId} onChange={(value) => setForm({...form,originAccountId:value})} options={sourceAccountOptions} className="modal-select" /></div>}
             {requiresDestination(form.type) && form.type !== 'goal_withdrawal' && <div className="form-field"><label>Cuenta destino</label><CustomSelect ariaLabel="Cuenta destino" value={form.destinationAccountId} onChange={(value) => setForm({...form,destinationAccountId:value})} options={destinationAccountOptions} className="modal-select" /></div>}
-            {requiresCard(form.type, form.paymentMethod) && <div className="form-field form-field-full"><label>Tarjeta de crédito utilizada</label><CreditCardSelector cards={creditCards} value={form.cardId} onChange={(value) => setForm((current) => ({ ...current, cardId: value }))} /></div>}
+            {requiresCard(form.type, form.paymentMethod) && <div className="form-field form-field-full"><label>{form.type === 'card_payment' ? 'Tarjeta que vas a pagar' : 'Tarjeta de crédito utilizada'}</label><CreditCardSelector cards={creditCards} value={form.cardId} onChange={(value) => { const card = creditCards.find((item) => item.id === value); setForm((current) => ({ ...current, cardId: value, currency: card?.moneda || current.currency })); }} /></div>}
             {requiresGoal(form.type) && <><div className="form-field"><label>Meta</label><CustomSelect ariaLabel="Meta relacionada" value={form.goalId} onChange={updateGoal} options={goalOptions} className="modal-select" /></div><div className="form-field"><label>Cuenta asociada</label><div className="form-help">{data.goals.find((goal) => goal.id === form.goalId)?.accountId ? (data.accounts.find((account) => account.id === data.goals.find((goal) => goal.id === form.goalId)?.accountId)?.name || 'Cuenta') : 'Selecciona una meta con cuenta asociada'}</div></div></>}
             {requiresDebt(form.type) && <div className="form-field"><label>{form.type === 'debt_payment' ? 'Deuda que debes' : 'Deuda que te deben'}</label><CustomSelect ariaLabel="Deuda relacionada" value={form.debtId} onChange={updateDebt} options={debtOptionsByType} className="modal-select" /></div>}
             <div className="form-field form-field-full"><label>Estado</label>{modal.mode === 'create' ? <CustomSelect ariaLabel="Estado del movimiento" value={form.status} onChange={(value) => setForm({...form,status:value})} options={statusOptions} className="modal-select" /> : <div className="movement-status-readonly">{form.status === 'planned' ? 'Planificado' : form.status === 'confirmed' ? 'Confirmado' : form.status === 'canceled' ? 'Cancelado' : 'Anulado'}</div>}

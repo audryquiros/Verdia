@@ -27,6 +27,10 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: 18px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 42px;
 }
 
 .cards-page .card-format {
@@ -330,6 +334,28 @@
   font-size: 8px;
 }
 
+/* La vista Wallet ocupa el área disponible: la navegación del carrusel no depende del scroll de la página. */
+@media (min-width: 901px) {
+  .content:has(.cards-page) {
+    height: 100vh;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .shell-main:has(.cards-page) {
+    overflow: hidden;
+  }
+
+  .cards-page {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .cards-page .wallet-view {
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 900px) {
   .cards-page .cards-view {
     grid-template-columns: 1fr;
@@ -404,29 +430,38 @@
 .actions .icon-btn+.icon-btn{margin-left:0}
 
 /* Wallet carousel vertical: stack de tarjetas + panel lateral de información. */
+.cards-page .wallet-card-shell {
+  height: min(560px, calc(100vh - 210px));
+  min-height: 520px;
+  overflow: hidden;
+  align-items: stretch;
+}
+
 .cards-page .wallet-carousel {
-  display: grid;
-  grid-template-columns: minmax(480px, 1.08fr) minmax(360px, .92fr);
-  align-items: center;
-  gap: 42px;
-  min-height: 500px;
+  flex: 0 0 60%;
+  width: 60%;
+  min-width: 0;
   outline: none;
 }
 
 .cards-page .wallet-carousel__stack {
   position: relative;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 34px 44px;
+  padding: 28px 58px;
 }
 
 .cards-page .wallet-carousel__stage {
   position: relative;
-  width: min(100%, 500px);
-  height: 390px;
+  width: 100%;
+  max-width: 560px;
+  height: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -435,21 +470,21 @@
 .cards-page .wallet-carousel__card-slot {
   position: absolute;
   left: 50%;
-  width: min(100%, 500px);
-  transform: translateX(-50%);
   transition: transform 280ms ease, opacity 280ms ease, filter 280ms ease;
 }
 
 .cards-page .wallet-carousel__card-slot--active {
   z-index: 3;
   top: 50%;
+  width: min(100%, 460px);
   transform: translate(-50%, -50%);
 }
 
 .cards-page .wallet-carousel__card-slot--previous {
   z-index: 2;
-  top: 3px;
-  transform: translate(-50%, -50%) scale(.78);
+  top: 24px;
+  width: min(100%, 340px);
+  transform: translateX(-50%);
   opacity: .58;
   filter: saturate(.82);
   pointer-events: none;
@@ -457,8 +492,9 @@
 
 .cards-page .wallet-carousel__card-slot--next {
   z-index: 2;
-  bottom: 3px;
-  transform: translate(-50%, 50%) scale(.78);
+  bottom: 24px;
+  width: min(100%, 340px);
+  transform: translateX(-50%);
   opacity: .58;
   filter: saturate(.82);
   pointer-events: none;
@@ -487,8 +523,8 @@
   position: absolute;
   left: 50%;
   z-index: 5;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   transform: translateX(-50%);
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -511,12 +547,12 @@
   cursor: default;
 }
 
-.cards-page .wallet-carousel__arrow--up { top: 2px; }
-.cards-page .wallet-carousel__arrow--down { bottom: 2px; }
+.cards-page .wallet-carousel__arrow--up { top: 4px; }
+.cards-page .wallet-carousel__arrow--down { bottom: 4px; }
 
 .cards-page .wallet-carousel__indicator {
   position: absolute;
-  left: 2px;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -560,6 +596,8 @@
 }
 
 .cards-page .wallet-carousel__details {
+  flex: 1 1 40%;
+  width: 40%;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -586,7 +624,7 @@
   line-height: 1.1;
 }
 
-.cards-page .wallet-carousel__details .card-info__heading span {
+.cards-page .wallet-carousel__details .card-info__heading > div:first-child > span {
   display: block;
   margin-top: 6px;
   color: var(--muted);
@@ -1688,19 +1726,20 @@
 }
 
 
-@media (max-width: 560px) {
-  .cards-page .wallet-carousel {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    min-height: auto;
+@media (max-width: 900px) {
+  .cards-page .wallet-card-shell {
+    flex-direction: column;
   }
 
-  .cards-page .wallet-carousel__stack {
-    min-height: 470px;
-    padding: 34px 34px;
+  .cards-page .wallet-carousel,
+  .cards-page .wallet-carousel__stack,
+  .cards-page .wallet-carousel__details {
+    width: 100%;
+    flex-basis: auto;
   }
 
   .cards-page .wallet-carousel__details {
+    display: block;
     padding: 0 14px 18px;
   }
 }
@@ -1715,17 +1754,229 @@
     padding: 30px 20px;
   }
 
-  .cards-page .wallet-carousel__card-slot {
-    width: 100%;
+  .cards-page .wallet-carousel__card-slot--active {
+    width: min(100%, 420px);
   }
 
-  .cards-page .wallet-carousel__card-slot--active .credit-card,
-  .cards-page .wallet-card-shell .wallet-carousel__card-slot--active .credit-card {
-    min-height: 250px;
-    padding: 24px;
+  .cards-page .wallet-carousel__card-slot--previous,
+  .cards-page .wallet-carousel__card-slot--next {
+    width: min(100%, 310px);
   }
 
   .cards-page .wallet-carousel__indicator {
     left: 0;
   }
 }
+
+
+/* Ajuste del formulario de tarjeta: más espacio para moneda/fechas y saldos junto al selector de diseño. */
+.cards-page .card-derived-info--preview {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+.cards-page .card-derived-info--preview > div {
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cards-page .card-form-grid .modal-select {
+  width: 100%;
+}
+.cards-page .card-expiration-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.cards-page .card-preview-column {
+  display: flex;
+  flex-direction: column;
+}
+.cards-page .card-derived-info--preview {
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  .cards-page .card-derived-info--preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .cards-page .card-derived-info--preview {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Pulido del formulario: separación del resumen, tipo fijo y acciones con margen interior. */
+.cards-page .card-derived-info--preview {
+  margin-top: 28px;
+  margin-bottom: 8px;
+}
+
+.cards-page .card-type-fixed {
+  min-height: 54px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7faf6;
+  color: var(--graphite);
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.cards-page .card-type-fixed > span:first-child {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cards-page .card-type-fixed__note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cards-page.cards-modal.modal-large {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 44px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cards-page.cards-modal.modal-large .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.cards-page .card-modal-form {
+  width: 100%;
+  min-width: 0;
+}
+
+.cards-page .card-form-layout {
+  align-items: stretch;
+}
+
+.cards-page .card-info-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cards-page .card-form-layout .modal-actions {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: auto;
+  padding: 20px 14px 14px 0;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cards-page .card-form-layout .modal-actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .cards-page.cards-modal.modal-large {
+    max-height: 94vh;
+  }
+
+  .cards-page.cards-modal.modal-large .modal-body {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .cards-page .card-form-layout .modal-actions {
+    padding: 16px 4px 10px 0;
+    gap: 8px;
+  }
+}
+
+/* Tarjetas: aviso de privacidad en línea con el título para liberar altura. */
+.cards-page.cards-modal .modal-header {
+  align-items: center;
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+
+.cards-page.cards-modal .modal-header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 22px;
+}
+
+.cards-page.cards-modal .modal-header h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.cards-page.cards-modal .modal-header p {
+  margin: 0;
+  max-width: 460px;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.cards-page.cards-modal.modal-large .modal-body {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.cards-page .card-preview-heading {
+  margin-bottom: 10px;
+}
+
+.cards-page .card-form-section {
+  margin-bottom: 13px;
+}
+
+.cards-page .card-form-grid {
+  row-gap: 12px;
+}
+
+.cards-page .card-form-layout .modal-actions {
+  padding-top: 14px;
+  padding-bottom: 10px;
+}
+
+@media (max-width: 900px) {
+  .cards-page.cards-modal .modal-header > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cards-page.cards-modal .modal-header p {
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .cards-page.cards-modal .modal-header {
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+
+  .cards-page.cards-modal .modal-header h2 {
+    font-size: 20px;
+  }
+}
+
+
+.card-confirm-content > p { margin: 0; color: var(--graphite, #26342b); line-height: 1.6; }
+.card-confirm-content .modal-actions { margin-top: 22px; }
