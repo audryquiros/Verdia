@@ -23,7 +23,8 @@
 }
 
 .cards-page .wallet-card-shell {
-  max-width: 980px;
+  width: 100%;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 18px;
 }
@@ -41,7 +42,8 @@
 .cards-page .credit-card {
   position: relative;
   overflow: hidden;
-  min-height: 292px;
+  aspect-ratio: 1.78 / 1;
+  min-height: 0;
   border-radius: 18px;
   padding: 30px;
   display: flex;
@@ -53,7 +55,7 @@
 }
 
 .cards-page .wallet-card-shell .credit-card {
-  min-height: 300px;
+  min-height: 0;
 }
 
 .cards-page .credit-card__decoration {
@@ -399,52 +401,108 @@
     justify-content: center;
   }
 }
-.actions .icon-btn{margin-left:auto}.actions .icon-btn+.icon-btn{margin-left:0}
+.actions .icon-btn+.icon-btn{margin-left:0}
 
-/* Wallet carousel: cada tarjeta conserva su marca pero tiene una identidad visual propia. */
+/* Wallet carousel vertical: stack de tarjetas + panel lateral de información. */
 .cards-page .wallet-carousel {
-  position: relative;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  grid-template-columns: minmax(480px, 1.08fr) minmax(360px, .92fr);
   align-items: center;
-  gap: 12px;
+  gap: 42px;
+  min-height: 500px;
+  outline: none;
 }
 
-.cards-page .wallet-carousel__viewport {
+.cards-page .wallet-carousel__stack {
+  position: relative;
   min-width: 0;
-  overflow: hidden;
-  border-radius: 18px;
-}
-
-.cards-page .wallet-carousel__track {
   display: flex;
-  transition: transform 360ms cubic-bezier(.2,.8,.2,1);
-  will-change: transform;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 34px 44px;
 }
 
-.cards-page .wallet-carousel__slide {
-  flex: 0 0 100%;
-  min-width: 0;
+.cards-page .wallet-carousel__stage {
+  position: relative;
+  width: min(100%, 500px);
+  height: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cards-page .wallet-carousel__card-slot {
+  position: absolute;
+  left: 50%;
+  width: min(100%, 500px);
+  transform: translateX(-50%);
+  transition: transform 280ms ease, opacity 280ms ease, filter 280ms ease;
+}
+
+.cards-page .wallet-carousel__card-slot--active {
+  z-index: 3;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cards-page .wallet-carousel__card-slot--previous {
+  z-index: 2;
+  top: 3px;
+  transform: translate(-50%, -50%) scale(.78);
+  opacity: .58;
+  filter: saturate(.82);
+  pointer-events: none;
+}
+
+.cards-page .wallet-carousel__card-slot--next {
+  z-index: 2;
+  bottom: 3px;
+  transform: translate(-50%, 50%) scale(.78);
+  opacity: .58;
+  filter: saturate(.82);
+  pointer-events: none;
+}
+
+.cards-page .wallet-carousel__card-slot--previous .credit-card,
+.cards-page .wallet-carousel__card-slot--next .credit-card {
+  min-height: 0;
+  padding: 22px;
+}
+
+.cards-page .wallet-carousel__card-slot--previous .credit-card__number,
+.cards-page .wallet-carousel__card-slot--next .credit-card__number {
+  font-size: 1.45rem;
+}
+
+.cards-page .wallet-carousel__card-slot--previous .credit-card__chip,
+.cards-page .wallet-carousel__card-slot--next .credit-card__chip {
+  top: 54px;
+  left: 22px;
+  transform: scale(.78);
+  transform-origin: top left;
 }
 
 .cards-page .wallet-carousel__arrow {
-  width: 42px;
-  height: 42px;
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
   border: 1px solid var(--line);
   border-radius: 50%;
   background: #fff;
   color: var(--graphite);
   display: grid;
   place-items: center;
-  font-size: 28px;
-  line-height: 1;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(38,52,43,.08);
   transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
 }
 
 .cards-page .wallet-carousel__arrow:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateX(-50%) scale(1.04);
   box-shadow: 0 11px 22px rgba(38,52,43,.12);
 }
 
@@ -453,23 +511,34 @@
   cursor: default;
 }
 
-.cards-page .wallet-carousel__meta {
+.cards-page .wallet-carousel__arrow--up { top: 2px; }
+.cards-page .wallet-carousel__arrow--down { bottom: 2px; }
+
+.cards-page .wallet-carousel__indicator {
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 12px 0 2px;
+  gap: 9px;
+  min-width: 46px;
+  padding: 10px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: rgba(255,255,255,.76);
 }
 
 .cards-page .wallet-carousel__counter {
   color: var(--muted);
-  font-size: 11px;
-  min-width: 52px;
-  text-align: center;
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 .cards-page .wallet-carousel__dots {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
 }
@@ -482,12 +551,78 @@
   border-radius: 999px;
   background: #cdd8d0;
   cursor: pointer;
-  transition: width .18s ease, background .18s ease;
+  transition: height .18s ease, background .18s ease;
 }
 
 .cards-page .wallet-carousel__dot.is-active {
-  width: 22px;
-  background: #285e45;
+  height: 20px;
+  background: var(--forest);
+}
+
+.cards-page .wallet-carousel__details {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 24px 28px 24px 0;
+}
+
+.cards-page .wallet-carousel__details .card-info {
+  width: 100%;
+  padding: 0;
+}
+
+.cards-page .wallet-carousel__details .card-info__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 22px;
+}
+
+.cards-page .wallet-carousel__details .card-info__heading h3 {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.cards-page .wallet-carousel__details .card-info__heading span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cards-page .wallet-carousel__details .card-info__tools {
+  display: flex;
+  gap: 8px;
+}
+
+.cards-page .wallet-carousel__details .card-info__tools .icon-btn {
+  margin-left: 0;
+}
+
+.cards-page .wallet-carousel__details .card-info::before {
+  content: attr(data-card-title);
+}
+
+.cards-page .wallet-carousel__details .card-info__rows {
+  border-top: 1px solid var(--line);
+}
+
+.cards-page .wallet-carousel__details .detail-row {
+  min-height: 58px;
+  font-size: 14px;
+}
+
+.cards-page .wallet-carousel__details .actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.cards-page .wallet-carousel__details .actions .btn {
+  min-width: 0;
 }
 
 /* Variantes visuales únicas. La marca no determina el diseño completo. */
@@ -1550,4 +1685,47 @@
   padding: 24px;
   color: var(--muted);
   font-size: 11px;
+}
+
+
+@media (max-width: 560px) {
+  .cards-page .wallet-carousel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    min-height: auto;
+  }
+
+  .cards-page .wallet-carousel__stack {
+    min-height: 470px;
+    padding: 34px 34px;
+  }
+
+  .cards-page .wallet-carousel__details {
+    padding: 0 14px 18px;
+  }
+}
+
+@media (max-width: 650px) {
+  .cards-page .wallet-carousel__stage {
+    height: 350px;
+  }
+
+  .cards-page .wallet-carousel__stack {
+    min-height: 420px;
+    padding: 30px 20px;
+  }
+
+  .cards-page .wallet-carousel__card-slot {
+    width: 100%;
+  }
+
+  .cards-page .wallet-carousel__card-slot--active .credit-card,
+  .cards-page .wallet-card-shell .wallet-carousel__card-slot--active .credit-card {
+    min-height: 250px;
+    padding: 24px;
+  }
+
+  .cards-page .wallet-carousel__indicator {
+    left: 0;
+  }
 }

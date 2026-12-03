@@ -43,6 +43,8 @@ Nunca se muestran ni almacenan número completo, CVV o PIN.
 
 - El usuario selecciona el banco desde una lista de bancos habituales de Costa Rica o `Otro`.
 - El usuario selecciona la marca y el diseño visual de Verdia.
+- En la vista Wallet, las tarjetas se presentan como un carrusel vertical tipo stack: la tarjeta activa es protagonista y las tarjetas anterior/siguiente aparecen parcialmente arriba y abajo.
+- La información financiera de la tarjeta activa se muestra en un panel lateral; las flechas verticales y el indicador `n de total` permiten navegar. El carrusel también admite rueda/trackpad en escritorio y conserva una disposición responsive.
 - El usuario registra únicamente los últimos cuatro dígitos y los datos financieros necesarios.
 - No se solicita ni almacena el número completo de tarjeta.
 - El formulario es exclusivamente para tarjetas de crédito.
