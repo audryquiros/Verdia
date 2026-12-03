@@ -19,6 +19,7 @@ export default function MovementRow({
   icon,
   categoryTone,
   categoryVisual,
+  currency = 'CRC',
   actions = null,
 }) {
   const income = type === 'income';
@@ -29,7 +30,7 @@ export default function MovementRow({
   if (compact) {
     return (
       <div className={`movement-row movement-row--compact ${income ? 'is-income' : ''}`}>
-        <div className={`movement-icon ${income ? 'income' : ''}`} style={!income && categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
+        <div className={`movement-icon ${income ? 'income' : ''}`} style={categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
           <Icon size={15} />
         </div>
         <div className="movement-info">
@@ -37,7 +38,7 @@ export default function MovementRow({
           <span>{category}</span>
         </div>
         <div className={`movement-meta ${income ? 'income' : ''}`}>
-          <strong className={`movement-amount ${income ? 'income' : ''}`}>{income ? '+' : ''}{amount}</strong>
+          <strong className={`movement-amount ${income ? 'income' : ''} ${categoryVisual ? 'movement-amount--category' : ''} ${currency === 'USD' ? 'movement-amount--usd' : ''}`} style={categoryVisual ? { color: categoryVisual.color } : undefined}>{income ? '+' : ''}{amount}</strong>
           <span>{date}</span>
         </div>
       </div>
@@ -49,7 +50,7 @@ export default function MovementRow({
       <span className="movement-date" role="cell">{date}</span>
 
       <div className="movement-description" role="cell">
-        <div className={`movement-icon ${income ? 'income' : ''}`} style={!income && categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
+        <div className={`movement-icon ${income ? 'income' : ''}`} style={categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
           <Icon size={18} />
         </div>
         <div className="movement-info">
@@ -59,7 +60,7 @@ export default function MovementRow({
       </div>
 
       <div className="movement-category" role="cell">
-        <span className={`category-badge category-badge--${tone}`} style={!income && categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
+        <span className={`category-badge category-badge--${tone}`} style={categoryVisual ? { background: categoryVisual.background, color: categoryVisual.color } : undefined}>
           <Icon size={15} />
         </span>
         <span>{category}</span>
@@ -70,7 +71,11 @@ export default function MovementRow({
         <span>{statusLabel}</span>
       </div>
 
-      <strong className={`movement-amount ${income ? 'income' : ''}`} role="cell">
+      <strong
+        className={`movement-amount ${income ? 'income' : ''} ${categoryVisual ? 'movement-amount--category' : ''} ${currency === 'USD' ? 'movement-amount--usd' : ''}`}
+        role="cell"
+        style={categoryVisual ? { color: categoryVisual.color } : undefined}
+      >
         {income ? '+' : '-'}{amount}
       </strong>
 

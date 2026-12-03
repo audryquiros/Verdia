@@ -12,7 +12,7 @@ import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.js
 import '../SimplePage.css';
 import './Accounts.css';
 
-const typeOptions = [
+const accountTypeOptions = [
   { value: 'bank', label: 'Cuenta bancaria' },
   { value: 'savings', label: 'Ahorros' },
   { value: 'cash', label: 'Efectivo' },
@@ -173,7 +173,7 @@ export default function Accounts() {
                 <article className="account-card account-card--archived" key={account.id}>
                   <div className="account-card-top"><span className="account-icon"><Icon size={19} /></span><span className="account-currency">{account.currency}</span></div>
                   <strong>{account.name}</strong>
-                  <span className="account-type">{typeOptions.find((item) => item.value === account.type)?.label || account.type}</span>
+                  <span className="account-type">{accountTypeOptions.find((item) => item.value === account.type)?.label || account.type}</span>
                   <div className="account-opening-meta"><span>Saldo inicial: {formatMoney(account.initialBalance, account.currency)}</span><span>Apertura: {formatOpeningDate(account.openingDate)}</span></div>
                   <div className="account-financial-row">
                     <div className="account-balance">{formatMoney(balance, account.currency)}</div>
@@ -188,7 +188,7 @@ export default function Accounts() {
               <article className={`account-card account-card--${account.type} ${account.currency === 'USD' ? 'account-card--usd' : ''}`} key={account.id}>
                 <div className="account-card-top"><span className="account-icon"><Icon size={19} /></span><span className="account-currency">{account.currency}</span></div>
                 <strong>{account.name}</strong>
-                <span className="account-type">{typeOptions.find((item) => item.value === account.type)?.label || account.type}</span>
+                <span className="account-type">{accountTypeOptions.find((item) => item.value === account.type)?.label || account.type}</span>
                 <div className="account-opening-meta"><span>Saldo inicial: {formatMoney(account.initialBalance, account.currency)}</span><span>Apertura: {formatOpeningDate(account.openingDate)}</span></div>
                 <div className="account-financial-row">
                   <div className="account-balance">{formatMoney(balance, account.currency)}</div>
@@ -213,7 +213,7 @@ export default function Accounts() {
           <form onSubmit={submit}>
             <div className="form-grid">
               <div className="form-field"><label htmlFor="account-name">Nombre</label><input id="account-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ej. BAC Principal" required /></div>
-              <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de cuenta" value={form.type} onChange={(value) => setForm({ ...form, type: value })} options={typeOptions} className="modal-select" /></div>
+              <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de cuenta" value={form.type} onChange={(value) => setForm({ ...form, type: value })} options={accountTypeOptions} className="modal-select" /></div>
               <div className="form-field"><label>Moneda</label>{modal.mode === 'edit' && modal.hasMovements ? <div className="movement-status-readonly">{form.currency === 'CRC' ? 'CRC — Colones' : 'USD — Dólares'}</div> : <CustomSelect ariaLabel="Moneda de la cuenta" value={form.currency} onChange={(value) => setForm({ ...form, currency: value })} options={currencyOptions} className="modal-select" />} {modal.mode === 'edit' && modal.hasMovements && <p className="account-form-help">La moneda está bloqueada porque esta cuenta ya tiene movimientos. Si fue creada con la moneda incorrecta, crea una cuenta nueva y archiva esta.</p>}</div>
               <div className="form-field"><label htmlFor="account-balance">Saldo inicial</label><input id="account-balance" type="number" min="0" step="0.01" value={form.initialBalance} disabled={modal.mode === 'edit' && modal.hasMovements} onChange={(e) => setForm({ ...form, initialBalance: e.target.value })} placeholder="0" required />{modal.mode === 'edit' && modal.hasMovements && <p className="account-form-help">El saldo inicial queda bloqueado. Si necesitas corregirlo, usa Ajustar saldo con el motivo «Corrección del saldo inicial».</p>}</div>
               <div className="form-field"><label>Fecha de apertura</label><DatePicker value={form.openingDate} onChange={(value) => setForm({ ...form, openingDate: value })} ariaLabel="Fecha de apertura de la cuenta" /><p className="account-form-help">Los movimientos anteriores a esta fecha mostrarán una advertencia porque pueden distorsionar el saldo.</p></div>

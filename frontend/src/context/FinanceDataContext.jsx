@@ -25,8 +25,8 @@ const initialData = {
     { id: 'b3', name: 'Entretenimiento', spent: 0, limit: 40000, currency: 'CRC', period: LEGACY_BUDGET_PERIOD, type: 'TEMPORAL', adjustments: [] },
   ],
   goals: [
-    { id: 'g1', title: 'Viaje a la playa', category: 'Viajes', target: 600000, saved: 360000, currency: 'CRC' },
-    { id: 'g2', title: 'Laptop', category: 'Tecnología', target: 600000, saved: 250000, currency: 'CRC' },
+    { id: 'g1', title: 'Viaje a la playa', category: 'Viajes', target: 600000, saved: 360000, accountId: 'a1', currency: 'CRC' },
+    { id: 'g2', title: 'Laptop', category: 'Tecnología', target: 600000, saved: 250000, accountId: 'a1', currency: 'CRC' },
   ],
   debts: [
     { id: 'd1', title: 'Préstamo personal', category: 'Préstamos', total: 850000, remaining: 493000, detail: 'Faltan 6 meses', direction: 'owed', currency: 'CRC' },
@@ -54,25 +54,73 @@ function loadData() {
     const savedMovements = saved.movements || initialData.movements;
     const latestMovementPeriod = [...savedMovements].filter((movement) => movement?.date).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]?.date;
     const legacyBudgetPeriod = latestMovementPeriod ? getPeriodKey(latestMovementPeriod) : LEGACY_BUDGET_PERIOD;
-    const legacyMovements = savedMovements.map((movement) => ({
+    let legacyMovements = savedMovements.map((movement) => ({
       ...movement,
       type: movement.type === 'card_expense' ? 'expense' : movement.type,
       paymentMethod: movement.type === 'card_expense' ? 'credit_card' : (movement.paymentMethod || undefined),
       originAccountId: movement.type === 'expense' && movement.paymentMethod !== 'credit_card' ? (movement.originAccountId || 'a1') : movement.originAccountId,
       destinationAccountId: movement.type === 'income' ? (movement.destinationAccountId || 'a1') : movement.destinationAccountId,
     }));
-    const accounts = (saved.accounts || initialData.accounts).map((account) => ({
+    let accounts = (saved.accounts || initialData.accounts).map((account) => ({
       ...account,
       openingDate: inferOpeningDate(account, legacyMovements),
       archived: Boolean(account.archived),
     }));
+    let goals = (saved.goals || initialData.goals).map((goal) => ({
+      ...goal,
+      category: goal.category || 'Otros',
+      initialSaved: Number(goal.initialSaved ?? goal.saved ?? 0),
+    }));
+
+    // Migración local: las metas no crean cuentas propias.
+    // El Sobre queda asociado a una cuenta existente y su saldo se descuenta
+    // del saldo disponible de esa cuenta.
+    const legacyGoalAccountIds = new Set(
+      accounts.filter((account) => account.type === 'goal_sobre' || account.goalId).map((account) => account.id)
+    );
+    accounts = accounts.filter((account) => !legacyGoalAccountIds.has(account.id));
+
+    goals = goals.map((goal) => ({
+      ...goal,
+      accountId: goal.accountId || null,
+      sobreAccountId: undefined,
+    }));
+
+    // Migración: el saldo que una meta ya tenía guardado pasa a quedar
+    // respaldado por un movimiento de aporte. Así el progreso del Sobre
+    // queda reconstruible desde Movimientos y no depende de editar
+    // manualmente el campo `saved`.
+    const goalMovements = [...legacyMovements];
+    goals = goals.map((goal) => {
+      const hasGoalMovements = goalMovements.some((movement) => movement.goalId === goal.id);
+      const baseline = Number(goal.initialSaved ?? goal.saved ?? 0);
+      if (!hasGoalMovements && baseline > 0 && goal.accountId) {
+        const account = accounts.find((item) => item.id === goal.accountId);
+        goalMovements.push({
+          id: uid('m'),
+          date: goal.createdAt || account?.openingDate || new Date().toISOString().slice(0, 10),
+          name: `Aporte inicial a meta: ${goal.title}`,
+          category: 'Otros',
+          type: 'goal_contribution',
+          amount: baseline,
+          currency: goal.currency || account?.currency || 'CRC',
+          status: 'confirmed',
+          originAccountId: goal.accountId,
+          goalId: goal.id,
+          history: [],
+        });
+        return { ...goal, initialSaved: 0, saved: 0 };
+      }
+      return goal;
+    });
+
     return {
       ...initialData,
       ...saved,
       settings: { ...initialData.settings, ...(saved.settings || {}) },
       accounts,
-      movements: legacyMovements.length ? legacyMovements : initialData.movements,
-      goals: (saved.goals || initialData.goals).map((goal) => ({ ...goal, category: goal.category || 'Otros', initialSaved: Number(goal.initialSaved ?? goal.saved ?? 0) })),
+      movements: goalMovements.length ? goalMovements : initialData.movements,
+      goals,
       debts: (saved.debts || initialData.debts).map((debt) => ({ ...debt, category: debt.category || 'Otros', initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) })),
       budgets: (saved.budgets || initialData.budgets).map((budget) => ({
         ...budget,
@@ -152,7 +200,7 @@ export function FinanceDataProvider({ children }) {
     summary: calculateSummary(data),
     getAccountBalance: (accountId, throughDate = null) => {
       const account = (data.accounts || []).find((item) => item.id === accountId);
-      return account ? calculateAccountBalance(account, data.movements || [], throughDate) : 0;
+      return account ? calculateAccountBalance(account, data.movements || [], throughDate, data.goals || []) : 0;
     },
     accountHasMovements: (accountId) => accountHasMovements(accountId, data.movements || []),
     addAccount: (account) => setData((current) => ({ ...current, accounts: [...(current.accounts || []), { ...account, id: uid('a'), archived: false, openingDate: account.openingDate || today() }] })),
@@ -171,7 +219,7 @@ export function FinanceDataProvider({ children }) {
     })),
     archiveAccount: (id) => setData((current) => {
       const account = current.accounts.find((item) => item.id === id);
-      if (!account || Math.abs(calculateAccountBalance(account, current.movements || [])) > 0.000001) return current;
+      if (!account || Math.abs(calculateAccountBalance(account, current.movements || [], null, current.goals || [])) > 0.000001) return current;
       return { ...current, accounts: current.accounts.map((item) => item.id === id ? { ...item, archived: true } : item) };
     }),
     reactivateAccount: (id) => setData((current) => ({ ...current, accounts: current.accounts.map((item) => item.id === id ? { ...item, archived: false } : item) })),
@@ -207,9 +255,76 @@ export function FinanceDataProvider({ children }) {
       } : item),
     })),
     removeBudget: (id) => setData((current) => ({ ...current, budgets: current.budgets.filter((item) => item.id !== id) })),
-    addGoal: (goal) => setData((current) => ({ ...current, goals: [...current.goals, { ...goal, id: uid('g'), initialSaved: Number(goal.saved || 0) }] })),
-    updateGoal: (id, goal) => setData((current) => ({ ...current, goals: current.goals.map((item) => item.id === id ? { ...item, ...goal, initialSaved: Number(goal.saved ?? item.initialSaved ?? item.saved ?? 0) } : item) })),
-    removeGoal: (id) => setData((current) => ({ ...current, goals: current.goals.filter((item) => item.id !== id) })),
+    addGoal: (goal) => setData((current) => {
+      const accountId = goal.accountId || null;
+      const initialContribution = Number(goal.saved || 0);
+      if (!accountId) return current;
+
+      const account = (current.accounts || []).find((item) => item.id === accountId && !item.archived);
+      if (!account) return current;
+
+      const available = calculateAccountBalance(account, current.movements || [], null, current.goals || []);
+      if (initialContribution > available + 0.000001) return current;
+
+      const goalId = uid('g');
+      const goalRecord = {
+        ...goal,
+        id: goalId,
+        accountId,
+        initialSaved: 0,
+        saved: 0,
+      };
+      const movement = initialContribution > 0 ? {
+        id: uid('m'),
+        date: today(),
+        name: `Aporte inicial a meta: ${goal.title}`,
+        category: 'Otros',
+        type: 'goal_contribution',
+        amount: initialContribution,
+        currency: goal.currency || account.currency || 'CRC',
+        status: 'confirmed',
+        originAccountId: accountId,
+        goalId,
+        history: [],
+      } : null;
+
+      return {
+        ...current,
+        goals: [...(current.goals || []), goalRecord],
+        movements: movement ? [movement, ...(current.movements || [])] : current.movements || [],
+      };
+    }),
+    updateGoal: (id, goal) => setData((current) => {
+      const existing = current.goals.find((item) => item.id === id);
+      if (!existing) return current;
+      const hasMovements = (current.movements || []).some((movement) => movement.goalId === id);
+      const nextAccountId = goal.accountId ?? existing.accountId ?? null;
+      // Una vez que el Sobre tiene historial, su cuenta asociada no se cambia
+      // editando la meta: el cambio de dinero entre cuentas debe quedar
+      // representado por movimientos explícitos.
+      if (hasMovements && nextAccountId !== existing.accountId) return current;
+      const nextSaved = Number(goal.saved ?? existing.initialSaved ?? existing.saved ?? 0);
+      return {
+        ...current,
+        goals: current.goals.map((item) => item.id === id ? {
+          ...item,
+          ...goal,
+          accountId: nextAccountId,
+          initialSaved: hasMovements ? item.initialSaved : nextSaved,
+          saved: hasMovements ? item.saved : nextSaved,
+        } : item),
+      };
+    }),
+    removeGoal: (id) => setData((current) => {
+      const goal = current.goals.find((item) => item.id === id);
+      if (!goal) return current;
+      const hasMovements = (current.movements || []).some((movement) => movement.goalId === id);
+      if (hasMovements || calculateGoalSaved(goal, current.movements || []) > 0.000001) return current;
+      return {
+        ...current,
+        goals: current.goals.filter((item) => item.id !== id),
+      };
+    }),
     addDebt: (debt) => setData((current) => ({ ...current, debts: [...current.debts, { ...debt, id: debt.id || uid('d'), initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) }] })),
     updateDebt: (id, debt) => setData((current) => ({ ...current, debts: current.debts.map((item) => item.id === id ? { ...item, ...debt, initialRemaining: Number(debt.remaining ?? item.initialRemaining ?? item.remaining ?? 0) } : item) })),
     removeDebt: (id) => setData((current) => ({ ...current, debts: current.debts.filter((item) => item.id !== id) })),

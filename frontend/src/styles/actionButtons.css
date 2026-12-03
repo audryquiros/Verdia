@@ -111,6 +111,65 @@
   outline-offset: 2px;
 }
 
+
+/* Variante compartida para controles cuyo icono es texto (por ejemplo, moneda).
+   Mantiene exactamente el patrón de Acciones: icono centrado cerrado y etiqueta
+   revelada dentro del mismo botón al pasar el cursor. */
+.action-hover-button.action-hover-text-icon {
+  --action-hover-width: 86px;
+  border-radius: 14px;
+  color: var(--forest);
+}
+
+.action-hover-button.action-hover-text-icon > .action-hover-icon {
+  width: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  color: currentColor;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-family: var(--font-body);
+  transform: translateX(1px);
+
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.action-hover-button.action-hover-text-icon > .action-hover-label {
+  width: 0;
+  max-width: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  overflow: hidden;
+  pointer-events: none;
+  color: currentColor;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transition: width .22s ease, max-width .22s ease, opacity .16s ease, transform .22s ease;
+}
+
+.action-hover-button.action-hover-text-icon:hover > .action-hover-label,
+.action-hover-button.action-hover-text-icon:focus-visible > .action-hover-label {
+  width: auto;
+  max-width: 80px;
+  opacity: 1;
+  transform: translateX(0);
+}
+
 /* En listas de contenido, reservar el espacio del grupo evita que el hover
    comprima el monto o mueva las demás acciones. */
 .inline-actions {

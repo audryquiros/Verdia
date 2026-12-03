@@ -24,9 +24,13 @@
 .category-badge--income{background:#E3F3EA;color:#2B9460}
 .category-badge--transport{background:#FBE7E9;color:#C95A62}
 .movement-table-row > .movement-amount{text-align:right;font-size:14px;font-weight:800}
+.movement-table-row > .movement-amount--category{color:var(--graphite)}
+.movement-table-row > .movement-amount--usd{font-weight:850}
 
 /* Dashboard compact movement rows */
 .movement-row--compact{display:flex;gap:10px;padding:11px 0}
+.movement-row--compact .movement-amount--category{color:var(--graphite)}
+.movement-row--compact .movement-amount--usd{font-weight:850}
 .movement-row--compact .movement-icon{width:32px;height:32px;border-radius:9px}
 .movement-row--compact .movement-info strong{font-size:13px;line-height:1.1}
 .movement-row--compact .movement-info span{font-size:9px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

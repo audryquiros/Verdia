@@ -8,76 +8,91 @@
 export const CATEGORY_COLORS = {
   Alimentación: {
     color: '#D96845',
+    usdColor: '#A54F34',
     background: '#FAEDE9',
     border: '#F2CABE',
   },
   Servicios: {
     color: '#D49A24',
+    usdColor: '#A1751B',
     background: '#FAF3E5',
     border: '#F0DCB2',
   },
   Transporte: {
     color: '#7658C7',
+    usdColor: '#5A4397',
     background: '#EFEBF8',
     border: '#CFC5EB',
   },
   Entretenimiento: {
     color: '#D9788E',
+    usdColor: '#A55B6C',
     background: '#FAEFF1',
     border: '#F2D0D7',
   },
   Salud: {
     color: '#4F8FC4',
+    usdColor: '#3C6D95',
     background: '#EAF2F8',
     border: '#C1D8EA',
   },
   Hogar: {
     color: '#B87945',
+    usdColor: '#8C5C34',
     background: '#F6EFE9',
     border: '#E6D0BE',
   },
   Salario: {
     color: '#5876A8',
+    usdColor: '#435A80',
     background: '#EBEFF5',
     border: '#C5CFE1',
   },
   Viajes: {
     color: '#E28A3B',
+    usdColor: '#AC692D',
     background: '#FCF1E7',
     border: '#F5D6BA',
   },
   Tecnología: {
     color: '#5876C9',
+    usdColor: '#435A99',
     background: '#EBEFF9',
     border: '#C5CFEC',
   },
   Educación: {
     color: '#A65BB8',
+    usdColor: '#7E458C',
     background: '#F4EBF6',
     border: '#E0C6E6',
   },
   Emergencias: {
     color: '#D45C5C',
+    usdColor: '#A14646',
     background: '#FAEBEB',
     border: '#F0C6C6',
   },
   Préstamos: {
     color: '#9A6247',
+    usdColor: '#754A36',
     background: '#F3ECE9',
     border: '#DCC8BF',
   },
   Tarjetas: {
     color: '#5B7895',
+    usdColor: '#455B71',
     background: '#EBEFF2',
     border: '#C6D0DA',
   },
   Vivienda: {
     color: '#8068B8',
+    usdColor: '#614F8C',
     background: '#F0EDF6',
     border: '#D3CAE6',
   },
   Otros: {
     color: '#7A7D85',
+    usdColor: '#5D5F65',
     background: '#EFEFF0',
     border: '#D0D2D4',
   },
@@ -85,16 +100,19 @@ export const CATEGORY_COLORS = {
   // Categorías existentes en el producto que no forman parte de la paleta definida.
   Compras: {
     color: '#E49A52',
+    usdColor: '#AD753E',
     background: '#FFF1E2',
     border: '#E9BE91',
   },
   'Intereses y comisiones': {
     color: '#8A6B43',
+    usdColor: '#695133',
     background: '#F3ECE3',
     border: '#D7C2A8',
   },
   'Ajustes de saldo': {
     color: '#6F7C86',
+    usdColor: '#545E66',
     background: '#EDF1F3',
     border: '#C2CCD2',
   },
@@ -143,8 +161,17 @@ export const GOAL_COLORS = {
   },
 };
 
-export function getCategoryColor(category) {
-  return CATEGORY_COLORS[category] || CATEGORY_COLORS.Otros;
+export function getCategoryColor(category, currency = 'CRC') {
+  const base = CATEGORY_COLORS[category] || CATEGORY_COLORS.Otros;
+  if (currency !== 'USD') return base;
+
+  // USD conserva el color semántico de la categoría, pero usa una variante
+  // primaria claramente más profunda para distinguir la moneda sin perder
+  // la identidad cromática de la categoría.
+  return {
+    ...base,
+    color: base.usdColor || base.color,
+  };
 }
 
 export function getGoalColor(goalType) {

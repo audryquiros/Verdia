@@ -18,3 +18,5 @@ Aprobado como referencia funcional/visual existente.
 
 ## Restricción
 Trabajar en Dashboard solo cuando la TASK lo solicite explícitamente.
+
+- los elementos de categoría que muestran importes o iconos deben usar el color semántico correspondiente; para USD se utiliza la variante USD más oscura definida en el sistema visual.

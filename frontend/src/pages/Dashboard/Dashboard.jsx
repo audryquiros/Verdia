@@ -33,6 +33,7 @@ export default function Dashboard() {
   const displayName = user?.nombre || 'Usuario';
   const { data } = useFinanceData();
   const [balanceVisible, setBalanceVisible] = useState(true);
+  const [summaryCurrency, setSummaryCurrency] = useState(data.settings?.baseCurrency || 'CRC');
   const monthLabel = useMemo(() => new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric' }).format(new Date()), []);
   const formattedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,12 +46,28 @@ export default function Dashboard() {
     setSearchParams(next);
   }
   const summary = useMemo(() => calculateSummary(data, periodKey), [data, periodKey]);
+  const currencySummary = useMemo(() => calculateSummary(data, periodKey, summaryCurrency), [data, periodKey, summaryCurrency]);
 
   const categoryRows = useMemo(() => {
     const entries = Object.entries(summary.spentByCategory).sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((sum, [, value]) => sum + value, 0) || 1;
-    return entries.slice(0, 6).map(([name, value]) => ({ name, value, percent: Math.round((value / total) * 100), color: getCategoryColor(name).color }));
-  }, [summary.spentByCategory]);
+    return entries.slice(0, 6).map(([name, value]) => ({ name, value, percent: Math.round((value / total) * 100), color: getCategoryColor(name, summaryCurrency).color }));
+  }, [summary.spentByCategory, summaryCurrency]);
+
+  const currencyCategoryRows = useMemo(() => {
+    const entries = Object.entries(currencySummary.spentByCategory).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((sum, [, value]) => sum + value, 0) || 1;
+    return entries.slice(0, 6).map(([name, value]) => ({ name, value, percent: Math.round((value / total) * 100), color: getCategoryColor(name, summaryCurrency).color }));
+  }, [currencySummary.spentByCategory, summaryCurrency]);
+
+  const currencyDonutSegments = currencyCategoryRows.length
+    ? currencyCategoryRows.reduce((parts, item) => {
+      const start = parts.length ? parts[parts.length - 1].end : 0;
+      const end = start + (item.value / currencySummary.expenses) * 100;
+      parts.push({ ...item, start, end, segment: `${item.color} ${start}% ${end}%` });
+      return parts;
+    }, []).map((item) => item.segment)
+    : ['#E4EDE1 0% 100%'];
 
   const donutSegments = categoryRows.length
     ? categoryRows.reduce((parts, item, index) => {
@@ -81,7 +98,7 @@ export default function Dashboard() {
       </div>
 
       <div className="stats-grid">
-        <StatCard label="Saldo en colones" value={balanceVisible ? formatMoney(summary.tengo, summary.baseCurrency) : '••••••'} icon={Wallet} tone="mint" action={<button className="stat-eye" type="button" onClick={() => setBalanceVisible((value) => !value)} aria-label={balanceVisible ? 'Ocultar balance' : 'Mostrar balance'}>{balanceVisible ? <Eye size={15} /> : <EyeOff size={15} />}</button>} />
+        <StatCard label="Saldo total en colones" value={balanceVisible ? formatMoney(summary.tengo, summary.baseCurrency) : '••••••'} icon={Wallet} tone="mint" action={<button className="stat-eye" type="button" onClick={() => setBalanceVisible((value) => !value)} aria-label={balanceVisible ? 'Ocultar balance' : 'Mostrar balance'}>{balanceVisible ? <Eye size={15} /> : <EyeOff size={15} />}</button>} />
         <StatCard
           label="Saldo en dólares"
           value={balanceVisible ? formatMoney(summary.balancesByCurrency?.USD || 0, 'USD') : '••••••'}
@@ -96,12 +113,12 @@ export default function Dashboard() {
       <div className="dashboard-grid">
         <div className="main-col">
           <div className="top-panels">
-            <SectionCard title={<><BarChart3 className="summary-title-icon" size={16} strokeWidth={2.4} />Resumen del mes</>} action={<span className="dashboard-period-label">Confirmados</span>} className="summary-card">
+            <SectionCard title={<><BarChart3 className="summary-title-icon" size={16} strokeWidth={2.4} />Resumen del mes</>} action={<div className="summary-actions"><span className="dashboard-period-label">Confirmados</span><button className="action-hover-button action-hover-text-icon action-summary-currency" type="button" onClick={() => setSummaryCurrency((value) => value === 'CRC' ? 'USD' : 'CRC')} aria-label={`Cambiar resumen a ${summaryCurrency === 'CRC' ? 'dólares' : 'colones'}`}><span className="action-hover-icon">{summaryCurrency === 'CRC' ? '₡' : '$'}</span><span className="action-hover-label">{summaryCurrency === 'CRC' ? 'Colones' : 'Dólares'}</span></button></div>} className="summary-card">
               <div className="summary">
-                <DonutChart value={formatMoney(summary.expenses, summary.baseCurrency)} segments={donutSegments} />
+                <DonutChart value={formatMoney(currencySummary.expenses, summaryCurrency)} segments={currencyDonutSegments} />
                 <div className="legend">
-                  {categoryRows.map((item) => <Legend key={item.name} color={item.color} name={item.name} value={formatMoney(item.value, summary.baseCurrency)} percent={`${item.percent}%`} />)}
-                  {!categoryRows.length && <div className="empty-summary">Todavía no hay gastos confirmados en este periodo.</div>}
+                  {currencyCategoryRows.map((item) => <Legend key={item.name} color={item.color} name={item.name} value={formatMoney(item.value, summaryCurrency)} percent={`${item.percent}%`} />)}
+                  {!currencyCategoryRows.length && <div className="empty-summary">Todavía no hay gastos confirmados en este periodo.</div>}
                 </div>
               </div>
             </SectionCard>
@@ -116,7 +133,20 @@ export default function Dashboard() {
 
           <div className="bottom-panels">
             <SectionCard title={<><ArrowLeftRight className="movements-title-icon" size={20} strokeWidth={2.4} />Últimos movimientos</>} action={<Link className="small-link" to="/movimientos">Ver todos →</Link>} className="movements-card">
-              {recent.map((item) => <MovementRow key={item.id} compact name={item.name} category={item.category || 'Movimiento'} date={new Date(`${item.date}T12:00:00`).toLocaleDateString('es-CR',{day:'numeric',month:'short'}).replace('.','')} amount={formatMoney(item.amount,item.currency)} type={item.type === 'income' ? 'income' : 'expense'} />)}
+              {recent.map((item) => {
+                const movementCategory = item.category || 'Movimiento';
+                return <MovementRow
+                  key={item.id}
+                  compact
+                  name={item.name}
+                  category={movementCategory}
+                  categoryVisual={getCategoryColor(movementCategory, item.currency)}
+                  date={new Date(`${item.date}T12:00:00`).toLocaleDateString('es-CR',{day:'numeric',month:'short'}).replace('.','')}
+                  amount={formatMoney(item.amount,item.currency)}
+                  type={item.type === 'income' ? 'income' : 'expense'}
+                  currency={item.currency}
+                />;
+              })}
               {!recent.length && <div className="empty-summary">No hay movimientos confirmados en este periodo.</div>}
             </SectionCard>
 
@@ -143,16 +173,13 @@ export default function Dashboard() {
 
         <div className="side-col">
           <section className="free-amount-card card" aria-label="Monto libre">
-            <div className="free-amount-head">
-              <div className="free-amount-icon"><WalletCards size={18} strokeWidth={2.2} /></div>
-              <div>
-                <strong>Monto libre</strong>
-                <span>Después de considerar compromisos, metas y tarjeta pendiente</span>
+            <div className="free-amount-icon"><WalletCards size={19} strokeWidth={2.2} /></div>
+            <div className="free-amount-content">
+              <strong className="free-amount-title">Monto libre</strong>
+              <div className="free-amount-values">
+                <div><small>Colones</small><strong>{formatMoney(summary.libreByCurrency?.CRC || 0, 'CRC')}</strong></div>
+                <div><small>Dólares</small><strong>{formatMoney(summary.libreByCurrency?.USD || 0, 'USD')}</strong></div>
               </div>
-            </div>
-            <div className="free-amount-values">
-              <div><small>Colones</small><strong>{formatMoney(summary.libreByCurrency?.CRC || 0, 'CRC')}</strong></div>
-              <div><small>Dólares</small><strong>{formatMoney(summary.libreByCurrency?.USD || 0, 'USD')}</strong></div>
             </div>
           </section>
           <VeraCard />
