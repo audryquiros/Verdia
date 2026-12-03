@@ -24,7 +24,7 @@
 .dashboard-grid .side-col .vera-card{height:308px;min-height:308px;display:flex;flex-direction:column;box-shadow:none;box-sizing:border-box}
  .free-amount-card{
   min-height:122px;
-  padding:16px 18px;
+  padding:10px 14px;
   display:flex;
   align-items:center;
   gap:12px;
@@ -33,10 +33,11 @@
   background:#EAF7D9;
   box-shadow:inset 0 0 0 6px #fff, 0 7px 22px rgba(38,52,43,.055);
   box-sizing:border-box;
+  overflow:hidden;
 }
 .free-amount-icon{
-  width:44px;
-  height:44px;
+  width:46px;
+  height:46px;
   border-radius:11px;
   background:rgba(255,255,255,.78);
   color:var(--forest);
@@ -44,27 +45,34 @@
   place-items:center;
   flex:0 0 auto;
 }
-.free-amount-icon svg{width:20px;height:20px}
+.free-amount-icon svg{width:19px;height:19px}
+.free-amount-divider{
+  width:1px;
+  height:48px;
+  background:rgba(40,94,69,.16);
+  flex:0 0 auto;
+}
 .free-amount-content{
   min-width:0;
   flex:1 1 auto;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  justify-content:center;
+  gap:7px;
 }
 .free-amount-title{
   display:block;
   font-family:var(--font-heading);
   font-size:17px;
-  line-height:1;
+  line-height:1.05;
   letter-spacing:-.025em;
   color:var(--graphite);
 }
 .free-amount-values{
   display:flex;
-  align-items:flex-end;
+  align-items:stretch;
   justify-content:flex-start;
-  gap:46px;
+  gap:24px;
   width:100%;
 }
 .free-amount-values div{
@@ -87,20 +95,26 @@
   color:var(--graphite);
   white-space:nowrap;
 }
+.free-amount-value-divider{
+  width:1px;
+  min-height:30px;
+  background:rgba(40,94,69,.16);
+  flex:0 0 auto;
+}
 @media(max-width:1100px){
   .free-amount-card{min-height:112px}
+  .free-amount-values{gap:18px}
 }
 @media(max-width:720px){
   .free-amount-card{
     min-height:110px;
-    align-items:flex-start;
+    padding:10px 12px;
   }
-  .free-amount-values{
-    gap:20px;
-    flex-wrap:wrap;
-  }
+  .free-amount-divider{height:42px}
+  .free-amount-content{gap:6px}
+  .free-amount-values{gap:14px}
+  .free-amount-values strong{font-size:22px}
 }
-
 @media(max-width:1100px){.dashboard-grid .side-col .vera-card{height:308px;min-height:308px}}
 @media(max-width:720px){.dashboard-grid .side-col .vera-card{height:360px;min-height:360px}}
 

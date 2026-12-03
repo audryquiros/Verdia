@@ -65,12 +65,28 @@ VALUES
 (900004,900002,'Cuenta principal','BANCO','Banco Demo','CRC',150000.0000,TRUE),
 (900005,900002,'Efectivo','EFECTIVO',NULL,'CRC',30000.0000,TRUE);
 
--- Cards
-INSERT INTO `tarjetas` (`id`,`espacio_financiero_id`,`cuenta_id`,`alias`,`tipo`,`ultimos_4`,`fecha_corte`,`fecha_vencimiento_pago`,`fecha_vencimiento_minimo`,`tasa_interes_actual`,`tasa_penalizacion`,`limite_credito`,`activa`)
+-- Card catalog (generic Verdia designs).
+DELETE FROM `catalogo_tarjetas` WHERE `id` BETWEEN 900001 AND 900012;
+INSERT INTO `catalogo_tarjetas` (`id`,`codigo`,`banco`,`marca`,`tipo`,`nombre`,`categoria`,`moneda`,`imagen_url`,`activa`)
 VALUES
-(900001,900001,900001,'Visa principal','CREDITO','1234',15,5,25,29.9000,39.9000,1000000.0000,TRUE),
-(900002,900001,900001,'Débito principal','DEBITO','5678',NULL,NULL,NULL,NULL,NULL,NULL,TRUE),
-(900003,900002,900004,'Visa demo','CREDITO','9012',20,10,28,28.5000,38.0000,500000.0000,TRUE);
+(900001,'verdia-forest','Genérica','GENERICA','CREDITO','Verde Bosque','Naturales','CRC','/card-designs/verdia-forest.svg',TRUE),
+(900002,'verdia-jade','Genérica','GENERICA','CREDITO','Jade Natural','Naturales','CRC','/card-designs/verdia-jade.svg',TRUE),
+(900003,'verdia-mint','Genérica','GENERICA','CREDITO','Menta Suave','Naturales','CRC','/card-designs/verdia-mint.svg',TRUE),
+(900004,'verdia-ocean','Genérica','GENERICA','CREDITO','Océano','Naturales','CRC','/card-designs/verdia-ocean.svg',TRUE),
+(900005,'verdia-violet','Genérica','GENERICA','CREDITO','Violeta Verdia','Coloridos','CRC','/card-designs/verdia-violet.svg',TRUE),
+(900006,'verdia-sunset','Genérica','GENERICA','CREDITO','Atardecer','Coloridos','CRC','/card-designs/verdia-sunset.svg',TRUE),
+(900007,'verdia-rose','Genérica','GENERICA','CREDITO','Rosa Mineral','Coloridos','CRC','/card-designs/verdia-rose.svg',TRUE),
+(900008,'verdia-midnight','Genérica','GENERICA','CREDITO','Medianoche','Elegantes','CRC','/card-designs/verdia-midnight.svg',TRUE),
+(900009,'verdia-plum','Genérica','GENERICA','CREDITO','Ciruela','Elegantes','CRC','/card-designs/verdia-plum.svg',TRUE),
+(900010,'verdia-graphite','Genérica','GENERICA','CREDITO','Grafito','Minimalistas','CRC','/card-designs/verdia-graphite.svg',TRUE),
+(900011,'verdia-sand','Genérica','GENERICA','CREDITO','Arena','Minimalistas','CRC','/card-designs/verdia-sand.svg',TRUE),
+(900012,'verdia-citrus','Genérica','GENERICA','CREDITO','Cítrico','Coloridos','CRC','/card-designs/verdia-citrus.svg',TRUE);
+
+-- Cards: credit only.
+INSERT INTO `tarjetas` (`id`,`espacio_financiero_id`,`cuenta_id`,`catalogo_tarjeta_id`,`alias`,`banco`,`tipo`,`ultimos_4`,`fecha_corte`,`fecha_vencimiento_pago`,`fecha_vencimiento_minimo`,`tasa_interes_actual`,`tasa_penalizacion`,`limite_credito`,`activa`)
+VALUES
+(900001,900001,900001,900001,'Visa principal','BAC','CREDITO','1234',15,5,25,29.9000,39.9000,1000000.0000,TRUE),
+(900002,900002,900004,900002,'Mastercard demo','BCR','CREDITO','9012',20,10,28,28.5000,38.0000,500000.0000,TRUE);
 
 -- System + user categories
 INSERT INTO `categorias` (`id`,`espacio_financiero_id`,`nombre`,`tipo`,`categoria_padre_id`,`sistema`,`color`,`icono`,`activa`)

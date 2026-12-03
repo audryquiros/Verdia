@@ -27,6 +27,25 @@ INSERT INTO `categorias` (`espacio_financiero_id`,`nombre`,`tipo`,`sistema`,`act
 SELECT NULL, 'Entretenimiento', 'GASTO', TRUE, TRUE
 WHERE NOT EXISTS (SELECT 1 FROM `categorias` WHERE `espacio_financiero_id` IS NULL AND `nombre`='Entretenimiento' AND `tipo`='GASTO');
 
+-- Global Verdia card design catalog.
+-- Designs are generic visual themes; card brand is selected independently by the user.
+INSERT INTO `catalogo_tarjetas` (`codigo`,`banco`,`marca`,`tipo`,`nombre`,`categoria`,`moneda`,`imagen_url`,`activa`)
+VALUES
+('verdia-forest','Genérica','GENERICA','CREDITO','Verde Bosque','Naturales','CRC','/card-designs/verdia-forest.svg',TRUE),
+('verdia-jade','Genérica','GENERICA','CREDITO','Jade Natural','Naturales','CRC','/card-designs/verdia-jade.svg',TRUE),
+('verdia-mint','Genérica','GENERICA','CREDITO','Menta Suave','Naturales','CRC','/card-designs/verdia-mint.svg',TRUE),
+('verdia-ocean','Genérica','GENERICA','CREDITO','Océano','Naturales','CRC','/card-designs/verdia-ocean.svg',TRUE),
+('verdia-violet','Genérica','GENERICA','CREDITO','Violeta Verdia','Coloridos','CRC','/card-designs/verdia-violet.svg',TRUE),
+('verdia-sunset','Genérica','GENERICA','CREDITO','Atardecer','Coloridos','CRC','/card-designs/verdia-sunset.svg',TRUE),
+('verdia-rose','Genérica','GENERICA','CREDITO','Rosa Mineral','Coloridos','CRC','/card-designs/verdia-rose.svg',TRUE),
+('verdia-midnight','Genérica','GENERICA','CREDITO','Medianoche','Elegantes','CRC','/card-designs/verdia-midnight.svg',TRUE),
+('verdia-plum','Genérica','GENERICA','CREDITO','Ciruela','Elegantes','CRC','/card-designs/verdia-plum.svg',TRUE),
+('verdia-graphite','Genérica','GENERICA','CREDITO','Grafito','Minimalistas','CRC','/card-designs/verdia-graphite.svg',TRUE),
+('verdia-sand','Genérica','GENERICA','CREDITO','Arena','Minimalistas','CRC','/card-designs/verdia-sand.svg',TRUE),
+('verdia-citrus','Genérica','GENERICA','CREDITO','Cítrico','Coloridos','CRC','/card-designs/verdia-citrus.svg',TRUE)
+ON DUPLICATE KEY UPDATE
+  `banco`=VALUES(`banco`), `marca`=VALUES(`marca`), `tipo`=VALUES(`tipo`), `nombre`=VALUES(`nombre`), `categoria`=VALUES(`categoria`), `moneda`=VALUES(`moneda`), `imagen_url`=VALUES(`imagen_url`), `activa`=VALUES(`activa`);
+
 -- VERDIA DEVELOPMENT SEED
 -- Purpose: populate a complete, coherent dataset for local development/testing.
 -- This seed is intentionally isolated under IDs 900001+ and emails @verdia.test.
@@ -91,12 +110,11 @@ VALUES
 (900004,900002,'Cuenta principal','BANCO','Banco Demo','CRC',150000.0000,TRUE),
 (900005,900002,'Efectivo','EFECTIVO',NULL,'CRC',30000.0000,TRUE);
 
--- Cards
-INSERT INTO `tarjetas` (`id`,`espacio_financiero_id`,`cuenta_id`,`alias`,`tipo`,`ultimos_4`,`fecha_corte`,`fecha_vencimiento_pago`,`fecha_vencimiento_minimo`,`tasa_interes_actual`,`tasa_penalizacion`,`limite_credito`,`activa`)
+-- Cards: credit only
+INSERT INTO `tarjetas` (`id`,`espacio_financiero_id`,`cuenta_id`,`catalogo_tarjeta_id`,`alias`,`banco`,`tipo`,`ultimos_4`,`fecha_corte`,`fecha_vencimiento_pago`,`fecha_vencimiento_minimo`,`tasa_interes_actual`,`tasa_penalizacion`,`limite_credito`,`activa`)
 VALUES
-(900001,900001,900001,'Visa principal','CREDITO','1234',15,5,25,29.9000,39.9000,1000000.0000,TRUE),
-(900002,900001,900001,'Débito principal','DEBITO','5678',NULL,NULL,NULL,NULL,NULL,NULL,TRUE),
-(900003,900002,900004,'Visa demo','CREDITO','9012',20,10,28,28.5000,38.0000,500000.0000,TRUE);
+(900001,900001,900001,900002,'Visa principal','BAC','CREDITO','1234',15,5,25,29.9000,39.9000,1000000.0000,TRUE),
+(900003,900002,900004,900001,'Visa demo','BCR','CREDITO','9012',20,10,28,28.5000,38.0000,500000.0000,TRUE);
 
 -- System + user categories
 INSERT INTO `categorias` (`id`,`espacio_financiero_id`,`nombre`,`tipo`,`categoria_padre_id`,`sistema`,`color`,`icono`,`activa`)

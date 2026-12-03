@@ -33,7 +33,7 @@ const initialData = {
     { id: 'd2', title: 'Dinero prestado', category: 'Préstamos', total: 200000, remaining: 120000, detail: 'Pendiente de cobro', direction: 'receivable', currency: 'CRC' },
   ],
   cards: [
-    { id: 'c1', marca: 'VISA', tipo: 'Crédito', ultimosCuatro: '1234', balanceOwed: 104500, limit: 500000, pagoMinimo: 12000, fechaCorte: '25 nov', fechaVencimiento: '05 dic', currency: 'CRC' },
+    { id: 'c1', banco: 'BAC', catalogId: 'generic-visa-credit', marca: 'VISA', tipo: 'Crédito', ultimosCuatro: '1234', limiteCredito: 500000, pagoMinimo: 12000, fechaCorte: '25 nov', fechaVencimiento: '05 dic', moneda: 'CRC' },
   ],
 };
 

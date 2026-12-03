@@ -400,3 +400,1154 @@
   }
 }
 .actions .icon-btn{margin-left:auto}.actions .icon-btn+.icon-btn{margin-left:0}
+
+/* Wallet carousel: cada tarjeta conserva su marca pero tiene una identidad visual propia. */
+.cards-page .wallet-carousel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 12px;
+}
+
+.cards-page .wallet-carousel__viewport {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.cards-page .wallet-carousel__track {
+  display: flex;
+  transition: transform 360ms cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+
+.cards-page .wallet-carousel__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.cards-page .wallet-carousel__arrow {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--graphite);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(38,52,43,.08);
+  transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+}
+
+.cards-page .wallet-carousel__arrow:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgba(38,52,43,.12);
+}
+
+.cards-page .wallet-carousel__arrow:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.cards-page .wallet-carousel__meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0 2px;
+}
+
+.cards-page .wallet-carousel__counter {
+  color: var(--muted);
+  font-size: 11px;
+  min-width: 52px;
+  text-align: center;
+}
+
+.cards-page .wallet-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cards-page .wallet-carousel__dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cdd8d0;
+  cursor: pointer;
+  transition: width .18s ease, background .18s ease;
+}
+
+.cards-page .wallet-carousel__dot.is-active {
+  width: 22px;
+  background: #285e45;
+}
+
+/* Variantes visuales únicas. La marca no determina el diseño completo. */
+.cards-page .card-variant-verdant {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255,255,255,.20) 0 10%, transparent 11%),
+    linear-gradient(135deg, #174b3b 0%, #28735a 48%, #5c9b70 100%);
+}
+.cards-page .card-variant-violet {
+  background:
+    radial-gradient(circle at 82% 22%, rgba(255,255,255,.22) 0 16%, transparent 17%),
+    linear-gradient(135deg, #46308f 0%, #684bc5 52%, #987be5 100%);
+}
+.cards-page .card-variant-midnight {
+  background:
+    radial-gradient(circle at 15% 84%, rgba(111,191,169,.28) 0 18%, transparent 19%),
+    linear-gradient(135deg, #172f42 0%, #214f66 55%, #347f91 100%);
+}
+.cards-page .card-variant-sunset {
+  background:
+    radial-gradient(circle at 82% 78%, rgba(255,210,129,.34) 0 18%, transparent 19%),
+    linear-gradient(135deg, #7a321f 0%, #b95732 52%, #e28b49 100%);
+}
+.cards-page .card-variant-rose {
+  background:
+    radial-gradient(circle at 84% 20%, rgba(255,255,255,.22) 0 14%, transparent 15%),
+    linear-gradient(135deg, #6d304a 0%, #a64d6c 52%, #d47b8e 100%);
+}
+.cards-page .card-variant-ocean {
+  background:
+    linear-gradient(125deg, #124e69 0%, #197d99 52%, #58b8c0 100%);
+}
+.cards-page .card-variant-sand {
+  background:
+    linear-gradient(135deg, #72512b 0%, #a77a42 52%, #d0a76a 100%);
+}
+.cards-page .card-variant-forest {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(169,210,154,.28) 0 15%, transparent 16%),
+    linear-gradient(135deg, #153d31 0%, #285e45 55%, #477e62 100%);
+}
+
+.cards-page .credit-card__shine {
+  position: absolute;
+  width: 240px;
+  height: 90px;
+  top: -28px;
+  left: 24%;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.cards-page .credit-card__chip {
+  position: absolute;
+  top: 74px;
+  left: 30px;
+  width: 42px;
+  height: 31px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f3d98b, #c7a85c);
+  box-shadow: inset 0 0 0 1px rgba(86,62,19,.25);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  overflow: hidden;
+}
+
+.cards-page .credit-card__chip span {
+  border-right: 1px solid rgba(86,62,19,.28);
+  border-bottom: 1px solid rgba(86,62,19,.28);
+}
+
+.cards-page .credit-card__chip span:nth-child(2n) { border-right: 0; }
+.cards-page .credit-card__chip span:nth-last-child(-n+2) { border-bottom: 0; }
+
+.cards-page .credit-card__number {
+  margin-top: 34px;
+}
+
+.cards-page .card-variant-violet .credit-card__decoration,
+.cards-page .card-variant-verdant .credit-card__decoration {
+  background: rgba(255,255,255,.34);
+}
+
+.cards-page .card-variant-midnight .credit-card__decoration {
+  width: 300px;
+  height: 150px;
+  right: -100px;
+  bottom: -50px;
+  border-radius: 50%;
+  background: rgba(119,209,194,.18);
+}
+
+.cards-page .card-variant-sunset .credit-card__decoration {
+  width: 220px;
+  height: 220px;
+  right: -80px;
+  bottom: -105px;
+  background: rgba(255,224,170,.24);
+}
+
+.cards-page .card-variant-rose .credit-card__decoration {
+  width: 170px;
+  height: 170px;
+  right: 30px;
+  top: 42px;
+  bottom: auto;
+  border-radius: 42% 58% 55% 45%;
+  background: rgba(255,225,232,.18);
+}
+
+.cards-page .card-variant-ocean .credit-card__decoration {
+  width: 260px;
+  height: 260px;
+  right: -100px;
+  top: -110px;
+  bottom: auto;
+  background: rgba(167,239,239,.17);
+}
+
+.cards-page .card-variant-sand .credit-card__decoration {
+  width: 190px;
+  height: 190px;
+  right: 32px;
+  bottom: 24px;
+  background: radial-gradient(circle, rgba(255,239,202,.30) 0 30%, transparent 31%);
+}
+
+.cards-page .card-variant-forest .credit-card__decoration {
+  width: 280px;
+  height: 280px;
+  right: -115px;
+  top: -125px;
+  bottom: auto;
+  background: rgba(169,210,154,.20);
+}
+
+@media (max-width: 650px) {
+  .cards-page .wallet-carousel {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 6px;
+  }
+
+  .cards-page .wallet-carousel__arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+  }
+
+  .cards-page .credit-card__chip {
+    left: 24px;
+    top: 64px;
+  }
+
+  .cards-page .credit-card__number {
+    margin-top: 24px;
+  }
+}
+
+/* Catálogo visual y modal de registro. */
+.cards-page .credit-card--image {
+  background: #26342b;
+}
+.cards-page .credit-card__image,
+.cards-page .credit-card__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cards-page .credit-card__image {
+  object-fit: cover;
+  z-index: 0;
+}
+.cards-page .credit-card__overlay {
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.02) 48%, rgba(0,0,0,.38) 100%);
+}
+.cards-page .credit-card--image .credit-card__decoration,
+.cards-page .credit-card--image .credit-card__shine {
+  display: none;
+}
+.cards-page .credit-card--image .credit-card__top,
+.cards-page .credit-card--image .credit-card__number,
+.cards-page .credit-card--image .card-bottom {
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 1px 4px rgba(0,0,0,.45);
+}
+
+.cards-page .form-field--full {
+  grid-column: 1 / -1;
+}
+
+/* Modal: preview vivo + selector de diseño a la izquierda, datos a la derecha. */
+.cards-page.modal-large {
+  width: min(1280px, calc(100vw - 64px));
+  max-height: calc(100vh - 34px);
+  overflow: visible;
+}
+
+.cards-page.modal-large .modal-body {
+  overflow: visible;
+}
+
+.cards-page .modal-large .modal-header {
+  padding: 26px 34px 20px;
+}
+
+.cards-page .modal-large .modal-header h2 {
+  font-size: 26px;
+}
+
+.cards-page .modal-large .modal-body {
+  padding: 26px 34px 30px;
+}
+
+.cards-page .card-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: 42px;
+  align-items: start;
+}
+
+.cards-page .card-preview-column,
+.cards-page .card-info-column {
+  min-width: 0;
+}
+
+.cards-page .card-preview-column {
+  position: relative;
+  padding-right: 4px;
+}
+
+.cards-page .card-preview-column::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -17px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-soft);
+}
+
+.cards-page .card-preview-heading {
+  margin-bottom: 14px;
+}
+
+.cards-page .card-preview-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cards-page .card-preview-heading h3,
+.cards-page .card-form-section h3 {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 19px;
+  letter-spacing: -.02em;
+}
+
+.cards-page .card-preview-column > .credit-card {
+  min-height: 300px;
+  margin-bottom: 16px;
+}
+
+.cards-page .card-preview-column > .credit-card .card-bottom {
+  gap: 14px;
+}
+
+/* Selector tipo dropdown: cerrado ocupa poco; abierto muestra los diseños visualmente. */
+.cards-page .card-design-select {
+  position: relative;
+  z-index: 20;
+}
+
+.cards-page .card-design-trigger {
+  width: 100%;
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--graphite);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cards-page .card-design-trigger:hover,
+.cards-page .card-design-trigger.is-open {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(40,94,69,.08);
+}
+
+.cards-page .card-design-trigger__thumb {
+  width: 54px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 7px;
+  display: block;
+}
+
+.cards-page .card-design-trigger__thumb img,
+.cards-page .card-design-trigger__thumb .card-catalog-option__fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  color: #fff;
+  font-size: 7px;
+  font-weight: 800;
+}
+
+.cards-page .card-design-trigger__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cards-page .card-design-trigger__copy small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.cards-page .card-design-trigger__copy strong {
+  color: var(--graphite);
+  font-size: 12px;
+}
+
+.cards-page .card-design-trigger__chevron {
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+  color: var(--muted);
+}
+
+.cards-page .card-design-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 22px 50px rgba(38,52,43,.18);
+  overflow: visible;
+  z-index: 50;
+}
+
+.cards-page .card-design-menu__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cards-page .card-design-menu__head div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cards-page .card-design-menu__head strong {
+  font-size: 12px;
+}
+
+.cards-page .card-design-menu__head span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.cards-page .card-design-menu__head button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.cards-page .card-design-menu__body {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  height: 300px;
+  max-height: 300px;
+  overflow: hidden;
+  border-radius: 0 0 15px 15px;
+}
+
+.cards-page .card-design-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  border-right: 1px solid var(--line-soft);
+  background: #f8faf7;
+}
+
+.cards-page .card-design-categories button {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 9px;
+  background: transparent;
+  color: var(--graphite);
+  text-align: left;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.cards-page .card-design-categories button:hover,
+.cards-page .card-design-categories button.is-active {
+  background: var(--sage);
+  color: var(--forest);
+  font-weight: 800;
+}
+
+.cards-page .card-design-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  overflow: auto;
+}
+
+.cards-page .card-design-option {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cards-page .card-design-option:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(38,52,43,.08);
+}
+
+.cards-page .card-design-option.is-selected {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2px rgba(40,94,69,.13);
+}
+
+.cards-page .card-design-option__visual {
+  width: 100%;
+  aspect-ratio: 1.65;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.cards-page .card-design-option__visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cards-page .card-design-option__name {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.cards-page .card-design-option__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(0,0,0,.14);
+}
+
+.cards-page .card-form-section {
+  margin-bottom: 17px;
+}
+
+.cards-page .card-form-section p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.cards-page .card-form-grid {
+  gap: 15px;
+}
+
+.cards-page .card-form-grid .form-field input,
+.cards-page .card-form-grid .form-field select {
+  min-height: 44px;
+}
+
+.cards-page .card-form-grid .form-field input:disabled {
+  background: #f5f7f4;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.cards-page .card-derived-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.cards-page .card-derived-info > div {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7faf6;
+}
+
+.cards-page .card-derived-info span,
+.cards-page .card-derived-info strong {
+  display: block;
+}
+
+.cards-page .card-derived-info span {
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+
+.cards-page .card-derived-info strong {
+  color: var(--graphite);
+  font-size: 11px;
+}
+
+.cards-page .card-form-layout .modal-actions {
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .cards-page.modal-large {
+    max-height: 94vh;
+    overflow: auto;
+  }
+
+  .cards-page.modal-large .modal-body {
+    overflow: visible;
+  }
+
+  .cards-page .card-form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cards-page .card-preview-column {
+    position: static;
+  }
+
+  .cards-page .card-preview-column > .credit-card {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cards-page .card-catalog-picker--modal {
+    max-height: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cards-page .modal-large .modal-body {
+    padding: 18px;
+  }
+
+  .cards-page .card-form-layout {
+    gap: 20px;
+  }
+
+  .cards-page .card-catalog-picker--modal,
+  .cards-page .card-derived-info {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cards-page .credit-card__identity,
+.cards-page .credit-card__brand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cards-page .credit-card__alias {
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.cards-page .credit-card__bank {
+  font-size: .76rem;
+  opacity: .86;
+}
+
+.cards-page .credit-card__brand-wrap {
+  align-items: flex-end;
+}
+
+/* Ajustes del selector de tarjetas: el diseño es independiente de la marca. */
+.cards-page .credit-card__brand-logo {
+  display: block;
+  width: 104px;
+  max-width: 100%;
+  height: 34px;
+  object-fit: contain;
+  object-position: right center;
+}
+
+.cards-page .credit-card__brand-fallback {
+  display: block;
+  max-width: 150px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: right;
+}
+
+.card-design-menu--portal {
+  position: fixed !important;
+  z-index: 100000 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.card-design-menu--portal .card-design-menu__body {
+  height: 320px;
+  max-height: 320px;
+}
+
+.card-design-menu--portal .card-design-grid {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--forest) var(--sage);
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar-track {
+  background: var(--sage);
+  border-radius: 8px;
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar-thumb {
+  background: var(--forest);
+  border-radius: 8px;
+}
+
+.cards-page .card-design-menu__head button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.cards-page .card-design-menu__head button:hover {
+  background: var(--sage);
+  color: var(--forest);
+}
+
+.cards-page .card-design-option__visual {
+  background: var(--cream);
+}
+
+.cards-page .card-design-option__visual img {
+  display: block;
+}
+
+.cards-page .card-design-trigger__chevron {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--forest);
+  background: var(--sage);
+}
+
+.cards-page .card-select-brand-selected,
+.cards-page .card-select-brand-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cards-page .card-select-brand-selected img {
+  width: 72px;
+  height: 26px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.cards-page .card-select-brand-option img {
+  width: 70px;
+  height: 24px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+
+.cards-page .card-select-brand-option svg {
+  margin-left: auto;
+  color: var(--forest);
+  flex: 0 0 auto;
+}
+
+.cards-page .card-select-brand-fallback {
+  min-width: 70px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--sage);
+  color: var(--forest);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.cards-page .card-catalog-error {
+  margin: 8px 0 0;
+  color: #8a3d32;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.cards-page .card-design-empty {
+  padding: 24px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cards-page .card-list-mark {
+  overflow: hidden;
+  padding: 0 8px;
+}
+
+.cards-page .card-list-mark img {
+  width: 100%;
+  height: 28px;
+  object-fit: contain;
+}
+
+.cards-page .card-select-brand-mark {
+  min-width: 74px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .02em;
+  flex: 0 0 auto;
+}
+
+.cards-page .card-select-brand-mark--visa { background: #1a4ba5; font-style: italic; }
+.cards-page .card-select-brand-mark--mastercard { background: linear-gradient(90deg,#eb001b 0 50%,#f79e1b 50%); }
+.cards-page .card-select-brand-mark--american_express { background: #176fae; font-size: 7px; }
+.cards-page .card-select-brand-mark--discover { background: #d96b22; }
+.cards-page .card-select-brand-mark--unionpay { background: #d83b2d; }
+.cards-page .card-select-brand-mark--jcb { background: #0b7c57; }
+.cards-page .card-select-brand-mark--diners_club { background: #2d5d91; font-size: 7px; }
+.cards-page .card-select-brand-mark--otra { background: var(--sage); color: var(--forest); }
+
+.cards-page .card-select-brand-selected > span:last-child {
+  color: var(--graphite);
+  font-weight: 600;
+}
+
+.card-design-menu--portal .card-design-menu__body {
+  height: calc(100% - 68px);
+  max-height: none;
+}
+
+/* Marca: el logo vive en la tarjeta de vista previa; el campo mantiene una lectura limpia. */
+.cards-page .card-select-brand-logo {
+  width: 58px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eef3ee;
+  padding: 3px 5px;
+  box-sizing: border-box;
+}
+
+.cards-page .card-select-brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cards-page .card-select-brand-logo--visa { background: #1a4ba5; }
+.cards-page .card-select-brand-logo--mastercard { background: #f4f4f2; }
+.cards-page .card-select-brand-logo--american_express { background: #176fae; }
+.cards-page .card-select-brand-logo--discover { background: #d96b22; }
+.cards-page .card-select-brand-logo--unionpay { background: #c9362f; }
+.cards-page .card-select-brand-logo--jcb { background: #0b7c57; }
+.cards-page .card-select-brand-logo--diners_club { background: #2d5d91; }
+.cards-page .card-select-brand-logo--otra { background: var(--sage); }
+
+.cards-page .card-select-brand-selected,
+.cards-page .card-select-brand-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cards-page .card-select-brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--graphite);
+}
+
+.cards-page .card-select-brand-selected .card-select-brand-name {
+  font-weight: 600;
+}
+
+/* Portal del selector de diseños: el menú se monta en document.body,
+   por lo que sus estilos no pueden depender de .cards-page. */
+.card-design-menu--portal {
+  position: fixed !important;
+  z-index: 100000 !important;
+  display: flex !important;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--graphite);
+  box-shadow: 0 22px 50px rgba(38, 52, 43, .20);
+  pointer-events: auto;
+}
+
+.card-design-menu--portal .card-design-menu__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 13px 14px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  background: #fff;
+}
+
+.card-design-menu--portal .card-design-menu__head div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.card-design-menu--portal .card-design-menu__head strong {
+  color: var(--graphite);
+  font-size: 12px;
+}
+
+.card-design-menu--portal .card-design-menu__head span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.card-design-menu--portal .card-design-menu__head button {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.card-design-menu--portal .card-design-menu__head button:hover {
+  background: var(--sage);
+  color: var(--forest);
+}
+
+.card-design-menu--portal .card-design-menu__body {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  min-height: 0;
+  height: calc(100% - 68px);
+  overflow: hidden;
+  border-radius: 0 0 15px 15px;
+}
+
+.card-design-menu--portal .card-design-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  padding: 10px;
+  border-right: 1px solid var(--line-soft);
+  background: #f8faf7;
+  overflow-y: auto;
+}
+
+.card-design-menu--portal .card-design-categories button {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 9px;
+  background: transparent;
+  color: var(--graphite);
+  text-align: left;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.card-design-menu--portal .card-design-categories button:hover,
+.card-design-menu--portal .card-design-categories button.is-active {
+  background: var(--sage);
+  color: var(--forest);
+  font-weight: 800;
+}
+
+.card-design-menu--portal .card-design-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--forest) var(--sage);
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar-track {
+  background: var(--sage);
+  border-radius: 8px;
+}
+
+.card-design-menu--portal .card-design-grid::-webkit-scrollbar-thumb {
+  background: var(--forest);
+  border-radius: 8px;
+}
+
+.card-design-menu--portal .card-design-option {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+  background: #fff;
+  color: var(--graphite);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.card-design-menu--portal .card-design-option:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(38, 52, 43, .08);
+}
+
+.card-design-menu--portal .card-design-option.is-selected {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2px rgba(40, 94, 69, .13);
+}
+
+.card-design-menu--portal .card-design-option__visual {
+  width: 100%;
+  aspect-ratio: 1.65;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.card-design-menu--portal .card-design-option__visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-design-menu--portal .card-design-option__name {
+  display: block;
+  margin-top: 5px;
+  color: var(--graphite);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.card-design-menu--portal .card-design-option__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--forest);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+}
+
+.card-design-menu--portal .card-design-empty {
+  grid-column: 1 / -1;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 11px;
+}

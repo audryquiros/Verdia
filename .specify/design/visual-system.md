@@ -60,3 +60,8 @@ Las categorías conservan su color semántico entre pantallas. Cuando un element
 | Otros | `#7A7D85` | `#5D5F65` |
 
 **Regla:** esta variante USD debe aplicarse en todos los lugares donde el color de categoría sea visible: iconos, badges, montos y visualizaciones del Dashboard, Movimientos y demás módulos que reutilicen el sistema de categorías. No se debe crear una paleta USD independiente por pantalla. La fuente única es `frontend/src/utils/categoryColors.js`.
+
+
+## KPI Monto libre — regla visual
+
+`Monto libre` usa el mismo lenguaje visual de los KPI superiores: fondo semántico verde suave, marco interior blanco, icono en contenedor blanco y tipografía de alta jerarquía. El título aparece encima de los valores. CRC y USD se presentan como bloques separados por un divisor sutil para mejorar la lectura y evitar sobreposición. La tarjeta no incluye una explicación larga dentro del KPI.

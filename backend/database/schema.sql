@@ -73,12 +73,30 @@ CREATE TABLE IF NOT EXISTS `cuentas` (
   CONSTRAINT `fk_cuentas_espacio` FOREIGN KEY (`espacio_financiero_id`) REFERENCES `espacios_financieros`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `catalogo_tarjetas` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `codigo` VARCHAR(120) NOT NULL,
+  `banco` VARCHAR(120) NOT NULL,
+  `marca` VARCHAR(30) NOT NULL,
+  `tipo` ENUM('CREDITO') NOT NULL,
+  `nombre` VARCHAR(160) NOT NULL,
+  `categoria` VARCHAR(40) NOT NULL DEFAULT 'Naturales',
+  `moneda` CHAR(3) NOT NULL DEFAULT 'CRC',
+  `imagen_url` VARCHAR(1000),
+  `activa` BOOLEAN NOT NULL DEFAULT TRUE,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_catalogo_tarjetas_codigo` (`codigo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `tarjetas` (
   `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `espacio_financiero_id` BIGINT NOT NULL,
   `cuenta_id` BIGINT,
+  `banco` VARCHAR(120) NOT NULL,
+  `catalogo_tarjeta_id` BIGINT,
   `alias` VARCHAR(80) NOT NULL,
-  `tipo` ENUM('DEBITO','CREDITO') NOT NULL,
+  `tipo` ENUM('CREDITO') NOT NULL,
   `ultimos_4` CHAR(4),
   `fecha_corte` TINYINT UNSIGNED,
   `fecha_vencimiento_pago` TINYINT UNSIGNED,
@@ -90,7 +108,8 @@ CREATE TABLE IF NOT EXISTS `tarjetas` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT `fk_tarjetas_espacio` FOREIGN KEY (`espacio_financiero_id`) REFERENCES `espacios_financieros`(`id`),
-  CONSTRAINT `fk_tarjetas_cuenta` FOREIGN KEY (`cuenta_id`) REFERENCES `cuentas`(`id`)
+  CONSTRAINT `fk_tarjetas_cuenta` FOREIGN KEY (`cuenta_id`) REFERENCES `cuentas`(`id`),
+  CONSTRAINT `fk_tarjetas_catalogo` FOREIGN KEY (`catalogo_tarjeta_id`) REFERENCES `catalogo_tarjetas`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `categorias` (

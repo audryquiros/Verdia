@@ -6,7 +6,7 @@ function normalizeOption(option) {
   return typeof option === 'string' ? { value: option, label: option } : option;
 }
 
-export default function CustomSelect({ value, options, onChange, ariaLabel, className = '' }) {
+export default function CustomSelect({ value, options, onChange, ariaLabel, className = '', renderOption, renderSelected }) {
   const [open, setOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState(null);
   const rootRef = useRef(null);
@@ -80,7 +80,7 @@ export default function CustomSelect({ value, options, onChange, ariaLabel, clas
         aria-expanded={open}
         onClick={toggleOpen}
       >
-        <span>{selected?.label ?? value}</span>
+        <span>{renderSelected ? renderSelected(selected) : (selected?.label ?? value)}</span>
         <ChevronDown aria-hidden="true" />
       </button>
 
@@ -103,7 +103,7 @@ export default function CustomSelect({ value, options, onChange, ariaLabel, clas
                 setOpen(false);
               }}
             >
-              {option.label}
+              {renderOption ? renderOption(option, option.value === value) : option.label}
             </button>
           ))}
         </div>

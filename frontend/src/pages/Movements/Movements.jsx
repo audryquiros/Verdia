@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import MovementRow from '../../components/MovementRow/MovementRow.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
+import CreditCardSelector from './CreditCardSelector.jsx';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
 import '../SimplePage.css';
 import './Movements.css';
@@ -160,7 +161,7 @@ export default function Movements() {
     if (option.value === 'debt_collection') return (data.debts || []).some((debt) => debt.direction === 'receivable' && Number(debt.remaining || 0) > 0);
     return true;
   }), [data.debts]);
-  const cardOptions = (data.cards || []).filter((card) => String(card.tipo || '').toLowerCase() === 'crédito').map((card) => ({ value: card.id, label: `${card.marca} · •••• ${card.ultimosCuatro}` }));
+  const creditCards = useMemo(() => (data.cards || []).filter((card) => String(card.tipo || '').toLowerCase() === 'crédito'), [data.cards]);
   const debtPaymentOptions = (data.debts || []).filter((debt) => debt.direction === 'owed').map((debt) => ({ value: debt.id, label: `${debt.title} · Yo debo` }));
   const debtCollectionOptions = (data.debts || []).filter((debt) => debt.direction === 'receivable').map((debt) => ({ value: debt.id, label: `${debt.title} · Me deben` }));
   const debtOptionsByType = form.type === 'debt_payment' ? debtPaymentOptions : debtCollectionOptions;
@@ -430,7 +431,7 @@ export default function Movements() {
             {form.type === 'expense' && <div className="form-field"><label>Método de pago</label><CustomSelect ariaLabel="Método de pago" value={form.paymentMethod} onChange={updatePaymentMethod} options={paymentMethodOptions} className="modal-select" /></div>}
             {requiresOrigin(form.type, form.paymentMethod) && form.type !== 'goal_contribution' && <div className="form-field"><label>{form.type === 'debt_payment' || form.type === 'card_payment' ? 'Cuenta origen' : 'Cuenta'}</label><CustomSelect ariaLabel="Cuenta origen" value={form.originAccountId} onChange={(value) => setForm({...form,originAccountId:value})} options={sourceAccountOptions} className="modal-select" /></div>}
             {requiresDestination(form.type) && form.type !== 'goal_withdrawal' && <div className="form-field"><label>Cuenta destino</label><CustomSelect ariaLabel="Cuenta destino" value={form.destinationAccountId} onChange={(value) => setForm({...form,destinationAccountId:value})} options={destinationAccountOptions} className="modal-select" /></div>}
-            {requiresCard(form.type, form.paymentMethod) && <div className="form-field"><label>Tarjeta de crédito utilizada</label><CustomSelect ariaLabel="Tarjeta de crédito utilizada" value={form.cardId} onChange={(value) => setForm({...form,cardId:value})} options={cardOptions} className="modal-select" /></div>}
+            {requiresCard(form.type, form.paymentMethod) && <div className="form-field form-field-full"><label>Tarjeta de crédito utilizada</label><CreditCardSelector cards={creditCards} value={form.cardId} onChange={(value) => setForm((current) => ({ ...current, cardId: value }))} /></div>}
             {requiresGoal(form.type) && <><div className="form-field"><label>Meta</label><CustomSelect ariaLabel="Meta relacionada" value={form.goalId} onChange={updateGoal} options={goalOptions} className="modal-select" /></div><div className="form-field"><label>Cuenta asociada</label><div className="form-help">{data.goals.find((goal) => goal.id === form.goalId)?.accountId ? (data.accounts.find((account) => account.id === data.goals.find((goal) => goal.id === form.goalId)?.accountId)?.name || 'Cuenta') : 'Selecciona una meta con cuenta asociada'}</div></div></>}
             {requiresDebt(form.type) && <div className="form-field"><label>{form.type === 'debt_payment' ? 'Deuda que debes' : 'Deuda que te deben'}</label><CustomSelect ariaLabel="Deuda relacionada" value={form.debtId} onChange={updateDebt} options={debtOptionsByType} className="modal-select" /></div>}
             <div className="form-field form-field-full"><label>Estado</label>{modal.mode === 'create' ? <CustomSelect ariaLabel="Estado del movimiento" value={form.status} onChange={(value) => setForm({...form,status:value})} options={statusOptions} className="modal-select" /> : <div className="movement-status-readonly">{form.status === 'planned' ? 'Planificado' : form.status === 'confirmed' ? 'Confirmado' : form.status === 'canceled' ? 'Cancelado' : 'Anulado'}</div>}

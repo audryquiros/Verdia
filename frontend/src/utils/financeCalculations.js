@@ -93,15 +93,13 @@ export function calculateDebtRemaining(debt, movements = []) {
 }
 
 export function calculateCardBalance(card, movements = []) {
-  const baseline = money(card.balanceOwed ?? card.saldoPendiente);
-  const delta = movements
+  return Math.max(0, movements
     .filter((movement) => movement.status === 'confirmed' && movement.cardId === card.id)
     .reduce((total, movement) => {
       if ((movement.type === 'expense' && movement.paymentMethod === 'credit_card') || movement.type === 'card_expense') return total + money(movement.amount);
       if (movement.type === 'card_payment') return total - money(movement.amount);
       return total;
-    }, 0);
-  return Math.max(0, baseline + delta);
+    }, 0));
 }
 
 export function calculateAccountBalance(account, movements, throughDate = null, goals = []) {

@@ -174,11 +174,19 @@ export default function Dashboard() {
         <div className="side-col">
           <section className="free-amount-card card" aria-label="Monto libre">
             <div className="free-amount-icon"><WalletCards size={19} strokeWidth={2.2} /></div>
+            <div className="free-amount-divider" aria-hidden="true" />
             <div className="free-amount-content">
               <strong className="free-amount-title">Monto libre</strong>
               <div className="free-amount-values">
-                <div><small>Colones</small><strong>{formatMoney(summary.libreByCurrency?.CRC || 0, 'CRC')}</strong></div>
-                <div><small>Dólares</small><strong>{formatMoney(summary.libreByCurrency?.USD || 0, 'USD')}</strong></div>
+                <div>
+                  <small>Colones</small>
+                  <strong>{formatMoney(summary.libreByCurrency?.CRC || 0, 'CRC')}</strong>
+                </div>
+                <span className="free-amount-value-divider" aria-hidden="true" />
+                <div>
+                  <small>Dólares</small>
+                  <strong>{formatMoney(summary.libreByCurrency?.USD || 0, 'USD')}</strong>
+                </div>
               </div>
             </div>
           </section>
