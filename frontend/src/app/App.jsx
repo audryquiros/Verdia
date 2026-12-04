@@ -13,6 +13,7 @@ import Services from '../pages/Services/Services.jsx';
 import Vera from '../pages/Vera/Vera.jsx';
 import MailIntegration from '../pages/MailIntegration/MailIntegration.jsx';
 import Settings from '../pages/Settings/Settings.jsx';
+import Profile from '../pages/Profile/Profile.jsx';
 import Reports from '../pages/Reports/Reports.jsx';
 import Support from '../pages/Support/Support.jsx';
 import AdminDashboard from '../pages/AdminDashboard/AdminDashboard.jsx';
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/servicios" element={<Services />} />
         <Route path="/vera" element={<Vera />} />
         <Route path="/correo" element={<MailIntegration />} />
+        <Route path="/perfil" element={<Profile />} />
         <Route path="/ajustes" element={<Settings />} />
         <Route path="/reportes" element={<Reports />} />
         <Route path="/soporte" element={<Support />} />

@@ -7,7 +7,13 @@
   position:relative;
   z-index:1;
 }
-.shell-main:has(.dashboard)::after{
+.shell-main:has(.dashboard)::after,
+.shell-main:has(.budgets-page)::after,
+.shell-main:has(.cards-page)::after,
+.shell-main:has(.debts-page)::after,
+.shell-main:has(.goals-page)::after,
+.shell-main:has(.services-page)::after,
+.shell-main:has(.reports-page)::after{
   content:"";
   position:absolute;
   right:-40px;
@@ -46,4 +52,42 @@
   /* Solo Cuentas usa una vista de altura fija: el scroll vive dentro del listado de cuentas. */
   .content:has(.accounts-page){height:100vh;padding-bottom:0;overflow:hidden}
   .shell-main:has(.accounts-page){overflow:hidden}
+}
+
+
+/* Fondo botánico compartido en las secciones financieras. La enredadera
+   queda detrás del contenido y no altera medidas ni distribución. */
+.shell-main:has(.budgets-page)::after,
+.shell-main:has(.cards-page)::after,
+.shell-main:has(.debts-page)::after,
+.shell-main:has(.goals-page)::after,
+.shell-main:has(.services-page)::after,
+.shell-main:has(.reports-page)::after {
+  opacity: .12;
+}
+
+/* Superficies ligeramente translúcidas para dejar respirar el fondo sin
+   comprometer contraste ni legibilidad. Se excluyen formularios y modales. */
+.budgets-page :is(.budget-period-bar, .budget-suggestion, .budget-empty, .budget-list, .budget-card),
+.cards-page :is(.wallet-summary, .wallet-card-shell, .card-info, .card-format, .cards-grid-info, .card-list-row),
+.debts-page :is(.debt-list-card, .debt-card),
+.goals-page :is(.goals-list-card, .goal-card),
+.services-page :is(.services-summary-card, .services-list-column, .services-detail-panel, .service-item),
+.reports-page :is(.report-stat, .reports-card, .insight-card) {
+  background-color: rgba(255, 255, 255, .86) !important;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .budgets-page :is(.budget-period-bar, .budget-suggestion, .budget-empty, .budget-list, .budget-card),
+  .cards-page :is(.wallet-summary, .wallet-card-shell, .card-info, .card-format, .cards-grid-info, .card-list-row),
+  .debts-page :is(.debt-list-card, .debt-card),
+  .goals-page :is(.goals-list-card, .goal-card),
+  .services-page :is(.services-summary-card, .services-list-column, .services-detail-panel, .service-item),
+  .reports-page :is(.report-stat, .reports-card, .insight-card) {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

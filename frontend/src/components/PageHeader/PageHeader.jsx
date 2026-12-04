@@ -14,7 +14,8 @@ const sectionInfo = {
   '/servicios': ['Pagos de servicios', 'Gestiona tus servicios desde Verdia.'],
   '/reportes': ['Reportes', 'Analiza tus finanzas y toma mejores decisiones.'],
   '/vera': ['Vera ✨', 'Tu asistente financiera.'],
-  '/ajustes': ['Ajustes', 'Personaliza tu experiencia en Verdia.'],
+  '/perfil': ['Mi perfil', 'Gestiona tu información personal en Verdia.'],
+  '/ajustes': ['Configuración', 'Personaliza tu experiencia en Verdia.'],
   '/correo': ['Integración con correo', 'Revisa las conexiones de tu correo.'],
   '/soporte': ['Soporte', 'Estamos para ayudarte cuando Vera no tenga suficiente información.'],
 };
@@ -99,7 +100,7 @@ export default function PageHeader({ action = null }) {
                 </div>
               </div>
               <div className="page-header-divider" />
-              <button onClick={() => { setMenuOpen(false); navigate('/ajustes'); }}>
+              <button onClick={() => { setMenuOpen(false); navigate('/perfil'); }}>
                 <UserRound size={16} />
                 <span>Mi perfil</span>
               </button>

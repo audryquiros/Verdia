@@ -664,7 +664,7 @@
 .modal-backdrop:has(.services-modal) {
   z-index: 10000;
   justify-content: center;
-  padding: 24px 24px 24px 264px;
+  padding: 24px;
 }
 .services-modal .modal-header {
   padding: 23px 30px 17px;
@@ -789,4 +789,73 @@
 }
 .services-pay-link-unavailable {
   cursor: pointer;
+}
+
+
+/* Etiquetas compactas: el estado opcional queda junto al título del campo. */
+.services-modal .services-field-heading {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 16px;
+}
+.services-modal .services-optional {
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.services-modal .services-info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin-left: 1px;
+  border: 0;
+  border-radius: 50%;
+  background: #edf4eb;
+  color: #527a61;
+  cursor: help;
+  flex: 0 0 auto;
+}
+.services-modal .services-info-tip svg { display: block; }
+.services-modal .services-info-tip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: calc(100% + 8px);
+  width: 270px;
+  max-width: min(270px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #26342b;
+  color: #fff;
+  font: 500 12px/1.45 var(--font-body);
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 8px 22px rgba(25, 45, 34, .18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s ease;
+  pointer-events: none;
+}
+.services-modal .services-info-tip:hover::after,
+.services-modal .services-info-tip:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+@media (max-width: 520px) {
+  .services-modal .services-info-tip::after { left: 0; }
+}
+
+.services-modal .services-info-tip.is-open::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }

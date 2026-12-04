@@ -61,7 +61,7 @@
 }
 
 .debts-page .debt-item {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--category-bg) 72%, #ffffff) 0%, rgba(255,255,255,0.92) 76%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--category-bg) 72%, #ffffff) 0%, rgba(255,255,255,0.84) 76%);
   border-left: 4px solid var(--category-border);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .debts-page .debt-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--category-bg) 72%, #ffffff) 0%, rgba(255,255,255,0.92) 68%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--category-bg) 72%, #ffffff) 0%, rgba(255,255,255,0.84) 68%);
   border-top: 4px solid var(--category-border);
 }
 
