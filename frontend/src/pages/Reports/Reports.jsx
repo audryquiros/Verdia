@@ -8,6 +8,7 @@ import SectionCard from '../../components/SectionCard/SectionCard.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import { getCategoryColor } from '../../utils/categoryColors.js';
+import { calculatePlanExecution } from '../../utils/planExecution.js';
 import '../SimplePage.css';
 import './Reports.css';
 
@@ -54,7 +55,6 @@ export default function Reports() {
     monthKey(item.date) === period && item.currency === currency
   );
   const confirmed = periodMovements.filter((item) => item.status === 'confirmed');
-  const plannedExpenses = periodMovements.filter((item) => isExpense(item) && item.status === 'planned');
   const confirmedExpenses = confirmed.filter(isExpense);
   const confirmedIncome = confirmed.filter(isIncome);
   const income = confirmedIncome.reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -86,12 +86,8 @@ export default function Reports() {
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const expenseChange = previousExpenses > 0 ? ((expenses - previousExpenses) / previousExpenses) * 100 : null;
 
-  const budgets = (data.budgets || []).filter((item) => item.period === period && item.currency === currency);
-  const plannedBudget = budgets.reduce((sum, item) => sum + Number(item.limit || 0), 0);
-  const plannedMovementTotal = plannedExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const planTotal = plannedBudget > 0 ? plannedBudget : plannedMovementTotal;
-  const executionRate = planTotal > 0 ? (expenses / planTotal) * 100 : 0;
-  const remainingPlan = planTotal - expenses;
+  const planExecution = calculatePlanExecution(data, period, currency);
+  const { planned: planTotal, confirmed: confirmedPlanTotal, executionRate, remaining: remainingPlan } = planExecution;
 
   const weekly = useMemo(() => {
     const [year, month] = period.split('-').map(Number);
@@ -264,7 +260,7 @@ export default function Reports() {
                 </div>
                 <div className="plan-confirmed-values">
                   <div><span>Planificado</span><strong>{fmt(planTotal, currency)}</strong></div>
-                  <div><span>Confirmado</span><strong>{fmt(expenses, currency)}</strong></div>
+                  <div><span>Confirmado</span><strong>{fmt(confirmedPlanTotal, currency)}</strong></div>
                   <div><span>Diferencia</span><strong>{fmt(remainingPlan, currency)}</strong></div>
                 </div>
               </div>

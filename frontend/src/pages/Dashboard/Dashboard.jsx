@@ -11,9 +11,11 @@ import ProgressBar from '../../components/ProgressBar/ProgressBar.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import DonutChart from '../../components/DonutChart/DonutChart.jsx';
 import VeraCard from '../../components/VeraCard/VeraCard.jsx';
+import Modal from '../../components/Modal/Modal.jsx';
 import MobileBottomNav from '../../components/MobileBottomNav/MobileBottomNav.jsx';
 import './Dashboard.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
+import { calculatePlanExecution, serviceOccurrencesInPeriod } from '../../utils/planExecution.js';
 
 const periods = ['Noviembre de 2026','Octubre de 2026','Septiembre de 2026','Agosto de 2026','Julio de 2026','Junio de 2026','Mayo de 2026','Abril de 2026','Marzo de 2026','Febrero de 2026','Enero de 2026'];
 
@@ -33,6 +35,7 @@ export default function Dashboard() {
   const displayName = user?.nombre || 'Usuario';
   const { data } = useFinanceData();
   const [balanceVisible, setBalanceVisible] = useState(true);
+  const [showPlanBreakdown, setShowPlanBreakdown] = useState(false);
   const [summaryCurrency, setSummaryCurrency] = useState(data.settings?.baseCurrency || 'CRC');
   const monthLabel = useMemo(() => new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric' }).format(new Date()), []);
   const formattedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
@@ -78,9 +81,38 @@ export default function Dashboard() {
     }, []).map((item) => item.segment)
     : ['#E4EDE1 0% 100%'];
 
-  const budgetTotal = summary.budget;
-  const budgetSpent = summary.expenses;
-  const budgetPercent = budgetTotal ? Math.min(100, Math.round((budgetSpent / budgetTotal) * 100)) : 0;
+  const planExecution = useMemo(
+    () => calculatePlanExecution(data, periodKey, summary.baseCurrency),
+    [data, periodKey, summary.baseCurrency]
+  );
+  const budgetTotal = planExecution.planned;
+  const budgetSpent = planExecution.confirmed;
+  const budgetPercent = budgetTotal > 0
+    ? Math.min(100, Math.round((budgetSpent / budgetTotal) * 100))
+    : 0;
+
+  const planBreakdown = useMemo(() => {
+    const currency = summary.baseCurrency;
+    const budgets = (data.budgets || []).filter((item) => item.period === periodKey && (item.currency || 'CRC') === currency);
+    const services = (data.services || []).filter((item) => item.active !== false && (item.currency || 'CRC') === currency && serviceOccurrencesInPeriod(item, periodKey) > 0);
+    const normalize = (value) => String(value || '').trim().toLocaleLowerCase('es-CR');
+    const categories = budgets.map((budget) => {
+      const categoryName = budget.name || budget.category || 'Otros';
+      const confirmed = (data.movements || []).filter((movement) =>
+        String(movement.date || '').slice(0, 7) === periodKey && movement.currency === currency &&
+        movement.status === 'confirmed' && movement.type === 'expense' &&
+        !movement.serviceId && !movement.servicePaymentId && normalize(movement.category) === normalize(categoryName)
+      ).reduce((total, movement) => total + Number(movement.amount || 0), 0);
+      return { name: categoryName, planned: Number(budget.limit || 0), confirmed, remaining: Number(budget.limit || 0) - confirmed };
+    });
+    const serviceRows = services.map((service) => {
+      const confirmed = (service.payments || []).filter((payment) => payment.status === 'confirmed' && (payment.currency || service.currency || 'CRC') === currency && payment.periodKey === periodKey)
+        .reduce((total, payment) => total + Number(payment.amount || 0), 0);
+      return { name: service.name || service.provider || 'Servicio', provider: service.provider, planned: Number(service.amount || 0) * serviceOccurrencesInPeriod(service, periodKey), confirmed, remaining: Number(service.amount || 0) * serviceOccurrencesInPeriod(service, periodKey) - confirmed };
+    });
+    return { categories, services: serviceRows };
+  }, [data.budgets, data.movements, data.services, periodKey, summary.baseCurrency]);
+
   const recent = [...(summary.periodConfirmed || [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 
   return (
@@ -123,11 +155,15 @@ export default function Dashboard() {
               </div>
             </SectionCard>
 
-            <SectionCard title={<><Target className="budget-title-icon" size={18} strokeWidth={2.2} />Presupuesto mensual</>} className="budget-card">
-              <div className="budget-total"><strong>{formatMoney(budgetTotal, summary.baseCurrency)}</strong><span>Presupuesto total</span></div>
+            <SectionCard title={<><Target className="budget-title-icon" size={18} strokeWidth={2.2} />Planificación mensual</>} className="budget-card">
+              <div className="budget-total"><strong>{formatMoney(budgetTotal, summary.baseCurrency)}</strong><span>{planExecution.hasPlan ? 'Presupuestos + servicios' : 'Sin planificación'}</span></div>
               <ProgressBar value={budgetPercent} />
-              <div className="budget-note"><span>{formatMoney(budgetSpent, summary.baseCurrency)} gastado</span><span>{formatMoney(Math.max(0, budgetTotal - budgetSpent), summary.baseCurrency)} disponible</span></div>
-              <Link className="budget-detail-btn" to="/presupuestos">Ver detalle <span>→</span></Link>
+              <div className="budget-note">
+                {planExecution.hasPlan ? (
+                  <><span>{formatMoney(budgetSpent, summary.baseCurrency)} confirmado</span><span>{planExecution.remaining >= 0 ? `${formatMoney(planExecution.remaining, summary.baseCurrency)} disponible` : `${formatMoney(Math.abs(planExecution.remaining), summary.baseCurrency)} por encima`}</span></>
+                ) : <span>No hay presupuestos ni servicios planificados para este periodo.</span>}
+              </div>
+              <button className="budget-detail-btn" type="button" onClick={() => setShowPlanBreakdown(true)}>Ver desglose</button>
             </SectionCard>
           </div>
 
@@ -193,6 +229,50 @@ export default function Dashboard() {
           <VeraCard />
         </div>
       </div>
+      {showPlanBreakdown && (
+        <Modal
+          title="Desglose de la planificación"
+          description={`Consulta cómo se distribuye lo planificado y cuánto has confirmado en ${selectedPeriod.toLocaleLowerCase('es-CR')}.`}
+          onClose={() => setShowPlanBreakdown(false)}
+          size="large"
+          className="plan-breakdown-modal"
+        >
+          <div className="plan-breakdown-summary">
+            <div><span>Planificado</span><strong>{formatMoney(planExecution.planned, summary.baseCurrency)}</strong></div>
+            <div><span>Confirmado</span><strong>{formatMoney(planExecution.confirmed, summary.baseCurrency)}</strong></div>
+            <div><span>Disponible</span><strong>{formatMoney(planExecution.remaining, summary.baseCurrency)}</strong></div>
+          </div>
+          {!planExecution.hasPlan ? (
+            <div className="plan-breakdown-empty">No hay presupuestos ni servicios planificados para este periodo.</div>
+          ) : (
+            <div className="plan-breakdown-sections">
+              <section className="plan-breakdown-section">
+                <div className="plan-breakdown-heading"><h3>Presupuestos</h3><strong>{formatMoney(planExecution.plannedBudget, summary.baseCurrency)}</strong></div>
+                {planBreakdown.categories.length ? planBreakdown.categories.map((item) => (
+                  <div className="plan-breakdown-row" key={`budget-${item.name}`}>
+                    <div><strong>{item.name}</strong><small>Presupuesto asignado</small></div>
+                    <div><span>Planificado</span><strong>{formatMoney(item.planned, summary.baseCurrency)}</strong></div>
+                    <div><span>Confirmado</span><strong>{formatMoney(item.confirmed, summary.baseCurrency)}</strong></div>
+                    <div><span>Disponible</span><strong>{formatMoney(item.remaining, summary.baseCurrency)}</strong></div>
+                  </div>
+                )) : <p className="plan-breakdown-muted">No hay presupuestos para este periodo.</p>}
+              </section>
+              <section className="plan-breakdown-section">
+                <div className="plan-breakdown-heading"><h3>Servicios</h3><strong>{formatMoney(planExecution.plannedServices, summary.baseCurrency)}</strong></div>
+                {planBreakdown.services.length ? planBreakdown.services.map((item, index) => (
+                  <div className="plan-breakdown-row" key={`service-${item.name}-${index}`}>
+                    <div><strong>{item.name}</strong><small>{item.provider || 'Servicio registrado'}</small></div>
+                    <div><span>Estimado</span><strong>{formatMoney(item.planned, summary.baseCurrency)}</strong></div>
+                    <div><span>Confirmado</span><strong>{formatMoney(item.confirmed, summary.baseCurrency)}</strong></div>
+                    <div><span>Pendiente</span><strong>{formatMoney(item.remaining, summary.baseCurrency)}</strong></div>
+                  </div>
+                )) : <p className="plan-breakdown-muted">No hay servicios con vencimiento en este periodo.</p>}
+              </section>
+            </div>
+          )}
+          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setShowPlanBreakdown(false)}>Cerrar</button></div>
+        </Modal>
+      )}
       <MobileBottomNav />
     </div>
   );

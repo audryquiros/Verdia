@@ -1195,3 +1195,26 @@
   align-items:center;
   gap:18px;
 }
+
+/* Desglose de planificación del Dashboard */
+.budget-detail-btn{font-family:var(--font-body);cursor:pointer;appearance:none}
+.budget-detail-btn:hover{background:#DFEEDB;border-color:#BFD9B8}
+.plan-breakdown-modal{width:min(100%,900px)}
+.plan-breakdown-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.plan-breakdown-summary>div{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#F8FBF7}
+.plan-breakdown-summary span,.plan-breakdown-row span{font-size:11px;color:var(--muted)}
+.plan-breakdown-summary strong{font-family:var(--font-heading);font-size:21px;line-height:1.1;color:var(--graphite)}
+.plan-breakdown-sections{display:grid;gap:20px}
+.plan-breakdown-section{min-width:0}
+.plan-breakdown-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.plan-breakdown-heading h3{margin:0;font-size:16px;color:var(--graphite)}
+.plan-breakdown-heading>strong{font-size:14px;color:var(--forest)}
+.plan-breakdown-row{display:grid;grid-template-columns:minmax(130px,1.4fr) repeat(3,minmax(110px,1fr));gap:12px;align-items:center;padding:12px 13px;border:1px solid var(--line-soft);border-bottom:0;background:#fff}
+.plan-breakdown-row:first-of-type{border-radius:11px 11px 0 0}
+.plan-breakdown-row:last-of-type{border-bottom:1px solid var(--line-soft);border-radius:0 0 11px 11px}
+.plan-breakdown-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.plan-breakdown-row>div:first-child strong{font-size:12px;color:var(--graphite)}
+.plan-breakdown-row small{font-size:10px;color:var(--muted)}
+.plan-breakdown-row>div:not(:first-child) strong{font-size:12px;color:var(--graphite)}
+.plan-breakdown-muted,.plan-breakdown-empty{padding:18px;border-radius:11px;background:#F7FAF6;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:650px){.plan-breakdown-summary{grid-template-columns:1fr}.plan-breakdown-row{grid-template-columns:1fr 1fr}.plan-breakdown-row>div:first-child{grid-column:1/-1}.plan-breakdown-row span{font-size:10px}}
