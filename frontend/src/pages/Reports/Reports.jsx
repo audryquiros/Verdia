@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowUp, CalendarDays, Download,
-  Equal, TrendingDown, TrendingUp, Wallet,
+  Equal, Info, TrendingDown, TrendingUp, Wallet, X,
 } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext.jsx';
 import SectionCard from '../../components/SectionCard/SectionCard.jsx';
@@ -23,7 +23,8 @@ const fmt = (value, currency) => new Intl.NumberFormat('es-CR', {
 const monthKey = (date) => String(date || '').slice(0, 7);
 const monthLabel = (key) => {
   const [year, month] = key.split('-').map(Number);
-  return `${MONTHS[(month || 1) - 1]} de ${year}`;
+  const label = MONTHS[(month || 1) - 1];
+  return `${label.charAt(0).toLocaleUpperCase('es-CR')}${label.slice(1)} de ${year}`;
 };
 const shiftMonth = (key, offset) => {
   const [year, month] = key.split('-').map(Number);
@@ -53,7 +54,7 @@ export default function Reports() {
     monthKey(item.date) === period && item.currency === currency
   );
   const confirmed = periodMovements.filter((item) => item.status === 'confirmed');
-  const plannedExpenses = periodMovements.filter((item) => isExpense(item) && ['planned', 'confirmed'].includes(item.status));
+  const plannedExpenses = periodMovements.filter((item) => isExpense(item) && item.status === 'planned');
   const confirmedExpenses = confirmed.filter(isExpense);
   const confirmedIncome = confirmed.filter(isIncome);
   const income = confirmedIncome.reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -87,9 +88,10 @@ export default function Reports() {
 
   const budgets = (data.budgets || []).filter((item) => item.period === period && item.currency === currency);
   const plannedBudget = budgets.reduce((sum, item) => sum + Number(item.limit || 0), 0);
-  const planTotal = plannedBudget || plannedExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const executionRate = planTotal > 0 ? Math.min(100, expenses / planTotal * 100) : 0;
-  const remainingPlan = Math.max(0, planTotal - expenses);
+  const plannedMovementTotal = plannedExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const planTotal = plannedBudget > 0 ? plannedBudget : plannedMovementTotal;
+  const executionRate = planTotal > 0 ? (expenses / planTotal) * 100 : 0;
+  const remainingPlan = planTotal - expenses;
 
   const weekly = useMemo(() => {
     const [year, month] = period.split('-').map(Number);
@@ -166,7 +168,7 @@ export default function Reports() {
       </div>
 
       <div className="report-grid">
-        <SectionCard className="reports-card category-card" title="Gastos por categoría" subtitle="Cómo se distribuyen tus gastos confirmados en el periodo.">
+        <SectionCard className="reports-card category-card" title={<ReportTitle text="Gastos por categoría" info="Muestra cómo se distribuyen los gastos que ya confirmaste durante el periodo seleccionado. Los porcentajes indican qué parte del total corresponde a cada categoría." />} subtitle="Cómo se distribuyen tus gastos confirmados en el periodo.">
           {categories.length ? (
             <>
               <div className="category-content">
@@ -195,7 +197,7 @@ export default function Reports() {
           ) : <EmptyReport>No hay gastos confirmados en {monthLabel(period)} para {currency}.</EmptyReport>}
         </SectionCard>
 
-        <SectionCard className="reports-card evolution-card" title={`Evolución de ${evolutionType === 'expense' ? 'gastos' : 'ingresos'}`} subtitle={`Movimientos confirmados durante ${monthLabel(period)}.`}>
+        <SectionCard className="reports-card evolution-card" title={<ReportTitle text={`Evolución de ${evolutionType === 'expense' ? 'gastos' : 'ingresos'}`} info="Agrupa tus movimientos confirmados por semanas para que puedas observar cómo se comportaron tus ingresos o gastos durante el mes. Puedes filtrar los gastos por categoría." />} subtitle={`Movimientos confirmados durante ${monthLabel(period)}.`}>
           <div className="evolution-filters">
             <label>
               <span>Tipo</span>
@@ -236,7 +238,7 @@ export default function Reports() {
       </div>
 
       <div className="report-insights">
-        <SectionCard className="insight-card comparison-card" title="Comparación del mes" subtitle={`Compara tus gastos con ${monthLabel(previousPeriod)}.`}>
+        <SectionCard className="insight-card comparison-card" title={<ReportTitle text="Comparación del mes" info="Compara los gastos confirmados del periodo seleccionado con los del mes anterior, usando la misma moneda. Así puedes identificar si tus gastos aumentaron o disminuyeron." />} subtitle={`Compara tus gastos con ${monthLabel(previousPeriod)}.`}>
           {expenseChange === null ? (
             <EmptyReport>No hay datos del mes anterior para comparar.</EmptyReport>
           ) : (
@@ -252,7 +254,7 @@ export default function Reports() {
           )}
         </SectionCard>
 
-        <SectionCard className="insight-card plan-confirmed-card" title="Planificado vs. confirmado" subtitle="Compara el presupuesto disponible con lo que realmente ocurrió.">
+        <SectionCard className="insight-card plan-confirmed-card" title={<ReportTitle text="Planificado vs. confirmado" info="Compara lo que tenías previsto gastar —mediante tus presupuestos y servicios programados— con los pagos y gastos confirmados que corresponden a esa planificación. No representa todos tus gastos. El disponible es lo que queda de lo planificado después de restar lo confirmado." />} subtitle="Compara lo que planeaste gastar con lo que ya has confirmado.">
           {planTotal > 0 ? (
             <>
               <div className="plan-confirmed-summary">
@@ -266,14 +268,61 @@ export default function Reports() {
                   <div><span>Diferencia</span><strong>{fmt(remainingPlan, currency)}</strong></div>
                 </div>
               </div>
-              <div className="insight-track"><span style={{ width: `${executionRate}%` }} /></div>
-              <p className="insight-foot">{fmt(remainingPlan, currency)} disponibles del monto planificado.</p>
+              <div className="insight-track"><span style={{ width: `${Math.min(100, Math.max(0, executionRate))}%` }} /></div>
+              <p className="insight-foot">{remainingPlan >= 0 ? `${fmt(remainingPlan, currency)} disponibles del monto planificado.` : `${fmt(Math.abs(remainingPlan), currency)} por encima del monto planificado.`}</p>
             </>
-          ) : <EmptyReport>No hay presupuestos ni movimientos planificados para este periodo y moneda.</EmptyReport>}
+          ) : <EmptyReport>No hay un presupuesto ni movimientos planificados para este periodo y moneda. Registra un presupuesto o planifica un gasto para comparar.</EmptyReport>}
         </SectionCard>
       </div>
     </div>
   );
+}
+
+function ReportTitle({ text, info }) {
+  return <span className="report-card-title">
+    <span>{text}</span>
+    <InfoTip text={info} />
+  </span>;
+}
+
+function InfoTip({ text }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handlePointerDown = (event) => {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  return <span className="report-info-wrap" ref={containerRef}>
+    <button
+      className="report-info-button"
+      type="button"
+      aria-label={`Más información: ${text}`}
+      aria-expanded={open}
+      onClick={() => setOpen((value) => !value)}
+    >
+      <Info size={15} strokeWidth={2} />
+    </button>
+    {open && <span className="report-info-popover" role="dialog">
+      <span className="report-info-popover-head">
+        <strong>Sobre este indicador</strong>
+        <button type="button" aria-label="Cerrar explicación" onClick={() => setOpen(false)}><X size={14} /></button>
+      </span>
+      <span className="report-info-copy">{text}</span>
+    </span>}
+  </span>;
 }
 
 function Stat({ icon: Icon, label, value, detail, tone }) {

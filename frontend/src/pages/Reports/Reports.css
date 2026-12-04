@@ -1,5 +1,5 @@
 /* Reportes — diseño aprobado Verdia */
-.reports-page { padding-bottom: 24px; }
+.reports-page { padding-bottom: 0; }
 .reports-page .page-header { margin-bottom: 12px; }
 .reports-toolbar {
   display: flex;
@@ -312,29 +312,83 @@
 .single-chart .single-line-path,
 .single-chart .single-line-point { transition: background .18s ease, stroke .18s ease; }
 
-/* La comparación conserva la altura compacta del resto de las tarjetas.
-   Si el contenido no cabe, el desplazamiento ocurre dentro de la tarjeta. */
-@media (min-width: 1101px) {
-  .comparison-card {
-    height: 184px;
-    max-height: 184px;
-    min-height: 184px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #c5d4c7 transparent;
-  }
-  .comparison-card::-webkit-scrollbar { width: 6px; }
-  .comparison-card::-webkit-scrollbar-thumb {
-    background: #c5d4c7;
-    border-radius: 99px;
-  }
-  .comparison-card .report-empty { min-height: 76px; }
+
+
+/* Ayuda contextual de los indicadores de Reportes */
+.report-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
-@media (max-width: 1100px) {
-  .comparison-card {
-    max-height: 220px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+.report-info-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.report-info-button {
+  width: 23px;
+  height: 23px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #dce7dc;
+  border-radius: 50%;
+  background: #f4f8f2;
+  color: #52745e;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+.report-info-button:hover,
+.report-info-button[aria-expanded="true"] {
+  border-color: #a9d29a;
+  background: #e4ede1;
+  color: #285e45;
+}
+.report-info-button:focus-visible,
+.report-info-popover button:focus-visible {
+  outline: 2px solid #285e45;
+  outline-offset: 2px;
+}
+.report-info-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  left: 0;
+  width: min(310px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 12px 30px #20382b1c;
+  color: var(--graphite);
+  white-space: normal;
+}
+.report-info-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--forest);
+  font: 750 12px var(--font-body);
+}
+.report-info-popover-head button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.report-info-copy {
+  color: var(--muted);
+  font: 500 11px/1.55 var(--font-body);
 }
