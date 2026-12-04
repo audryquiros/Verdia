@@ -869,3 +869,68 @@
   color: var(--forest);
   box-shadow: 0 6px 14px rgba(40,94,69,.10);
 }
+
+
+/* Confirmación antes de aplicar cambios en una cuenta existente. */
+.account-change-review {
+  display: grid;
+  gap: 12px;
+}
+
+.account-change-review > p:first-child {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.account-change-row {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #f8faf6;
+}
+
+.account-change-row > strong {
+  color: var(--graphite);
+  font-size: 12px;
+}
+
+.account-change-row > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.account-change-row > div span {
+  overflow-wrap: anywhere;
+}
+
+.account-change-row > div span:last-child {
+  color: var(--forest);
+  font-weight: 800;
+  text-align: right;
+}
+
+.account-change-review > p:not(:first-child) {
+  margin: 2px 0 0;
+  color: var(--graphite);
+  font-size: 13px;
+}
+
+.account-change-review .modal-actions {
+  margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .account-change-review .modal-actions {
+    flex-direction: column-reverse;
+  }
+  .account-change-review .modal-actions button {
+    width: 100%;
+  }
+}

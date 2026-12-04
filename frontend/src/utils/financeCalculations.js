@@ -103,32 +103,6 @@ export function calculateCardBalance(card, movements = []) {
 }
 
 
-export function calculateCardStatementProgress(statement, movements = []) {
-  const paidAmount = movements
-    .filter((movement) =>
-      movement.status === 'confirmed' &&
-      movement.type === 'card_payment' &&
-      movement.cardId === statement.cardId &&
-      movement.statementId === statement.id
-    )
-    .reduce((total, movement) => total + money(movement.amount), 0);
-  const totalAmount = money(statement.totalAmount);
-  const remainingAmount = Math.max(0, totalAmount - paidAmount);
-  const status = remainingAmount <= 0.000001
-    ? 'paid'
-    : paidAmount > 0
-      ? 'partial'
-      : 'pending';
-
-  return {
-    ...statement,
-    paidAmount,
-    remainingAmount,
-    status,
-    progress: totalAmount > 0 ? Math.min(100, (paidAmount / totalAmount) * 100) : 0,
-  };
-}
-
 export function calculateAccountBalance(account, movements, throughDate = null, goals = []) {
   const relevant = throughDate
     ? movements.filter((movement) => movement.date && movement.date <= throughDate)

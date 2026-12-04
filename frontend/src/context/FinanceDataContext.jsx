@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { accountHasMovements, calculateAccountBalance, calculateCardBalance, calculateCardStatementProgress, calculateDebtRemaining, calculateGoalSaved, calculateSummary, getCurrentPeriodKey, getPeriodKey } from '../utils/financeCalculations.js';
+import { accountHasMovements, calculateAccountBalance, calculateCardBalance, calculateDebtRemaining, calculateGoalSaved, calculateSummary, getCurrentPeriodKey, getPeriodKey } from '../utils/financeCalculations.js';
 
 const STORAGE_KEY = 'verdia.frontend.finance.v2';
 
@@ -35,7 +35,6 @@ const initialData = {
   cards: [
     { id: 'c1', banco: 'BAC', catalogId: 'generic-visa-credit', marca: 'VISA', tipo: 'Crédito', ultimosCuatro: '1234', limiteCredito: 500000, pagoMinimo: 12000, fechaCorte: '25 nov', fechaVencimiento: '05 dic', moneda: 'CRC' },
   ],
-  cardStatements: [],
 };
 
 function inferOpeningDate(account, movements) {
@@ -51,7 +50,8 @@ function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('verdia.frontend.finance.v1');
     if (!raw) return initialData;
-    const saved = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    const { cardStatements: _legacyCardStatements, ...saved } = parsed;
     const savedMovements = saved.movements || initialData.movements;
     const latestMovementPeriod = [...savedMovements].filter((movement) => movement?.date).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]?.date;
     const legacyBudgetPeriod = latestMovementPeriod ? getPeriodKey(latestMovementPeriod) : LEGACY_BUDGET_PERIOD;
@@ -118,7 +118,6 @@ function loadData() {
     return {
       ...initialData,
       ...saved,
-      cardStatements: Array.isArray(saved.cardStatements) ? saved.cardStatements : [],
       settings: { ...initialData.settings, ...(saved.settings || {}) },
       accounts,
       movements: goalMovements.length ? goalMovements : initialData.movements,
@@ -198,7 +197,6 @@ export function FinanceDataProvider({ children }) {
       goals: (data.goals || []).map((goal) => ({ ...goal, saved: calculateGoalSaved(goal, data.movements || []) })),
       debts: (data.debts || []).map((debt) => ({ ...debt, remaining: calculateDebtRemaining(debt, data.movements || []) })),
       cards: (data.cards || []).map((card) => ({ ...card, saldoPendiente: calculateCardBalance(card, data.movements || []), balanceOwed: calculateCardBalance(card, data.movements || []) })),
-      cardStatements: (data.cardStatements || []).map((statement) => calculateCardStatementProgress(statement, data.movements || [])),
     },
     summary: calculateSummary(data),
     getAccountBalance: (accountId, throughDate = null) => {
@@ -331,20 +329,6 @@ export function FinanceDataProvider({ children }) {
     addDebt: (debt) => setData((current) => ({ ...current, debts: [...current.debts, { ...debt, id: debt.id || uid('d'), initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) }] })),
     updateDebt: (id, debt) => setData((current) => ({ ...current, debts: current.debts.map((item) => item.id === id ? { ...item, ...debt, initialRemaining: Number(debt.remaining ?? item.initialRemaining ?? item.remaining ?? 0) } : item) })),
     removeDebt: (id) => setData((current) => ({ ...current, debts: current.debts.filter((item) => item.id !== id) })),
-    addCardStatement: (statement) => setData((current) => {
-      const duplicate = (current.cardStatements || []).some((item) => item.cardId === statement.cardId && item.period === statement.period);
-      if (duplicate) return current;
-      return {
-        ...current,
-        cardStatements: [...(current.cardStatements || []), {
-          ...statement,
-          id: uid('cs'),
-          totalAmount: Number(statement.totalAmount),
-          minimumAmount: Number(statement.minimumAmount || 0),
-          createdAt: today(),
-        }],
-      };
-    }),
     addCard: (card) => setData((current) => ({ ...current, cards: [...current.cards, { ...card, id: uid('c') }] })),
     updateCard: (id, card) => setData((current) => ({ ...current, cards: current.cards.map((item) => item.id === id ? { ...item, ...card } : item) })),
     removeCard: (id) => setData((current) => ({ ...current, cards: current.cards.filter((item) => item.id !== id) })),

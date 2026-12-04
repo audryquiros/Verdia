@@ -1,0 +1,77 @@
+.verdia-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid var(--toast-border, #cbdcc8);
+  border-radius: 13px;
+  background: var(--toast-bg, #f5f9f2);
+  color: var(--toast-text, #285e45);
+  box-shadow: 0 8px 26px rgba(30, 55, 40, .12);
+  animation: verdia-toast-in .2s ease-out both;
+}
+
+.verdia-toast-icon { flex: 0 0 auto; }
+.verdia-toast-message {
+  flex: 1 1 auto;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.verdia-toast-close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: currentColor;
+  opacity: .8;
+  cursor: pointer;
+}
+.verdia-toast-close:hover { background: rgba(40, 94, 69, .08); opacity: 1; }
+
+.verdia-toast--success {
+  --toast-bg: #f5f9f2;
+  --toast-border: #cbdcc8;
+  --toast-text: #285e45;
+}
+.verdia-toast--warning {
+  --toast-bg: #fff8e9;
+  --toast-border: #ead9aa;
+  --toast-text: #87651b;
+}
+.verdia-toast--error {
+  --toast-bg: #fff4f2;
+  --toast-border: #edcfca;
+  --toast-text: #a4483e;
+}
+.verdia-toast--info {
+  --toast-bg: #f1f6f8;
+  --toast-border: #d0e0e5;
+  --toast-text: #456b78;
+}
+
+@keyframes verdia-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .verdia-toast {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}

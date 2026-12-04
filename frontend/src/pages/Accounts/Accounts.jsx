@@ -5,6 +5,7 @@ import { Landmark, Wallet, PiggyBank, Plus, Archive, DollarSign, RotateCcw, Tras
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import SectionCard from '../../components/SectionCard/SectionCard.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
+import Toast from '../../components/Toast/Toast.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import ViewSwitcher from '../../components/ViewSwitcher/ViewSwitcher.jsx';
 import DatePicker from '../../components/DatePicker/DatePicker.jsx';
@@ -42,6 +43,14 @@ const iconMap = { bank: Landmark, savings: PiggyBank, cash: Wallet };
 
 const hasAnyMovement = (accountId, movements) => movements.some((movement) => movement.originAccountId === accountId || movement.destinationAccountId === accountId);
 
+const formatAccountChangeValue = (key, value, currency = 'CRC') => {
+  if (value === undefined || value === null || value === '') return '—';
+  if (key === 'type') return ({ bank: 'Cuenta bancaria', savings: 'Ahorros', cash: 'Efectivo' })[value] || value;
+  if (key === 'currency') return value === 'CRC' ? 'CRC — Colones' : 'USD — Dólares';
+  if (key === 'initialBalance') return formatMoney(Number(value), currency);
+  return String(value);
+};
+
 export default function Accounts() {
   const navigate = useNavigate();
   const { data, summary, addAccount, updateAccount, archiveAccount, reactivateAccount, deleteAccount, getAccountBalance, addMovement } = useFinanceData();
@@ -52,6 +61,8 @@ export default function Accounts() {
   const [showArchived, setShowArchived] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [pendingAdjustment, setPendingAdjustment] = useState(null);
+  const [pendingAccountChanges, setPendingAccountChanges] = useState(null);
+  const [pendingAccountAction, setPendingAccountAction] = useState(null);
 
   const activeAccounts = (data.accounts || []).filter((account) => !account.archived);
   const archivedAccounts = (data.accounts || []).filter((account) => account.archived);
@@ -69,9 +80,31 @@ export default function Accounts() {
     event.preventDefault();
     const payload = { ...form, initialBalance: Number(form.initialBalance || 0) };
     if (!payload.name.trim() || !payload.openingDate) return;
-    if (modal.mode === 'create') addAccount(payload);
-    else updateAccount(modal.id, payload);
-    setModal(null);
+    if (modal.mode === 'create') {
+      setPendingAccountAction({ type: 'create', payload });
+      return;
+    }
+    const before = data.accounts.find((item) => item.id === modal.id);
+    const fields = [
+      ['Nombre', 'name'],
+      ['Tipo de cuenta', 'type'],
+      ['Moneda', 'currency'],
+      ['Saldo inicial', 'initialBalance'],
+      ['Fecha de apertura', 'openingDate'],
+    ];
+    const changed = fields
+      .filter(([, key]) => String(before?.[key] ?? '') !== String(payload[key] ?? ''))
+      .map(([label, key]) => ({
+        label,
+        before: formatAccountChangeValue(key, before?.[key], before?.currency || 'CRC'),
+        after: formatAccountChangeValue(key, payload[key], payload.currency || 'CRC'),
+        key,
+      }));
+    if (!changed.length) {
+      setModal(null);
+      return;
+    }
+    setPendingAccountChanges({ id: modal.id, payload, changed, accountName: before?.name || 'esta cuenta' });
   };
 
   const openAdjustment = (account) => {
@@ -135,9 +168,24 @@ export default function Accounts() {
   };
 
   const deleteSelectedAccount = (account) => {
-    if (hasAnyMovement(account.id, data.movements || [])) return;
-    deleteAccount(account.id);
-    setFeedback({ message: `La cuenta "${account.name}" fue eliminada.` });
+    if (hasAnyMovement(account.id, data.movements || [])) {
+      setPendingAccountAction({ type: 'blocked-delete', accountName: account.name });
+      return;
+    }
+    setPendingAccountAction({ type: 'delete', id: account.id, accountName: account.name });
+  };
+
+  const confirmAccountAction = () => {
+    if (!pendingAccountAction) return;
+    if (pendingAccountAction.type === 'create') {
+      addAccount(pendingAccountAction.payload);
+      setFeedback({ message: 'La cuenta se creó correctamente.' });
+    } else if (pendingAccountAction.type === 'delete') {
+      deleteAccount(pendingAccountAction.id);
+      setFeedback({ message: `La cuenta "${pendingAccountAction.accountName}" fue eliminada.` });
+    }
+    setPendingAccountAction(null);
+    setModal(null);
   };
 
   const formatOpeningDate = (date) => date ? new Date(`${date}T12:00:00`).toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '') : 'Sin fecha';
@@ -206,7 +254,7 @@ export default function Accounts() {
         </div>
       </SectionCard>
 
-      {feedback && <div className="account-feedback" role="status" aria-live="polite"><CheckIcon />{feedback.message}</div>}
+      <Toast message={feedback?.message} type={feedback?.type || 'success'} onClose={() => setFeedback(null)} />
 
       {modal?.mode === 'create' || modal?.mode === 'edit' ? createPortal(
         <Modal title={modal.mode === 'create' ? 'Nueva cuenta' : 'Editar cuenta'} description="El saldo real se calcula con el saldo inicial y los movimientos confirmados." onClose={() => setModal(null)}>
@@ -221,6 +269,61 @@ export default function Accounts() {
             <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="btn btn-primary">{modal.mode === 'create' ? 'Crear cuenta' : 'Guardar cambios'}</button></div>
           </form>
         </Modal>, document.body) : null}
+
+      {pendingAccountChanges && createPortal(
+        <Modal size="small" title="Confirmar cambios" description="Compara la información actual de la cuenta con los nuevos valores antes de guardarlos." onClose={() => setPendingAccountChanges(null)}>
+          <div className="account-change-review">
+            <p>Tenías estos valores y quieres cambiarlos por los siguientes:</p>
+            {pendingAccountChanges.changed.map((change) => (
+              <div className="account-change-row" key={change.key}>
+                <strong>{change.label}</strong>
+                <div><span>{change.before}</span><b aria-hidden="true">→</b><span>{change.after}</span></div>
+              </div>
+            ))}
+            <p>¿Seguro que deseas aplicar estos cambios a {pendingAccountChanges.accountName}?</p>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setPendingAccountChanges(null)}>Seguir editando</button>
+              <button type="button" className="btn btn-primary" onClick={() => {
+                updateAccount(pendingAccountChanges.id, pendingAccountChanges.payload);
+                setFeedback({ message: 'Los cambios de la cuenta se guardaron correctamente.' });
+                setPendingAccountChanges(null);
+                setModal(null);
+              }}>Sí, confirmar cambios</button>
+            </div>
+          </div>
+        </Modal>, document.body)}
+
+      {pendingAccountAction && createPortal(
+        <Modal
+          size="small"
+          title={pendingAccountAction.type === 'create' ? 'Confirmar creación de cuenta' : pendingAccountAction.type === 'delete' ? 'Eliminar cuenta' : 'No se puede eliminar esta cuenta'}
+          description={pendingAccountAction.type === 'create' ? 'Revisa la información antes de crear la cuenta.' : pendingAccountAction.type === 'delete' ? 'Esta acción eliminará la cuenta de Verdia.' : 'Esta cuenta tiene movimientos relacionados.'}
+          onClose={() => setPendingAccountAction(null)}
+        >
+          {pendingAccountAction.type === 'blocked-delete' ? <>
+            <p>“{pendingAccountAction.accountName}” tiene movimientos relacionados. No se puede eliminar sin afectar el historial financiero. Puedes archivarla si ya no la utilizas.</p>
+            <div className="modal-actions"><button type="button" className="btn btn-primary" onClick={() => setPendingAccountAction(null)}>Entendido</button></div>
+          </> : pendingAccountAction.type === 'delete' ? <>
+            <p>¿Seguro que deseas eliminar <strong>{pendingAccountAction.accountName}</strong>? Esta acción no se puede deshacer.</p>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setPendingAccountAction(null)}>Cancelar</button>
+              <button type="button" className="btn btn-danger" onClick={confirmAccountAction}>Sí, eliminar cuenta</button>
+            </div>
+          </> : <>
+            <div className="account-change-review">
+              <div className="account-change-row"><strong>Nombre</strong><div><span>—</span><b>→</b><span>{pendingAccountAction.payload.name}</span></div></div>
+              <div className="account-change-row"><strong>Tipo</strong><div><span>—</span><b>→</b><span>{formatAccountChangeValue('type', pendingAccountAction.payload.type)}</span></div></div>
+              <div className="account-change-row"><strong>Moneda</strong><div><span>—</span><b>→</b><span>{formatAccountChangeValue('currency', pendingAccountAction.payload.currency)}</span></div></div>
+              <div className="account-change-row"><strong>Saldo inicial</strong><div><span>—</span><b>→</b><span>{formatMoney(pendingAccountAction.payload.initialBalance, pendingAccountAction.payload.currency)}</span></div></div>
+              <div className="account-change-row"><strong>Fecha de apertura</strong><div><span>—</span><b>→</b><span>{pendingAccountAction.payload.openingDate}</span></div></div>
+              <p>La cuenta se agregará a tu lista. El saldo inicial se utilizará como base para calcular el balance.</p>
+            </div>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setPendingAccountAction(null)}>Volver al formulario</button>
+              <button type="button" className="btn btn-primary" onClick={confirmAccountAction}>Sí, crear cuenta</button>
+            </div>
+          </>}
+        </Modal>, document.body)}
 
       {pendingAdjustment && createPortal(
         <Modal size="small" title="Confirmar ajuste" description="El ajuste se registrará como un movimiento confirmado y quedará visible en el historial." onClose={() => setPendingAdjustment(null)}>

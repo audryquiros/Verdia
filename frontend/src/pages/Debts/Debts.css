@@ -295,3 +295,426 @@
 .debt-card-content .goal-title-actions{margin-top:10px}.inline-actions{display:flex;gap:3px;margin-left:auto}
 
 .debts-page .debt-category-label { display:inline-flex; align-items:center; width:max-content; margin-bottom:6px; padding:4px 8px; border-radius:999px; background:var(--category-bg); color:var(--category-color); font-size:10px; font-weight:800; }
+
+
+/* Deudas: alinear "Nueva deuda" con el selector de vistas, sin tocar otras páginas. */
+.debts-page .debts-new-button {
+  position: absolute;
+  left: 0;
+  top: 106px;
+  z-index: 2;
+}
+
+/* Deudas: botones expandibles usando el patrón compartido de Verdia. */
+.debts-page .debt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  min-width: 0;
+  overflow: visible;
+}
+
+.debts-page .debt-actions .action-hover-button {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+}
+
+.debts-page .debt-actions .action-hover-button:hover,
+.debts-page .debt-actions .action-hover-button:focus-visible {
+  width: var(--action-hover-width, 86px);
+  min-width: var(--action-hover-width, 86px);
+  flex-basis: var(--action-hover-width, 86px);
+}
+
+.debts-page .debt-actions .action-edit {
+  --action-hover-width: 82px;
+}
+
+.debts-page .debt-actions .action-delete {
+  --action-hover-width: 92px;
+}
+
+@media (max-width: 650px) {
+  .debts-page .debts-new-button {
+    top: 88px;
+  }
+
+  .debts-page .debt-actions {
+    gap: 5px;
+  }
+}
+
+
+/* Formulario de Deudas: modal ancho y distribución horizontal por secciones. */
+.debts-page .debt-modal {
+  width: min(100%, 1040px);
+  max-height: min(92vh, 900px);
+  overflow-y: auto;
+}
+
+.debts-page .debt-modal .modal-header {
+  padding: 22px 30px 16px;
+}
+
+.debts-page .debt-modal .modal-body {
+  padding: 20px 30px 26px;
+}
+
+.debts-page .debt-form-section {
+  padding: 0 0 18px;
+  margin: 0 0 17px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.debts-page .debt-form-section-last {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.debts-page .debt-form-section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.debts-page .debt-form-section-heading h3 {
+  margin: 0;
+  color: var(--graphite);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.debts-page .debt-form-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.debts-page .debt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 16px;
+  align-items: end;
+}
+
+.debts-page .debt-field-span-2 {
+  grid-column: span 2;
+}
+
+.debts-page .debt-form-grid .form-field {
+  min-width: 0;
+}
+
+.debts-page .debt-form-grid .form-field input {
+  min-height: 43px;
+}
+
+.debts-page .debt-form-section .form-help {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.debts-page .debt-form-section-last textarea {
+  min-height: 66px;
+}
+
+.debts-page .debt-modal .modal-actions {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .debts-page .debt-modal {
+    width: min(100%, 680px);
+    max-height: 94vh;
+  }
+
+  .debts-page .debt-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .debts-page .debt-form-section-heading {
+    display: block;
+  }
+
+  .debts-page .debt-form-section-heading p {
+    margin-top: 3px;
+  }
+}
+
+@media (max-width: 520px) {
+  .debts-page .debt-modal .modal-header,
+  .debts-page .debt-modal .modal-body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .debts-page .debt-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .debts-page .debt-field-span-2 {
+    grid-column: auto;
+  }
+}
+
+
+/* Modal de Deudas: cabecera fija, contenido desplazable y acciones visibles. */
+.debts-page .debt-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88vh, 820px);
+  overflow: hidden;
+}
+
+.debts-page .debt-modal .modal-header {
+  flex: 0 0 auto;
+}
+
+.debts-page .debt-modal .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.debts-page .debt-modal .modal-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 3;
+  padding: 14px 0 2px;
+  margin-top: 14px;
+  background: #fff;
+}
+
+.debt-change-review,
+.account-change-review {
+  display: grid;
+  gap: 12px;
+}
+
+.debt-change-review-intro,
+.account-change-review > p:first-child {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.debt-change-row,
+.account-change-row {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #f8faf6;
+}
+
+.debt-change-row > strong,
+.account-change-row > strong {
+  color: var(--graphite);
+  font-size: 12px;
+}
+
+.debt-change-row > div,
+.account-change-row > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.debt-change-row > div span,
+.account-change-row > div span {
+  overflow-wrap: anywhere;
+}
+
+.debt-change-row > div span:last-child,
+.account-change-row > div span:last-child {
+  color: var(--forest);
+  font-weight: 800;
+  text-align: right;
+}
+
+.debt-change-review > p,
+.account-change-review > p:not(:first-child) {
+  margin: 2px 0 0;
+  color: var(--graphite);
+  font-size: 13px;
+}
+
+.debt-change-review .modal-actions,
+.account-change-review .modal-actions {
+  margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .debt-change-review .modal-actions,
+  .account-change-review .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .debt-change-review .modal-actions button,
+  .account-change-review .modal-actions button {
+    width: 100%;
+  }
+}
+
+
+/* Ajuste definitivo del modal de crear/editar deuda: el scroll pertenece al cuerpo. */
+.debts-page .debt-modal {
+  width: min(calc(100vw - 44px), 980px);
+  height: auto;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.debts-page .debt-modal > .modal-header {
+  flex: 0 0 auto;
+  padding: 20px 26px 15px;
+}
+
+.debts-page .debt-modal > .modal-body {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 18px 26px 34px;
+  overscroll-behavior: contain;
+}
+
+.debts-page .debt-modal .modal-body > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.debts-page .debt-modal .debt-form-section {
+  flex: 0 0 auto;
+  padding-bottom: 15px;
+  margin-bottom: 14px;
+}
+
+.debts-page .debt-modal .debt-form-section-heading {
+  margin-bottom: 10px;
+}
+
+.debts-page .debt-modal .debt-form-grid {
+  row-gap: 11px;
+}
+
+.debts-page .debt-modal .modal-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 4;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 14px 0 5px;
+  background: #fff;
+  box-shadow: 0 -8px 14px rgba(255,255,255,.94);
+}
+
+.debts-page .debt-confirm-modal {
+  width: min(100%, 560px);
+  max-height: min(86vh, 680px);
+  overflow-y: auto;
+}
+
+.debt-create-review {
+  display: grid;
+  gap: 10px;
+}
+
+.debt-create-review-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: #f8faf6;
+  font-size: 12px;
+}
+
+.debt-create-review-row span {
+  color: var(--muted);
+}
+
+.debt-create-review-row strong {
+  color: var(--graphite);
+  text-align: right;
+}
+
+.debt-create-review > p,
+.debt-confirm-warning {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.debt-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #cbdcc8;
+  border-radius: 10px;
+  background: #f1f7ee;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.debt-feedback button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .debts-page .debt-modal {
+    width: calc(100vw - 20px);
+    height: 92vh;
+    max-height: 92vh;
+  }
+
+  .debts-page .debt-modal > .modal-header {
+    padding: 18px 18px 13px;
+  }
+
+  .debts-page .debt-modal > .modal-body {
+    padding: 16px 18px 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .debt-create-review-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .debt-create-review-row strong {
+    text-align: left;
+  }
+}

@@ -4,6 +4,7 @@ import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import ProgressBar from '../../components/ProgressBar/ProgressBar.jsx';
 import ViewSwitcher from '../../components/ViewSwitcher/ViewSwitcher.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
+import Toast from '../../components/Toast/Toast.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
 import { calculateSummary, getCurrentPeriodKey } from '../../utils/financeCalculations.js';
@@ -384,7 +385,7 @@ export default function Budgets() {
         <div className="budget-confirmation"><div className="budget-confirmation-summary budget-confirmation-summary--danger"><strong>{pendingDelete.item.name}</strong><span>{formatMoney(pendingDelete.item.limit, summary.baseCurrency)}</span></div><p>¿Confirmas que deseas eliminar este presupuesto? Esta acción no se puede deshacer desde esta pantalla.</p><div className="modal-actions budget-confirmation-actions"><button type="button" className="btn btn-outline" onClick={() => setPendingDelete(null)}>Cancelar</button><button type="button" className="btn btn-danger" onClick={executeDelete}>Eliminar presupuesto</button></div></div>
       </Modal>}
 
-      {feedback && <div className={`budget-feedback budget-feedback--${feedback.tone}`} role="status" aria-live="polite"><span className="budget-feedback-icon">✓</span><span>{feedback.message}</span></div>}
+      <Toast message={feedback?.message} type={feedback?.tone === 'warning' ? 'warning' : feedback?.tone === 'error' ? 'error' : 'success'} onClose={() => setFeedback(null)} duration={3200} />
 
       {modal && <Modal title={modal.mode === 'create' ? 'Nuevo presupuesto' : 'Editar presupuesto'} description="Gastado se calcula únicamente con movimientos confirmados. Lo planificado se muestra aparte y no cambia tu balance." onClose={() => setModal(null)}>
         <form onSubmit={submit}>

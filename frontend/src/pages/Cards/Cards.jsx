@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Eye, ArrowRight, CreditCard, Pencil, Trash2, ChevronDown, ChevronUp, Check, X } from 'lucide-react';
+import { Plus, Eye, ArrowRight, CreditCard, Pencil, Trash2, ChevronDown, ChevronUp, Check, X, ExternalLink, Paperclip } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import ViewSwitcher from '../../components/ViewSwitcher/ViewSwitcher.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
@@ -24,9 +24,17 @@ const BRAND_OPTIONS=[
 const BRAND_LOGOS=Object.fromEntries(BRAND_OPTIONS.map((item)=>[item.value,item.logo]));
 const emptyForm={banco:'BAC',catalogId:'',marca:'VISA',tipo:'Crédito',moneda:'CRC',alias:'',otroBanco:'',ultimosCuatro:'',limiteCredito:'',pagoPeriodo:'',pagoMinimo:'',fechaCorte:'',fechaVencimiento:'',vencimientoMes:'',vencimientoAnio:''};
 const localDateISO=()=>{const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;};
-const currentMonthKey=()=>localDateISO().slice(0,7);
-const formatStatementPeriod=(period)=>{if(!period)return 'Periodo';const [year,month]=period.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString('es-CR',{month:'long',year:'numeric'});};
-const formatDate=(date)=>date?new Date(`${date}T12:00:00`).toLocaleDateString('es-CR',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const BANK_PAYMENT_URLS={
+  'BAC':'https://ayuda.baccredomatic.com/tarjetas_de_credito/funcionamiento_y_uso/como-pagar-mi-tarjeta-de-credito?country=es-cr',
+  'Banco Nacional':'https://www.bncr.fi.cr/',
+  'Banco de Costa Rica':'https://www.bancobcr.com/',
+  'Banco Popular':'https://www.bancopopular.fi.cr/',
+  'Promerica':'https://promerica.fi.cr/personas/canales-digitales/promerica-en-linea/',
+  'Davivienda':'https://www.davivienda.cr/personas/pagos/pagos-en-linea',
+  'LAFISE':'https://www.lafise.com/bancanet/',
+};
+const bankKey=(value)=>String(value||'').trim().toLocaleLowerCase('es-CR');
+const bankPaymentUrl=(bank)=>{const match=Object.entries(BANK_PAYMENT_URLS).find(([name])=>bankKey(name)===bankKey(bank));return match?.[1]||null;};
 
 function brandLabel(brand){return BRAND_OPTIONS.find((item)=>item.value===brand)?.label || brand || 'Tarjeta';}
 function brandLogo(brand){return BRAND_LOGOS[brand] || null;}
@@ -75,18 +83,22 @@ function CardInfo({card,onEdit,onDelete,onMovements,onPay}){
   </div>
 }
 
+function WalletSummaryCoins(){return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 1.7 3.1 3 7 3 .9 0 1.8-.1 2.6-.2M3 11v5c0 1.7 3.1 3 7 3"/><path d="M17 10c2.2 0 4 1 4 2.2v6.6c0 1.2-1.8 2.2-4 2.2s-4-1-4-2.2v-6.6c0-1.2 1.8-2.2 4-2.2Z"/><path d="M13 15c0 1.2 1.8 2.2 4 2.2s4-1 4-2.2"/></svg>}
+function WalletSummaryShield(){return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>}
+
 export default function Cards(){
-  const {data,addCard,updateCard,removeCard,addCardStatement}=useFinanceData();
+  const {data,addCard,updateCard,removeCard,addMovement}=useFinanceData();
   const [confirmDelete, setConfirmDelete] = useState(null);
-  const [statementCard, setStatementCard] = useState(null);
   const [paymentCard, setPaymentCard] = useState(null);
   const [movementsCard, setMovementsCard] = useState(null);
   const [movementKindFilter, setMovementKindFilter] = useState('all');
-  const [statementForm, setStatementForm] = useState({period:currentMonthKey(),statementDate:localDateISO(),dueDate:'',totalAmount:'',minimumAmount:''});
-  const [statementError, setStatementError] = useState('');
+  const [paymentForm, setPaymentForm] = useState({amount:'',date:localDateISO(),originAccountId:''});
+  const [paymentAttachment, setPaymentAttachment] = useState(null);
+  const [paymentError, setPaymentError] = useState('');
   const [view,setView]=useState('wallet');
   const [modal,setModal]=useState(null);
   const [form,setForm]=useState(emptyForm);
+  const [pendingCardChanges,setPendingCardChanges]=useState(null);
   const [activeIndex,setActiveIndex]=useState(0);
   const [designOpen,setDesignOpen]=useState(false);
   const [designCategory,setDesignCategory]=useState('Todos');
@@ -115,7 +127,7 @@ export default function Cards(){
   const selectedCatalog=catalog.find((item)=>String(item.id)===String(form.catalogId)) || null;
 
   useEffect(()=>{
-    if(!modal||catalog.length===0||form.catalogId) return;
+    if(!modal||modal.mode!=='create'||catalog.length===0||form.catalogId) return;
     setForm((current)=>({...current,catalogId:catalog[0].id}));
   },[modal,catalog.length,form.catalogId]);
 
@@ -136,21 +148,51 @@ export default function Cards(){
     return()=>{window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);};
   },[designOpen]);
 
-  const openCreate=()=>{setForm({...emptyForm});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'create'});};
-  const openEdit=c=>{setForm({...emptyForm,...c,catalogId:c.catalogId||''});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'edit',id:c.id});};
+  const openCreate=()=>{setPendingCardChanges(null);setForm({...emptyForm});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'create'});};
+  const openEdit=c=>{setPendingCardChanges(null);setForm({...emptyForm,...c,catalogId:c.catalogId||''});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'edit',id:c.id,original:{...c}});};
+  const fieldLabels={alias:'Nombre de la tarjeta',banco:'Banco',marca:'Marca',ultimosCuatro:'Últimos 4 dígitos',limiteCredito:'Límite de crédito',moneda:'Moneda',pagoMinimo:'Pago mínimo',fechaCorte:'Día de corte',fechaVencimiento:'Día límite de pago',vencimientoMes:'Mes de vencimiento',vencimientoAnio:'Año de vencimiento'};
+  const normalizeValue=(key,value)=>key==='limiteCredito'||key==='pagoMinimo'?String(Number(value)||0):String(value??'');
+  const saveCardChanges=()=>{
+    if(!pendingCardChanges||!modal)return;
+    const payload={...pendingCardChanges.payload};
+    if(modal.mode==='create')addCard(payload);else updateCard(modal.id,payload);
+    setPendingCardChanges(null);setModal(null);
+  };
   const submit=e=>{
     e.preventDefault();
-    const payload={...form,tipo:'Crédito',saldoPendiente:undefined,pagoMinimo:Number(form.pagoMinimo)||0,limiteCredito:Number(form.limiteCredito)||0, imageUrl:selectedCatalog?.imageUrl||'', catalogNombre:selectedCatalog?.nombre||'', catalogCategoria:selectedCatalog?.category||''};
+    const payload={...form,tipo:'Crédito',saldoPendiente:undefined,pagoMinimo:Number(form.pagoMinimo)||0,limiteCredito:Number(form.limiteCredito)||0};
     if(!payload.ultimosCuatro||payload.ultimosCuatro.length!==4)return;
     if(payload.banco==='Otro'&&!String(payload.otroBanco||'').trim())return;
     payload.banco=payload.banco==='Otro'?payload.otroBanco:payload.banco;
     delete payload.otroBanco;
+    const chosenCatalog=catalog.find((item)=>String(item.id)===String(form.catalogId));
+    const original=modal.mode==='edit'?modal.original:null;
+    const designChanged=!!original && String(original.catalogId||'')!==String(payload.catalogId||'');
+    if(chosenCatalog){payload.imageUrl=chosenCatalog.imageUrl||'';payload.catalogNombre=chosenCatalog.nombre||'';payload.catalogCategoria=chosenCatalog.category||'';}
+    else if(original&&!designChanged){payload.imageUrl=original.imageUrl||'';payload.catalogNombre=original.catalogNombre||'';payload.catalogCategoria=original.catalogCategoria||'';}
+    const changes=[];
+    if(original){for(const key of Object.keys(fieldLabels)){if(normalizeValue(key,original[key])!==normalizeValue(key,payload[key]))changes.push({label:fieldLabels[key],before:original[key]??'—',after:payload[key]??'—'});}
+      if(designChanged){const oldDesign=catalog.find((item)=>String(item.id)===String(original.catalogId));changes.push({label:'Diseño de la tarjeta',before:oldDesign?.nombre||original.catalogNombre||'Diseño actual',after:chosenCatalog?.nombre||'Nuevo diseño'});}
+    }
+    if(modal.mode==='edit'&&changes.length){setPendingCardChanges({payload,changes});return;}
     modal.mode==='create'?addCard(payload):updateCard(modal.id,payload);
     setModal(null);
   };
   const cards=data.cards||[];
   const active=cards[activeIndex]||cards[0];
-  const statementsForCard=(card)=> (data.cardStatements||[]).filter((item)=>item.cardId===card.id);
+  const cardSummary = cards.reduce((summary, card) => {
+    const currency = card.moneda || 'CRC';
+    if (!summary[currency]) summary[currency] = { debt: 0, available: 0 };
+    const debt = Math.max(0, Number(card.saldoPendiente) || 0);
+    const limit = Math.max(0, Number(card.limiteCredito) || 0);
+    summary[currency].debt += debt;
+    summary[currency].available += Math.max(0, limit - debt);
+    return summary;
+  }, {});
+  const formatCardSummary = (key) => Object.entries(cardSummary)
+    .map(([currency, totals]) => formatMoney(totals[key], currency))
+    .join(' · ') || formatMoney(0, 'CRC');
+
   const movementsForCard = (card) => (data.movements || [])
     .filter((item) => String(item.cardId) === String(card.id))
     .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
@@ -175,21 +217,36 @@ export default function Cards(){
 
   const goToCard=(index)=>setActiveIndex((index+cards.length)%cards.length);
   const openCardMovements = (card) => { setMovementKindFilter('all'); setMovementsCard(card); };
-  const openStatementModal = (card) => {
-    setStatementCard(card);
-    setStatementError('');
-    setStatementForm({period:currentMonthKey(),statementDate:localDateISO(),dueDate:'',totalAmount:'',minimumAmount:String(card.pagoMinimo||'')});
+  const openCardPayment = (card) => {
+    setPaymentCard(card);
+    setPaymentError('');
+    setPaymentAttachment(null);
+    const availableAccounts=(data.accounts||[]).filter((account)=>!account.archived&&(account.currency||'CRC')===(card.moneda||'CRC'));
+    setPaymentForm({amount:'',date:localDateISO(),originAccountId:availableAccounts[0]?.id||''});
   };
-  const submitStatement = (event) => {
+  const submitCardPayment=(event)=>{
     event.preventDefault();
-    if (!statementCard || Number(statementForm.totalAmount)<=0 || !statementForm.period || !statementForm.statementDate || !statementForm.dueDate) return;
-    if (statementForm.dueDate < statementForm.statementDate) { setStatementError('La fecha límite no puede ser anterior a la fecha del estado de cuenta.'); return; }
-    const duplicate=(data.cardStatements||[]).some((item)=>item.cardId===statementCard.id&&item.period===statementForm.period);
-    if (duplicate) { setStatementError('Ya registraste un estado de cuenta para este periodo.'); return; }
-    addCardStatement({...statementForm,cardId:statementCard.id,currency:statementCard.moneda||'CRC'});
-    setStatementCard(null);
+    const amount=Number(paymentForm.amount);
+    if(!paymentCard||!Number.isFinite(amount)||amount<=0||!paymentForm.date||!paymentForm.originAccountId){
+      setPaymentError('Completa el importe, la fecha y la cuenta desde la que realizaste el pago.');
+      return;
+    }
+    const origin=(data.accounts||[]).find((item)=>String(item.id)===String(paymentForm.originAccountId));
+    if(!origin||origin.archived||(origin.currency||'CRC')!==(paymentCard.moneda||'CRC')){
+      setPaymentError('Selecciona una cuenta activa en la misma moneda de la tarjeta.');
+      return;
+    }
+    addMovement({
+      date:paymentForm.date,
+      name:`Pago de tarjeta: ${paymentCard.alias||paymentCard.banco||'Tarjeta'}`,
+      category:'', type:'card_payment', amount, currency:paymentCard.moneda||'CRC',
+      status:'planned', originAccountId:paymentForm.originAccountId, cardId:paymentCard.id,
+      paymentMethod:'account', attachmentName:paymentAttachment?.name||'',
+      note:'Pago registrado para revisión. Confirma el movimiento cuando hayas verificado el comprobante.'
+    });
+    setPaymentCard(null);
+    setPaymentAttachment(null);
   };
-  const openCardPayment = (card) => setPaymentCard(card);
   const requestDeleteCard = (card) => setConfirmDelete(card);
   const confirmDeleteCard = () => {
     if (!confirmDelete) return;
@@ -204,7 +261,7 @@ export default function Cards(){
     event.preventDefault();
     goToCard(activeIndex+(delta>0?1:-1));
   };
-  const previewCard={...form,banco:form.banco==='Otro'?(form.otroBanco||'Otro'):form.banco,alias:form.alias||'Mi tarjeta',ultimosCuatro:form.ultimosCuatro||'0000',tipo:'Crédito',saldoPendiente:0,fechaVencimiento:form.fechaVencimiento||'',vencimientoMes:form.vencimientoMes||'',vencimientoAnio:form.vencimientoAnio||'',pagoMinimo:Number(form.pagoMinimo)||0};
+  const previewCard={...form,imageUrl:form.catalogId?selectedCatalog?.imageUrl:((modal?.mode==='edit'&&!form.catalogId)?modal.original?.imageUrl:form.imageUrl),banco:form.banco==='Otro'?(form.otroBanco||'Otro'):form.banco,alias:form.alias||'Mi tarjeta',ultimosCuatro:form.ultimosCuatro||'0000',tipo:'Crédito',saldoPendiente:0,fechaVencimiento:form.fechaVencimiento||'',vencimientoMes:form.vencimientoMes||'',vencimientoAnio:form.vencimientoAnio||'',pagoMinimo:Number(form.pagoMinimo)||0};
 
   const brandOptionRender=(option,selected)=><span className="card-select-brand-option"><span className={`card-select-brand-logo card-select-brand-logo--${String(option.value||'OTRA').toLowerCase()}`}>{option.logo?<img src={option.logo} alt=""/>:<span className="card-select-brand-fallback">{option.label}</span>}</span><span className="card-select-brand-name">{option.label}</span>{selected&&<Check size={15}/>}</span>;
   const brandSelectedRender=(option)=><span className="card-select-brand-selected"><span className={`card-select-brand-logo card-select-brand-logo--${String(option?.value||'OTRA').toLowerCase()}`}>{option?.logo?<img src={option.logo} alt=""/>:<span className="card-select-brand-fallback">{option?.label||'Marca'}</span>}</span><span className="card-select-brand-name">{option?.label||'Selecciona una marca'}</span></span>;
@@ -213,9 +270,75 @@ export default function Cards(){
     <PageHeader/>
     <div className="cards-toolbar"><button className="btn btn-primary cards-register-btn" onClick={openCreate}><Plus size={16}/>Registrar tarjeta</button><ViewSwitcher value={view} onChange={setView} ariaLabel="Vista de tarjetas" options={[{value:'wallet',label:'Wallet',icon:CreditCard},{value:'cards',label:'Cards'},{value:'list',label:'Lista'}]}/></div>
 
+    {(view==='wallet'||view==='cards'||view==='list')&&<section className="wallet-summary" aria-label="Resumen de tus tarjetas">
+      <div className="wallet-summary__intro"><span className="wallet-summary__icon"><CreditCard size={22}/></span><div><h2>Resumen de tus tarjetas</h2><p>Una vista rápida de tu situación.</p></div></div>
+      <div className="wallet-summary__metric"><span className="wallet-summary__metric-icon"><CreditCard size={20}/></span><div><span>Tarjetas</span><strong>{cards.length}</strong></div></div>
+      <div className="wallet-summary__metric"><span className="wallet-summary__metric-icon"><WalletSummaryCoins/></span><div><span>Deuda total</span><strong>{formatCardSummary('debt')}</strong></div></div>
+      <div className="wallet-summary__metric"><span className="wallet-summary__metric-icon"><WalletSummaryShield/></span><div><span>Disponible total</span><strong>{formatCardSummary('available')}</strong></div></div>
+    </section>}
+
     {view==='wallet'&&active&&<section className="wallet-view"><div className="wallet-card-shell"><div className="wallet-carousel" onWheel={handleCarouselWheel} tabIndex={0} aria-label="Carrusel de tarjetas"><div className="wallet-carousel__stack"><button className="wallet-carousel__arrow wallet-carousel__arrow--up" type="button" onClick={()=>goToCard(activeIndex-1)} disabled={cards.length<2} aria-label="Tarjeta anterior"><ChevronUp size={18}/></button><div className="wallet-carousel__stage"><div className="wallet-carousel__card-slot wallet-carousel__card-slot--previous">{cards.length>1&&<CreditCardVisual card={cards[(activeIndex-1+cards.length)%cards.length]} compact index={(activeIndex-1+cards.length)%cards.length} catalog={catalog.find((item)=>String(item.id)===String(cards[(activeIndex-1+cards.length)%cards.length].catalogId))}/>}</div><div className="wallet-carousel__card-slot wallet-carousel__card-slot--active"><CreditCardVisual card={active} index={activeIndex} catalog={catalog.find((item)=>String(item.id)===String(active.catalogId))}/></div><div className="wallet-carousel__card-slot wallet-carousel__card-slot--next">{cards.length>1&&<CreditCardVisual card={cards[(activeIndex+1)%cards.length]} compact index={(activeIndex+1)%cards.length} catalog={catalog.find((item)=>String(item.id)===String(cards[(activeIndex+1)%cards.length].catalogId))}/>}</div></div><button className="wallet-carousel__arrow wallet-carousel__arrow--down" type="button" onClick={()=>goToCard(activeIndex+1)} disabled={cards.length<2} aria-label="Tarjeta siguiente"><ChevronDown size={18}/></button></div><div className="wallet-carousel__indicator"><span className="wallet-carousel__counter">{cards.length>1?`${activeIndex+1} de ${cards.length}`:'1 tarjeta'}</span>{cards.length>1&&<div className="wallet-carousel__dots">{cards.map((card,index)=><button key={card.id} type="button" className={`wallet-carousel__dot ${index===activeIndex?'is-active':''}`} onClick={()=>goToCard(index)} aria-label={`Mostrar tarjeta ${index+1}`}/>)}</div>}</div></div><div className="wallet-carousel__details"><CardInfo card={active} onEdit={()=>openEdit(active)} onDelete={()=>requestDeleteCard(active)} onMovements={()=>openCardMovements(active)} onPay={()=>openCardPayment(active)}/></div></div></section>}
-    {view==='cards'&&<section className="cards-view">{cards.map((card,index)=><article className="card-format" key={card.id}><CreditCardVisual card={card} index={index} catalog={catalog.find((item)=>String(item.id)===String(card.catalogId))}/><CardInfo card={card} onEdit={()=>openEdit(card)} onDelete={()=>requestDeleteCard(card)} onMovements={()=>openCardMovements(card)} onPay={()=>openCardPayment(card)}/></article>)}</section>}
-    {view==='list'&&<section className="list-view"><div className="cards-list-head"><span>Tarjeta</span><span>Saldo pendiente</span><span>Vencimiento</span><span>Acciones</span></div>{cards.map((card,index)=><article className="card-list-row" key={card.id}><div className="card-list-identity"><span className={`card-list-mark card-variant-${index%6}`}>{brandLogo(card.marca)?<img src={brandLogo(card.marca)} alt=""/>:brandLabel(card.marca)}</span><div><strong>•••• {card.ultimosCuatro}</strong><span>{card.tipo} · Corte {card.fechaCorte}</span></div></div><strong>{formatMoney(card.saldoPendiente)}</strong><span>{card.fechaVencimiento}</span><div className="card-list-actions"><button className="btn btn-outline" onClick={()=>openEdit(card)}><Pencil size={14}/>Editar</button><button className="btn btn-danger" onClick={()=>requestDeleteCard(card)}><Trash2 size={14}/>Eliminar</button></div></article>)}</section>}
+    {view==='cards'&&<section className="cards-view">{cards.map((card,index)=>{
+      const debt=Math.max(0,Number(card.saldoPendiente)||0);
+      const limit=Math.max(0,Number(card.limiteCredito)||0);
+      const available=Math.max(0,limit-debt);
+      return <article className="card-format" key={card.id}>
+        <div className="cards-grid-visual"><CreditCardVisual card={card} compact index={index} catalog={catalog.find((item)=>String(item.id)===String(card.catalogId))}/></div>
+        <div className="cards-grid-info">
+          <div className="cards-grid-info__heading">
+            <div className="cards-grid-info__identity"><h3>{card.alias||'Mi tarjeta'}</h3><span>{card.tipo||'Crédito'}</span></div>
+            <div className="cards-grid-info__tools">
+              <button type="button" className="action-hover-button action-edit" onClick={()=>openEdit(card)} aria-label="Editar tarjeta"><Pencil size={15}/><span>Editar</span></button>
+              <button type="button" className="action-hover-button action-danger action-delete" onClick={()=>requestDeleteCard(card)} aria-label="Eliminar tarjeta"><Trash2 size={15}/><span>Eliminar</span></button>
+            </div>
+          </div>
+          <div className="cards-grid-info__bank">{card.banco||'Banco'}</div>
+          <div className="cards-grid-info__balances">
+            <div><span>Saldo pendiente</span><strong>{formatMoney(debt,card.moneda||'CRC')}</strong></div>
+            <div><span>Disponible</span><strong>{formatMoney(available,card.moneda||'CRC')}</strong></div>
+          </div>
+          <div className="cards-grid-info__meta">
+            <div><span>Fecha de corte</span><strong>{card.fechaCorte||'—'}</strong></div>
+            <div><span>Fecha límite de pago</span><strong>{card.fechaVencimiento ? (/^\\d{1,2}$/.test(String(card.fechaVencimiento)) ? `Día ${String(card.fechaVencimiento).padStart(2,'0')}` : card.fechaVencimiento) : '—'}</strong></div>
+            <div><span>Límite de crédito</span><strong>{formatMoney(limit,card.moneda||'CRC')}</strong></div>
+            <div><span>Pago mínimo habitual</span><strong>{formatMoney(card.pagoMinimo||0,card.moneda||'CRC')}</strong></div>
+          </div>
+          <div className="cards-grid-info__actions">
+            <button type="button" className="btn btn-outline" onClick={()=>openCardMovements(card)}><Eye size={14}/>Ver movimientos</button>
+            <button type="button" className="btn btn-primary" onClick={()=>openCardPayment(card)}>Pagar tarjeta <ArrowRight size={14}/></button>
+          </div>
+        </div>
+      </article>;
+    })}</section>}
+    {view==='list'&&<section className="list-view-wrap" aria-label="Listado de tarjetas">
+      <div className="list-view">
+        <div className="cards-list-head">
+          <span>Tarjeta</span><span>Tipo</span><span>Saldo pendiente</span><span>Disponible</span><span>Corte</span><span>Límite de pago</span><span>Acciones</span>
+        </div>
+        {cards.map((card,index)=>{
+          const debt=Math.max(0,Number(card.saldoPendiente)||0);
+          const limit=Math.max(0,Number(card.limiteCredito)||0);
+          const available=Math.max(0,limit-debt);
+          return <article className="card-list-row" key={card.id}>
+            <div className="card-list-identity">
+              <div className="card-list-mini-preview"><CreditCardVisual card={card} compact index={index} catalog={catalog.find((item)=>String(item.id)===String(card.catalogId))}/></div>
+              <div><strong>{card.alias||'Mi tarjeta'}</strong><span>{card.banco||'Banco'} · •••• {card.ultimosCuatro}</span></div>
+            </div>
+            <span className="card-list-type">{card.tipo||'Crédito'}</span>
+            <strong>{formatMoney(debt,card.moneda||'CRC')}</strong>
+            <strong>{formatMoney(available,card.moneda||'CRC')}</strong>
+            <span>{card.fechaCorte ? `Día ${String(card.fechaCorte).padStart(2,'0')}` : '—'}</span>
+            <span>{card.fechaVencimiento ? (/^\\d{1,2}$/.test(String(card.fechaVencimiento)) ? `Día ${String(card.fechaVencimiento).padStart(2,'0')}` : card.fechaVencimiento) : '—'}</span>
+            <div className="card-list-actions">
+              <button type="button" className="action-hover-button action-view" onClick={()=>openCardMovements(card)} aria-label="Ver movimientos"><Eye size={15}/><span>Movimientos</span></button>
+              <button type="button" className="action-hover-button action-edit" onClick={()=>openEdit(card)} aria-label="Editar tarjeta"><Pencil size={15}/><span>Editar</span></button>
+              <button type="button" className="action-hover-button action-danger action-delete" onClick={()=>requestDeleteCard(card)} aria-label="Eliminar tarjeta"><Trash2 size={15}/><span>Eliminar</span></button>
+              <button type="button" className="action-hover-button action-pay" onClick={()=>openCardPayment(card)} aria-label="Pagar tarjeta"><ArrowRight size={15}/><span>Pagar</span></button>
+            </div>
+          </article>;
+        })}
+      </div>
+    </section>}
 
     {modal&&createPortal(<Modal size="large" className="cards-page cards-modal" title={modal.mode==='create'?'Registrar tarjeta de crédito':'Editar tarjeta de crédito'} description="Guarda solo información no sensible. El número completo, CVV y PIN no se almacenan." onClose={()=>{setDesignOpen(false);setModal(null)}}>
       <form onSubmit={submit} className="card-modal-form">
@@ -230,10 +353,10 @@ export default function Cards(){
                 <span className="card-design-trigger__chevron">{designOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</span>
               </button>
               {designOpen&&designMenuPosition&&createPortal(<div className="card-design-menu card-design-menu--portal" style={{top:designMenuPosition.top,left:designMenuPosition.left,width:designMenuPosition.width,height:designMenuPosition.height,maxHeight:designMenuPosition.height}}>
-                <div className="card-design-menu__head"><div><strong>Elige un diseño</strong><span>La tarjeta se actualizará al instante. La marca se mantiene independiente.</span></div><button type="button" onClick={()=>setDesignOpen(false)} aria-label="Cerrar diseños"><X size={18}/></button></div>
+                <div className="card-design-menu__head"><div><strong>Elige un diseño</strong><span>Podrás revisar y confirmar el cambio antes de guardarlo. La marca se mantiene independiente.</span></div><button type="button" onClick={()=>setDesignOpen(false)} aria-label="Cerrar diseños"><X size={18}/></button></div>
                 <div className="card-design-menu__body">
                   <div className="card-design-categories">{categories.map(category=><button key={category} type="button" className={designCategory===category?'is-active':''} onClick={()=>setDesignCategory(category)}>{category}</button>)}</div>
-                  <div className="card-design-grid">{filteredCatalog.map(item=><button type="button" key={item.id} className={`card-design-option ${String(form.catalogId)===String(item.id)?'is-selected':''}`} onClick={()=>{setForm((current)=>({...current,catalogId:item.id,moneda:item.moneda||'CRC'}));setDesignOpen(false)}}><span className="card-design-option__visual"><img src={item.imageUrl} alt=""/></span><span className="card-design-option__name">{item.nombre}</span>{String(form.catalogId)===String(item.id)&&<span className="card-design-option__check"><Check size={12}/></span>}</button>)}</div>
+                  <div className="card-design-grid">{filteredCatalog.map(item=><button type="button" key={item.id} className={`card-design-option ${String(form.catalogId)===String(item.id)?'is-selected':''}`} onClick={()=>{setForm((current)=>({...current,catalogId:item.id}));setDesignOpen(false)}}><span className="card-design-option__visual"><img src={item.imageUrl} alt=""/></span><span className="card-design-option__name">{item.nombre}</span>{String(form.catalogId)===String(item.id)&&<span className="card-design-option__check"><Check size={12}/></span>}</button>)}</div>
                 </div>
                 {!filteredCatalog.length&&<div className="card-design-empty">No hay diseños en esta categoría.</div>}
               </div>,document.body)}
@@ -258,7 +381,7 @@ export default function Cards(){
               <div className="form-field"><label>Día límite de pago</label><CustomSelect ariaLabel="Día límite de pago" value={String(form.fechaVencimiento||'')} onChange={(value)=>setForm({...form,fechaVencimiento:value})} options={[{value:'',label:'Selecciona el día'},...Array.from({length:31},(_,i)=>({value:String(i+1),label:`Día ${i+1}`}))]} className="modal-select"/></div>
               <div className="form-field"><label>Fecha de vencimiento</label><div className="card-expiration-fields"><CustomSelect ariaLabel="Mes de vencimiento de la tarjeta" value={String(form.vencimientoMes||'')} onChange={(value)=>setForm({...form,vencimientoMes:value})} options={[{value:'',label:'Mes'},...Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,'0'),label:String(i+1).padStart(2,'0')}))]} className="modal-select"/><CustomSelect ariaLabel="Año de vencimiento de la tarjeta" value={String(form.vencimientoAnio||'')} onChange={(value)=>setForm({...form,vencimientoAnio:value})} options={[{value:'',label:'Año'},...Array.from({length:12},(_,i)=>{const year=new Date().getFullYear()+i;return {value:String(year),label:String(year)}})]} className="modal-select"/></div></div>
             </div>
-            <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>setModal(null)}>Cancelar</button><button className="btn btn-primary">{modal.mode==='create'?'Guardar tarjeta':'Guardar cambios'}</button></div>
+            <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>{setPendingCardChanges(null);setModal(null)}}>Cancelar</button><button className="btn btn-primary">{modal.mode==='create'?'Guardar tarjeta':'Confirmar cambios'}</button></div>
           </section>
         </div>
       </form>
@@ -307,49 +430,78 @@ export default function Cards(){
         </footer>
       </aside>
     </div>,document.body)}
-    {paymentCard&&createPortal(<Modal size="medium" className="cards-page card-payment-modal" title="Pago de tarjeta" description="Consulta el estado de cuenta y lleva el seguimiento de tus pagos." onClose={()=>setPaymentCard(null)}>
-      <div className="card-payment-panel">
-        <div className="card-payment-panel__identity">
-          <strong>{paymentCard.alias||'Mi tarjeta'}</strong>
-          <span>{paymentCard.banco} · •••• {paymentCard.ultimosCuatro}</span>
+    {paymentCard&&createPortal(<Modal size="large" className="cards-page card-statement-modal card-register-payment-modal" title="Pagar tarjeta" description="Realiza el pago desde el canal oficial de tu banco y luego regístralo en Verdia." onClose={()=>{setPaymentCard(null);setPaymentAttachment(null);}}>
+      <form className="card-statement-form card-register-payment-layout" onSubmit={submitCardPayment}>
+        <aside className="card-statement-aside card-register-payment-aside">
+          <div className="card-statement-aside__heading">
+            <span>Tarjeta seleccionada</span>
+            <strong>{paymentCard.alias||'Mi tarjeta'}</strong>
+            <small>{paymentCard.banco||'Banco'} · •••• {paymentCard.ultimosCuatro||'0000'}</small>
+          </div>
+          <CreditCardVisual
+            card={paymentCard}
+            index={Math.max(0,cards.findIndex((item)=>item.id===paymentCard.id))}
+            catalog={catalog.find((item)=>String(item.id)===String(paymentCard.catalogId))||CARD_CATALOG.find((item)=>String(item.id)===String(paymentCard.catalogId))||null}
+          />
+          <div className="card-statement-aside__note">
+            <strong>Saldo actual</strong>
+            <p>{formatMoney(paymentCard.saldoPendiente||0,paymentCard.moneda||'CRC')}</p>
+          </div>
+          <label className={`card-statement-upload ${paymentAttachment?'has-file':''}`}>
+            <input type="file" accept=".pdf,image/png,image/jpeg" onChange={(event)=>setPaymentAttachment(event.target.files?.[0]||null)}/>
+            <span className="card-statement-upload__icon"><Paperclip size={18}/></span>
+            <span className="card-statement-upload__copy">
+              <strong>{paymentAttachment?'Comprobante seleccionado':'Adjuntar comprobante'}</strong>
+              <small>{paymentAttachment?paymentAttachment.name:'PDF o imagen · Opcional'}</small>
+            </span>
+            <span className="card-statement-upload__action">{paymentAttachment?'Cambiar':'Seleccionar'}</span>
+          </label>
+          <p className="card-payment-proof__note">El archivo se selecciona en esta pantalla, pero todavía no se almacena en un servidor ni se procesa con Vera.</p>
+        </aside>
+        <section className="card-statement-fields card-register-payment-fields">
+          <div className="card-statement-fields__heading">
+            <h3>Registrar un pago realizado</h3>
+            <p>El registro quedará planificado hasta que lo revises y confirmes.</p>
+          </div>
+          <div className="card-register-payment-bank">
+            <strong>Continúa en el sitio de tu banco</strong>
+            <p>Verdia no realiza ni procesa pagos. Al continuar, saldrás de Verdia para ingresar al canal oficial del banco.</p>
+            {bankPaymentUrl(paymentCard.banco)
+              ? <a className="btn btn-primary" href={bankPaymentUrl(paymentCard.banco)} target="_blank" rel="noopener noreferrer">Ir a {paymentCard.banco} <ExternalLink size={15}/></a>
+              : <p className="card-payment-panel__warning">Todavía no tenemos un enlace verificado para {paymentCard.banco||'este banco'}. Busca el sitio oficial manualmente y evita enlaces recibidos por terceros.</p>}
+          </div>
+          <div className="form-field"><label htmlFor="card-payment-amount">Importe pagado</label><input id="card-payment-amount" type="number" min="0.01" step="0.01" value={paymentForm.amount} onChange={(event)=>setPaymentForm({...paymentForm,amount:event.target.value})} placeholder="Ej. 25000" required/></div>
+          <div className="form-field"><label htmlFor="card-payment-date">Fecha del pago</label><input id="card-payment-date" type="date" value={paymentForm.date} onChange={(event)=>setPaymentForm({...paymentForm,date:event.target.value})} required/></div>
+          <div className="form-field"><label htmlFor="card-payment-account">Cuenta de origen</label><select id="card-payment-account" value={paymentForm.originAccountId} onChange={(event)=>setPaymentForm({...paymentForm,originAccountId:event.target.value})} required><option value="">Selecciona una cuenta</option>{(data.accounts||[]).filter((account)=>!account.archived&&(account.currency||'CRC')===(paymentCard.moneda||'CRC')).map((account)=><option key={account.id} value={account.id}>{account.name}</option>)}</select></div>
+          {paymentError&&<p className="card-statement-form__error" role="alert">{paymentError}</p>}
+          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>{setPaymentCard(null);setPaymentAttachment(null);}}>Cancelar</button><button type="submit" className="btn btn-primary">Registrar pago</button></div>
+        </section>
+      </form>
+    </Modal>,document.body)}
+    {pendingCardChanges&&modal?.mode==='edit'&&createPortal(<Modal size="large" className="card-change-review-modal" title="Confirma los cambios de tu tarjeta" description="Compara la información y el diseño actuales con los nuevos. Nada se modificará hasta que confirmes." onClose={()=>setPendingCardChanges(null)}>
+      <div className="card-change-review">
+        <div className="card-change-review__previews">
+          <section className="card-change-review__side">
+            <span className="card-change-review__eyebrow">ANTES</span>
+            <h3>Como está actualmente</h3>
+            <CreditCardVisual card={modal.original} compact index={0} catalog={catalog.find((item)=>String(item.id)===String(modal.original?.catalogId))}/>
+          </section>
+          <section className="card-change-review__side">
+            <span className="card-change-review__eyebrow">DESPUÉS</span>
+            <h3>Así quedará</h3>
+            <CreditCardVisual card={pendingCardChanges.payload} compact index={0} catalog={catalog.find((item)=>String(item.id)===String(pendingCardChanges.payload?.catalogId))}/>
+          </section>
         </div>
-        <div className="card-payment-panel__notice">
-          <strong>Realiza el pago directamente en tu banco</strong>
-          <p>Verdia no ejecuta pagos. Después de pagar, conserva el comprobante; la carga y revisión con Vera se habilitará en una siguiente etapa.</p>
+        <div className="card-change-review__details">
+          <h3>Información que cambiará</h3>
+          <div className="card-edit-confirmation__list">{pendingCardChanges.changes.map((change,index)=><div className="card-edit-confirmation__row" key={`${change.label}-${index}`}><strong>{change.label}</strong><div><span>{String(change.before||'—')}</span><ArrowRight size={15}/><b>{String(change.after||'—')}</b></div></div>)}</div>
+          <p>¿Confirmas que deseas aplicar únicamente estos cambios?</p>
         </div>
-        <div className="card-payment-panel__section-head">
-          <div><h4>Estados de cuenta</h4><p>Seguimiento por periodo</p></div>
-          <button type="button" className="btn btn-outline card-statement-add" onClick={()=>{const card=paymentCard;setPaymentCard(null);openStatementModal(card);}}><Plus size={14}/>Registrar estado</button>
-        </div>
-        {statementsForCard(paymentCard).length===0
-          ? <div className="card-statements__empty">Todavía no has registrado estados de cuenta para esta tarjeta.</div>
-          : <div className="card-payment-panel__statements">{[...statementsForCard(paymentCard)].sort((a,b)=>String(b.period).localeCompare(String(a.period))).map((statement)=>{
-            const statusLabel=statement.status==='paid'?'Pagada':statement.status==='partial'?'Pago parcial':'Pendiente';
-            return <article className="card-payment-statement" key={statement.id}>
-              <div className="card-statement-item__top"><strong>{formatStatementPeriod(statement.period)}</strong><span className={`card-statement-status card-statement-status--${statement.status}`}>{statusLabel}</span></div>
-              <div className="card-payment-statement__amount"><span>Pago total</span><b>{formatMoney(statement.totalAmount,statement.currency||paymentCard.moneda||'CRC')}</b></div>
-              <div className="card-payment-statement__amount"><span>Pagado</span><b>{formatMoney(statement.paidAmount,statement.currency||paymentCard.moneda||'CRC')}</b></div>
-              <div className="card-payment-statement__amount"><span>Pendiente</span><b>{formatMoney(statement.remainingAmount,statement.currency||paymentCard.moneda||'CRC')}</b></div>
-              <div className="card-statement-progress"><span style={{width:`${statement.progress}%`}}/></div>
-              <small>Fecha límite: {formatDate(statement.dueDate)}</small>
-            </article>;
-          })}</div>}
-        <div className="card-payment-panel__footer">
-          <button type="button" className="btn btn-outline" onClick={()=>setPaymentCard(null)}>Cerrar</button>
+        <div className="modal-actions">
+          <button type="button" className="btn btn-outline" onClick={()=>setPendingCardChanges(null)}>Volver a editar</button>
+          <button type="button" className="btn btn-primary" onClick={saveCardChanges}>Confirmar cambios</button>
         </div>
       </div>
-    </Modal>,document.body)}
-    {statementCard&&createPortal(<Modal size="small" className="cards-page card-statement-modal" title="Registrar estado de cuenta" description="Ingresa los importes tal como aparecen en el estado de cuenta de tu banco." onClose={()=>setStatementCard(null)}>
-      <form className="card-statement-form" onSubmit={submitStatement}>
-        <div className="card-statement-form__card"><strong>{statementCard.alias||'Mi tarjeta'}</strong><span>{statementCard.banco} · •••• {statementCard.ultimosCuatro}</span></div>
-        <div className="form-field"><label htmlFor="statement-period">Periodo</label><input id="statement-period" type="month" value={statementForm.period} onChange={(event)=>setStatementForm({...statementForm,period:event.target.value})} required/></div>
-        <div className="form-field"><label htmlFor="statement-total">Pago total del estado de cuenta</label><input id="statement-total" type="number" min="0.01" step="0.01" value={statementForm.totalAmount} onChange={(event)=>setStatementForm({...statementForm,totalAmount:event.target.value})} placeholder="Ej. 125000" required/><small>Este importe queda fijo para el periodo, aunque después realices nuevas compras.</small></div>
-        <div className="form-field"><label htmlFor="statement-minimum">Pago mínimo indicado por el banco</label><input id="statement-minimum" type="number" min="0" step="0.01" value={statementForm.minimumAmount} onChange={(event)=>setStatementForm({...statementForm,minimumAmount:event.target.value})} placeholder="0"/></div>
-        <div className="form-field"><label htmlFor="statement-date">Fecha del estado de cuenta</label><input id="statement-date" type="date" value={statementForm.statementDate} onChange={(event)=>setStatementForm({...statementForm,statementDate:event.target.value})} required/></div>
-        <div className="form-field"><label htmlFor="statement-due">Fecha límite de pago</label><input id="statement-due" type="date" value={statementForm.dueDate} onChange={(event)=>setStatementForm({...statementForm,dueDate:event.target.value})} required/></div>
-        {statementError&&<p className="card-statement-form__error" role="alert">{statementError}</p>}
-        <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>setStatementCard(null)}>Cancelar</button><button type="submit" className="btn btn-primary">Guardar estado de cuenta</button></div>
-      </form>
     </Modal>,document.body)}
     {confirmDelete&&createPortal(<Modal size="small" className="card-confirm-modal" title="¿Eliminar esta tarjeta?" description="Esta acción quitará la tarjeta de tu Wallet. Los movimientos históricos no se borrarán automáticamente." onClose={()=>setConfirmDelete(null)}>
       <div className="card-confirm-content">
