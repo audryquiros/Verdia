@@ -1020,3 +1020,10 @@
   .movement-compare-button span { display: none; }
   .movement-comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.movement-field-help {
+  margin: 8px 0 0;
+  color: var(--muted, #7b887f);
+  font-size: 12px;
+  line-height: 1.5;
+}

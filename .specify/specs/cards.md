@@ -78,3 +78,28 @@ Cuando el usuario selecciona **Método de pago → Tarjeta de crédito**:
 - si no existen tarjetas registradas, se muestra un estado vacío claro y se indica que debe registrar una tarjeta en Tarjetas.
 
 La selección guarda la referencia de la tarjeta en el movimiento mediante `tarjeta_id` / `cardId` según la capa.
+
+
+## Estado de cuenta y pagos por ciclo
+
+- Cada estado de cuenta se registra como un periodo independiente asociado a una tarjeta.
+- El usuario registra el importe de **pago total** indicado por el banco, el pago mínimo, el periodo, la fecha de emisión y la fecha límite.
+- El importe del estado de cuenta queda como una fotografía del ciclo. Las compras posteriores al corte no modifican el total de ese estado de cuenta.
+- Un mismo periodo no puede tener dos estados de cuenta para la misma tarjeta.
+- Cada movimiento `card_payment` puede asociarse a un estado de cuenta mediante `statementId`.
+- Solo los movimientos de pago `confirmed` asociados a ese estado de cuenta se acumulan como pagos realizados.
+- `paidAmount` es la suma de pagos confirmados asociados al estado.
+- `remainingAmount = max(totalAmount - paidAmount, 0)`.
+- Estado `pending`: no hay pagos confirmados.
+- Estado `partial`: existen pagos confirmados, pero no cubren el total.
+- Estado `paid`: los pagos confirmados alcanzan o superan el pago total.
+- Los movimientos planificados no reducen el saldo de la tarjeta ni el pendiente del estado de cuenta.
+- Un estado de cuenta pagado permanece pagado aunque existan compras posteriores; esas compras pertenecen al saldo de ciclos posteriores.
+- El pago sigue siendo una reducción de cuenta y deuda, nunca un segundo gasto.
+- La confirmación del movimiento continúa siendo responsabilidad del usuario. La carga y lectura automática de comprobantes se implementará como una capacidad separada de captura asistida.
+
+### Implementación actual del prototipo
+
+- La pantalla utiliza `FinanceDataContext` y persistencia local en `localStorage`, igual que el resto del prototipo financiero.
+- `cardStatements` se conserva junto con los datos locales y se calcula su progreso a partir de movimientos confirmados.
+- La migración a persistencia MySQL debe incorporar una entidad propia de estados de cuenta y una referencia desde los movimientos; no se debe guardar el historial únicamente como campos mutables de `tarjetas`.

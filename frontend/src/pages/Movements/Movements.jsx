@@ -110,7 +110,7 @@ const paymentMethodOptions = [
   { value: 'bank_transfer', label: 'Transferencia bancaria' },
   { value: 'other', label: 'Otro' },
 ];
-const emptyForm = { date: getLocalDateISO(), name: '', category: 'Alimentación', type: 'expense', amount: '', currency: 'CRC', status: 'confirmed', originAccountId: '', destinationAccountId: '', cardId: '', goalId: '', debtId: '', paymentMethod: 'account' };
+const emptyForm = { date: getLocalDateISO(), name: '', category: 'Alimentación', type: 'expense', amount: '', currency: 'CRC', status: 'confirmed', originAccountId: '', destinationAccountId: '', cardId: '', statementId: '', goalId: '', debtId: '', paymentMethod: 'account' };
 
 function requiresOrigin(type, paymentMethod = 'account') {
   if (type === 'expense') return paymentMethod !== 'credit_card';
@@ -147,9 +147,11 @@ export default function Movements() {
             name: `Pago de tarjeta: ${card.alias || card.banco || 'Tarjeta'}`,
             type: 'card_payment',
             cardId: card.id,
-            currency: card.moneda || 'CRC',
+            statementId: navigationRequest.statementId || '',
+            amount: navigationRequest.amount ? String(navigationRequest.amount) : '',
+            currency: navigationRequest.currency || card.moneda || 'CRC',
             category: '',
-            status: 'confirmed',
+            status: 'planned',
           });
           setModal({ mode: 'create' });
         }
@@ -158,7 +160,7 @@ export default function Movements() {
       }
       window.history.replaceState({}, document.title);
     }
-  }, [navigationRequest.cardId, navigationRequest.cardPayment, data.cards]);
+  }, [navigationRequest.cardId, navigationRequest.cardPayment, navigationRequest.statementId, navigationRequest.amount, navigationRequest.currency, data.cards]);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [feedback, setFeedback] = useState(null);
@@ -230,6 +232,14 @@ export default function Movements() {
     const { type, item } = pendingAction;
 
     if (type === 'confirm') {
+      if (item.type === 'card_payment' && item.statementId) {
+        const statement = (data.cardStatements || []).find((entry) => entry.id === item.statementId && entry.cardId === item.cardId);
+        if (!statement || Number(item.amount) > Number(statement.remainingAmount) + 0.000001) {
+          showFeedback('Este abono supera el saldo pendiente del estado de cuenta. Revisa los pagos ya confirmados.', 'warning');
+          setPendingAction(null);
+          return;
+        }
+      }
       confirmMovement(item.id);
       showFeedback(`"${item.name}" fue confirmado correctamente.`);
     } else {
@@ -261,6 +271,13 @@ export default function Movements() {
     if (payload.type === 'transfer' && (!payload.originAccountId || !payload.destinationAccountId || payload.originAccountId === payload.destinationAccountId)) return;
     if (payload.type === 'expense' && payload.paymentMethod === 'credit_card' && !payload.cardId) return;
     if (payload.type === 'card_payment' && (!payload.cardId || !payload.originAccountId)) return;
+    if (payload.type === 'card_payment' && payload.statementId) {
+      const statement = (data.cardStatements || []).find((item) => item.id === payload.statementId && item.cardId === payload.cardId);
+      if (!statement || payload.amount > Number(statement.remainingAmount) + 0.000001) {
+        showFeedback('El abono no puede superar el saldo pendiente de este estado de cuenta.', 'warning');
+        return;
+      }
+    }
     if (payload.type === 'expense' && payload.paymentMethod !== 'credit_card' && !payload.originAccountId) return;
     if (payload.type === 'debt_payment' && (!payload.originAccountId || !payload.debtId)) return;
     if (payload.type === 'debt_collection' && (!payload.destinationAccountId || !payload.debtId)) return;
@@ -308,6 +325,7 @@ export default function Movements() {
     originAccountId: '',
     destinationAccountId: '',
     cardId: '',
+    statementId: '',
     goalId: '',
     debtId: '',
     paymentMethod: type === 'expense' ? 'account' : current.paymentMethod,
@@ -462,7 +480,7 @@ export default function Movements() {
             {form.type === 'expense' && <div className="form-field"><label>Método de pago</label><CustomSelect ariaLabel="Método de pago" value={form.paymentMethod} onChange={updatePaymentMethod} options={paymentMethodOptions} className="modal-select" /></div>}
             {requiresOrigin(form.type, form.paymentMethod) && form.type !== 'goal_contribution' && <div className="form-field"><label>{form.type === 'debt_payment' || form.type === 'card_payment' ? 'Cuenta origen' : 'Cuenta'}</label><CustomSelect ariaLabel="Cuenta origen" value={form.originAccountId} onChange={(value) => setForm({...form,originAccountId:value})} options={sourceAccountOptions} className="modal-select" /></div>}
             {requiresDestination(form.type) && form.type !== 'goal_withdrawal' && <div className="form-field"><label>Cuenta destino</label><CustomSelect ariaLabel="Cuenta destino" value={form.destinationAccountId} onChange={(value) => setForm({...form,destinationAccountId:value})} options={destinationAccountOptions} className="modal-select" /></div>}
-            {requiresCard(form.type, form.paymentMethod) && <div className="form-field form-field-full"><label>{form.type === 'card_payment' ? 'Tarjeta que vas a pagar' : 'Tarjeta de crédito utilizada'}</label><CreditCardSelector cards={creditCards} value={form.cardId} onChange={(value) => { const card = creditCards.find((item) => item.id === value); setForm((current) => ({ ...current, cardId: value, currency: card?.moneda || current.currency })); }} /></div>}
+            {requiresCard(form.type, form.paymentMethod) && <div className="form-field form-field-full"><label>{form.type === 'card_payment' ? 'Tarjeta que vas a pagar' : 'Tarjeta de crédito utilizada'}</label><CreditCardSelector cards={creditCards} value={form.cardId} onChange={(value) => { const card = creditCards.find((item) => item.id === value); setForm((current) => ({ ...current, cardId: value, currency: card?.moneda || current.currency })); }} />{form.type === 'card_payment' && form.statementId && <p className="movement-field-help">Este abono se asociará al estado de cuenta seleccionado. Se mantiene planificado y no afecta tu balance hasta que confirmes que el pago se realizó.</p>}</div>}
             {requiresGoal(form.type) && <><div className="form-field"><label>Meta</label><CustomSelect ariaLabel="Meta relacionada" value={form.goalId} onChange={updateGoal} options={goalOptions} className="modal-select" /></div><div className="form-field"><label>Cuenta asociada</label><div className="form-help">{data.goals.find((goal) => goal.id === form.goalId)?.accountId ? (data.accounts.find((account) => account.id === data.goals.find((goal) => goal.id === form.goalId)?.accountId)?.name || 'Cuenta') : 'Selecciona una meta con cuenta asociada'}</div></div></>}
             {requiresDebt(form.type) && <div className="form-field"><label>{form.type === 'debt_payment' ? 'Deuda que debes' : 'Deuda que te deben'}</label><CustomSelect ariaLabel="Deuda relacionada" value={form.debtId} onChange={updateDebt} options={debtOptionsByType} className="modal-select" /></div>}
             <div className="form-field form-field-full"><label>Estado</label>{modal.mode === 'create' ? <CustomSelect ariaLabel="Estado del movimiento" value={form.status} onChange={(value) => setForm({...form,status:value})} options={statusOptions} className="modal-select" /> : <div className="movement-status-readonly">{form.status === 'planned' ? 'Planificado' : form.status === 'confirmed' ? 'Confirmado' : form.status === 'canceled' ? 'Cancelado' : 'Anulado'}</div>}
