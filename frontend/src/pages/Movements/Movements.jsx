@@ -13,6 +13,7 @@ import '../SimplePage.css';
 import './Movements.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
 import { calculateAccountBalance } from '../../utils/financeCalculations.js';
+import MoneyInput from '../../components/MoneyInput/MoneyInput.jsx';
 
 function formatPeriod(year, month) {
   return new Date(year, month, 1).toLocaleDateString('es-CR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
@@ -442,7 +443,7 @@ export default function Movements() {
         <form onSubmit={submit}>
           <div className="form-grid">
             <div className="form-field"><label htmlFor="movement-name">Descripción</label><input id="movement-name" value={form.name} onChange={(e) => setForm({...form,name:e.target.value})} placeholder="Ej. Supermercado" required /></div>
-            <div className="form-field"><label htmlFor="movement-amount">Monto</label><input id="movement-amount" type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({...form,amount:e.target.value})} placeholder="0" required /></div>
+            <div className="form-field"><label htmlFor="movement-amount">Monto</label><MoneyInput id="movement-amount" min="0" step="0.01" value={form.amount} onChange={(value) => setForm({...form,amount:value})} placeholder="0" required /></div>
             <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de movimiento" value={form.type} onChange={updateType} options={availableTypeOptions} className="modal-select" /></div>
             <div className="form-field">
               <label>Categoría</label>

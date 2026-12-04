@@ -1,307 +1,343 @@
-import { useState } from 'react';
-import { ArrowUp, ArrowDown, TrendingUp, Download, CalendarDays, ArrowRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  ArrowDown, ArrowUp, CalendarDays, Download,
+  Equal, TrendingDown, TrendingUp, Wallet,
+} from 'lucide-react';
+import { useFinanceData } from '../../context/FinanceDataContext.jsx';
 import SectionCard from '../../components/SectionCard/SectionCard.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
+import { getCategoryColor } from '../../utils/categoryColors.js';
 import '../SimplePage.css';
 import './Reports.css';
-import { getCategoryColor } from '../../utils/categoryColors.js';
 
-const categories = [
-  { name: 'Alimentación', percent: '36%', value: '₡67.500' },
-  { name: 'Transporte', percent: '18%', value: '₡33.000' },
-  { name: 'Servicios', percent: '18%', value: '₡33.000' },
-  { name: 'Entretenimiento', percent: '12%', value: '₡22.500' },
-  { name: 'Otros', percent: '17%', value: '₡31.350' },
-].map((category) => ({ ...category, color: getCategoryColor(category.name).color }));
-
-const periods = [
-  'Noviembre de 2026',
-  'Octubre de 2026',
-  'Septiembre de 2026',
-  'Agosto de 2026',
-  'Julio de 2026',
+const CURRENCY_OPTIONS = [
+  { value: 'CRC', label: 'CRC · Colones' },
+  { value: 'USD', label: 'USD · Dólares' },
 ];
-
-const categoryWeeklySpending = {
-  Alimentación: [15, 18, 14, 22, 8],
-  Transporte: [8, 10, 9, 12, 4],
-  Servicios: [6, 7, 8, 9, 3],
-  Entretenimiento: [5, 4, 5, 7, 2],
-  Otros: [4, 6, 4, 5, 5],
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fmt = (value, currency) => new Intl.NumberFormat('es-CR', {
+  style: 'currency', currency, minimumFractionDigits: currency === 'USD' ? 2 : 0,
+  maximumFractionDigits: currency === 'USD' ? 2 : 0,
+}).format(Number(value) || 0);
+const monthKey = (date) => String(date || '').slice(0, 7);
+const monthLabel = (key) => {
+  const [year, month] = key.split('-').map(Number);
+  return `${MONTHS[(month || 1) - 1]} de ${year}`;
 };
-
-const weekLabels = ['1–7 días', '8–14 días', '15–21 días', '22–28 días', '29–30 días'];
+const shiftMonth = (key, offset) => {
+  const [year, month] = key.split('-').map(Number);
+  const date = new Date(year, month - 1 + offset, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+};
+const isExpense = (movement) => movement.type === 'expense';
+const isIncome = (movement) => movement.type === 'income';
 
 export default function Reports() {
-  const [period, setPeriod] = useState('Noviembre de 2026');
-  const [selectedCategory, setSelectedCategory] = useState('Todas');
+  const { data } = useFinanceData();
+  const [currency, setCurrency] = useState('CRC');
+  const [selectedPeriod, setSelectedPeriod] = useState('');
+  const [evolutionType, setEvolutionType] = useState('expense');
+  const [evolutionCategory, setEvolutionCategory] = useState('all');
 
-  const selectedCategoryData = selectedCategory === 'Todas'
-    ? null
-    : categories.find((category) => category.name === selectedCategory);
+  const movements = data.movements || [];
+  const availablePeriods = useMemo(() => {
+    const keys = [...new Set(movements.map((item) => monthKey(item.date)).filter(Boolean))];
+    const current = new Date().toISOString().slice(0, 7);
+    if (!keys.includes(current)) keys.push(current);
+    return keys.sort().reverse();
+  }, [movements]);
 
-  const chartValues = selectedCategory === 'Todas'
-    ? weekLabels.map((_, index) =>
-        Object.values(categoryWeeklySpending).reduce((total, values) => total + values[index], 0)
-      )
-    : categoryWeeklySpending[selectedCategory];
+  const period = selectedPeriod || availablePeriods[0] || new Date().toISOString().slice(0, 7);
+  const periodMovements = movements.filter((item) =>
+    monthKey(item.date) === period && item.currency === currency
+  );
+  const confirmed = periodMovements.filter((item) => item.status === 'confirmed');
+  const plannedExpenses = periodMovements.filter((item) => isExpense(item) && ['planned', 'confirmed'].includes(item.status));
+  const confirmedExpenses = confirmed.filter(isExpense);
+  const confirmedIncome = confirmed.filter(isIncome);
+  const income = confirmedIncome.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const expenses = confirmedExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const difference = income - expenses;
+  const unspentRate = income > 0 ? Math.max(0, (difference / income) * 100) : 0;
 
-  const chartColor = selectedCategoryData?.color ?? '#285E45';
-  const maxWeeklyValue = Math.max(20, Math.ceil(Math.max(...chartValues) / 10) * 10);
-  const chartScaleLabels = [maxWeeklyValue, Math.round(maxWeeklyValue * 2 / 3), Math.round(maxWeeklyValue / 3), 0];
+  const categoryTotals = Object.values(confirmedExpenses.reduce((result, item) => {
+    const name = item.category || 'Otros';
+    result[name] ||= { name, value: 0, color: getCategoryColor(name, 'CRC').color };
+    result[name].value += Number(item.amount || 0);
+    return result;
+  }, {})).sort((a, b) => b.value - a.value);
+  const categoryTotal = categoryTotals.reduce((sum, item) => sum + item.value, 0);
+  const categories = categoryTotals.map((item) => ({
+    ...item,
+    percent: categoryTotal ? item.value / categoryTotal * 100 : 0,
+  }));
+  const donutBackground = categories.length
+    ? `conic-gradient(${categories.map((item, index) => {
+        const start = categories.slice(0, index).reduce((sum, part) => sum + part.percent, 0);
+        return `${item.color} ${start}% ${start + item.percent}%`;
+      }).join(', ')})`
+    : '#e8eee7';
 
-  const selectedTotal = selectedCategory === 'Todas'
-    ? 187350
-    : Number(selectedCategoryData?.value.replace(/[₡.]/g, '') || 0);
+  const previousPeriod = shiftMonth(period, -1);
+  const previousExpenses = movements
+    .filter((item) => monthKey(item.date) === previousPeriod && item.currency === currency && item.status === 'confirmed' && isExpense(item))
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const expenseChange = previousExpenses > 0 ? ((expenses - previousExpenses) / previousExpenses) * 100 : null;
 
-  const selectedPeak = Math.max(...chartValues);
-  const peakIndex = chartValues.indexOf(selectedPeak);
+  const budgets = (data.budgets || []).filter((item) => item.period === period && item.currency === currency);
+  const plannedBudget = budgets.reduce((sum, item) => sum + Number(item.limit || 0), 0);
+  const planTotal = plannedBudget || plannedExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const executionRate = planTotal > 0 ? Math.min(100, expenses / planTotal * 100) : 0;
+  const remainingPlan = Math.max(0, planTotal - expenses);
+
+  const weekly = useMemo(() => {
+    const [year, month] = period.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const values = [0, 0, 0, 0, 0];
+    movements.forEach((item) => {
+      if (monthKey(item.date) !== period || item.currency !== currency || item.status !== 'confirmed') return;
+      if (evolutionType === 'expense' ? !isExpense(item) : !isIncome(item)) return;
+      if (evolutionType === 'expense' && evolutionCategory !== 'all' && (item.category || 'Otros') !== evolutionCategory) return;
+      const day = Number(String(item.date).slice(8, 10));
+      const index = Math.min(4, Math.floor((day - 1) / 7));
+      values[index] += Number(item.amount || 0);
+    });
+    return {
+      labels: ['1–7', '8–14', '15–21', '22–28', `29–${daysInMonth}`],
+      values,
+    };
+  }, [movements, period, currency, evolutionType, evolutionCategory]);
+
+  const periodOptions = availablePeriods.map((key) => ({ value: key, label: monthLabel(key) }));
+  const largestCategory = categories[0];
+  // La serie usa el color semántico de la categoría seleccionada.
+  // "Todas" conserva el verde de gastos; ingresos usa el verde principal.
+  const evolutionColor = evolutionType === 'income'
+    ? '#285E45'
+    : evolutionCategory === 'all'
+      ? '#86BD7C'
+      : getCategoryColor(evolutionCategory).color;
 
   return (
     <div className="simple-page reports-page">
       <PageHeader />
 
       <div className="reports-toolbar">
-        <div className="reports-period-wrap">
-          <CalendarDays size={15} aria-hidden="true" />
-          <span>Periodo</span>
-          <CustomSelect
-            className="reports-period"
-            ariaLabel="Seleccionar periodo del reporte"
-            value={period}
-            onChange={setPeriod}
-            options={periods}
-          />
+        <div className="report-currency-toggle" role="group" aria-label="Moneda del reporte">
+          {CURRENCY_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={currency === option.value ? 'active' : ''}
+              aria-pressed={currency === option.value}
+              onClick={() => setCurrency(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
-        <button className="report-download" type="button" onClick={() => downloadDemoReport(period)}>
-          <Download size={15} />
-          Descargar reporte
-        </button>
+        <div className="reports-toolbar-actions">
+          <div className="reports-period-wrap">
+            <CalendarDays size={16} aria-hidden="true" />
+            <span>Periodo</span>
+            <CustomSelect
+              className="reports-period"
+              ariaLabel="Seleccionar mes del reporte"
+              value={period}
+              onChange={setSelectedPeriod}
+              options={periodOptions}
+            />
+          </div>
+          <button className="report-download" type="button" onClick={() => downloadReport({
+            period, currency, income, expenses, difference, categories,
+          })}>
+            <Download size={16} />
+            Descargar reporte
+          </button>
+        </div>
       </div>
 
       <div className="report-stats">
-        <Stat icon={ArrowUp} label="Ingresos" value="₡620.000" tone="income" />
-        <Stat icon={ArrowDown} label="Gastos" value="₡187.350" tone="expense" />
-        <Stat icon={TrendingUp} label="Ahorro" value="₡172.650" tone="savings" />
+        <Stat icon={ArrowUp} label="Ingresos confirmados" value={fmt(income, currency)} tone="income" />
+        <Stat icon={ArrowDown} label="Gastos confirmados" value={fmt(expenses, currency)} tone="expense" />
+        <Stat icon={Equal} label="Balance del periodo" value={fmt(difference, currency)} detail="Ingresos − gastos" tone="difference" />
+        <Stat icon={Wallet} label="Porcentaje no gastado" value={`${unspentRate.toLocaleString('es-CR', { maximumFractionDigits: 1 })}%`} detail="de tus ingresos" tone="savings" />
       </div>
 
       <div className="report-grid">
-        <SectionCard
-          className="reports-card"
-          title="Gastos por categoría"
-          subtitle="Identifica en qué categorías se concentra tu gasto."
-        >
-          <div className="category-content">
-            <div className="report-donut-wrap">
-              <div className="report-donut" aria-label="Distribución de gastos por categoría">
-                <div className="report-donut-inner">
-                  <strong>₡187.350</strong>
-                  <span>Gastos</span>
+        <SectionCard className="reports-card category-card" title="Gastos por categoría" subtitle="Cómo se distribuyen tus gastos confirmados en el periodo.">
+          {categories.length ? (
+            <>
+              <div className="category-content">
+                <div className="report-donut-wrap">
+                  <div className="report-donut" style={{ background: donutBackground }} aria-label="Distribución de gastos por categoría">
+                    <div className="report-donut-inner">
+                      <strong>{fmt(expenses, currency)}</strong>
+                      <span>Gastos</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="category-legend">
-              {categories.map((category) => (
-                <div className="category-row" key={category.name}>
-                  <span className="category-dot" style={{ background: category.color }} />
-                  <span className="category-name">{category.name}</span>
-                  <span className="category-percent">{category.percent}</span>
-                  <span className="category-value">{category.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          className="reports-card evolution-card"
-          title="Evolución del gasto"
-          subtitle={`Observa cómo evolucionó tu gasto${selectedCategory === 'Todas' ? '' : ` en ${selectedCategory.toLowerCase()}`} durante ${period.toLowerCase()}.`}
-          action={
-            <div className="evolution-controls">
-              <label htmlFor="report-category-select">Categoría</label>
-              <CustomSelect
-                className="report-category-select"
-                ariaLabel="Filtrar evolución del gasto por categoría"
-                value={selectedCategory}
-                onChange={setSelectedCategory}
-                options={['Todas', ...categories.map((category) => category.name)]}
-              />
-            </div>
-          }
-        >
-          <div className="monthly-content">
-            <div
-              className="spending-chart single-category-chart"
-              style={{ '--chart-color': chartColor }}
-              aria-label={`Evolución semanal de gastos ${selectedCategory === 'Todas' ? 'totales' : `de ${selectedCategory}`} durante ${period}`}
-            >
-              <div className="chart-y-labels" aria-hidden="true">
-                {chartScaleLabels.map((value) => <span key={value}>₡{value}k</span>)}
-              </div>
-
-              <div className="chart-main">
-                <div className="chart-gridlines" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-
-                <svg
-                  className="spending-line"
-                  viewBox="0 0 500 170"
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label={`Gasto por semana: ${chartValues.join(', ')} mil colones`}
-                >
-                  <defs>
-                    <linearGradient id="spendingFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={chartColor} stopOpacity="0.18" />
-                      <stop offset="100%" stopColor={chartColor} stopOpacity="0.02" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    className="spending-area"
-                    d={buildAreaPath(chartValues, maxWeeklyValue)}
-                  />
-                  <path
-                    className="spending-path"
-                    d={buildLinePath(chartValues, maxWeeklyValue)}
-                  />
-                  {chartValues.map((value, index) => {
-                    const point = getChartPoint(index, value, chartValues.length, maxWeeklyValue);
-                    return (
-                      <circle
-                        key={`${selectedCategory}-${index}`}
-                        cx={point.x}
-                        cy={point.y}
-                        r="4.5"
-                      />
-                    );
-                  })}
-                </svg>
-
-                <div className="chart-values">
-                  {chartValues.map((value, index) => (
-                    <span key={`${selectedCategory}-value-${index}`}>₡{value}.000</span>
+                <div className="category-legend">
+                  <div className="category-header"><span>Categoría</span><span>% del gasto</span><span>Monto</span></div>
+                  {categories.map((item) => (
+                    <div className="category-row" key={item.name}>
+                      <span className="category-dot" style={{ background: item.color }} />
+                      <span className="category-name">{item.name}</span>
+                      <span className="category-percent">{item.percent.toLocaleString('es-CR', { maximumFractionDigits: 1 })}%</span>
+                      <span className="category-value">{fmt(item.value, currency)}</span>
+                    </div>
                   ))}
                 </div>
-
-                <div className="chart-labels">
-                  {weekLabels.map((label) => <span key={label}>{label}</span>)}
-                </div>
               </div>
-            </div>
+              {largestCategory && <div className="category-highlight"><TrendingUp size={17} /> Mayor gasto: <strong>{largestCategory.name}</strong> ({largestCategory.percent.toLocaleString('es-CR', { maximumFractionDigits: 1 })}% del total).</div>}
+            </>
+          ) : <EmptyReport>No hay gastos confirmados en {monthLabel(period)} para {currency}.</EmptyReport>}
+        </SectionCard>
 
-            <div className="spending-summary evolution-summary">
-              <div className="evolution-total">
-                <strong>₡{selectedTotal.toLocaleString('es-CR')}</strong>
-                <span>{selectedCategory === 'Todas' ? 'Gasto total del periodo' : `Gasto en ${selectedCategory.toLowerCase()}`}</span>
-              </div>
-              <p className="evolution-peak">
-                Mayor gasto: <strong>{weekLabels[peakIndex]}</strong>
-              </p>
-            </div>
+        <SectionCard className="reports-card evolution-card" title={`Evolución de ${evolutionType === 'expense' ? 'gastos' : 'ingresos'}`} subtitle={`Movimientos confirmados durante ${monthLabel(period)}.`}>
+          <div className="evolution-filters">
+            <label>
+              <span>Tipo</span>
+              <CustomSelect
+                className="evolution-select"
+                ariaLabel="Tipo de movimiento"
+                value={evolutionType}
+                onChange={(value) => {
+                  setEvolutionType(value);
+                  if (value === 'income') setEvolutionCategory('all');
+                }}
+                options={[
+                  { value: 'expense', label: 'Gastos' },
+                  { value: 'income', label: 'Ingresos' },
+                ]}
+              />
+            </label>
+            {evolutionType === 'expense' && (
+              <label>
+                <span>Categoría</span>
+                <CustomSelect
+                  className="evolution-select"
+                  ariaLabel="Categoría de gastos"
+                  value={evolutionCategory}
+                  onChange={setEvolutionCategory}
+                  options={[
+                    { value: 'all', label: 'Todas' },
+                    ...categories.map((item) => ({ value: item.name, label: item.name })),
+                  ]}
+                />
+              </label>
+            )}
           </div>
+          {weekly.values.some(Boolean) ? (
+            <SingleLineChart weekly={weekly} currency={currency} tone={evolutionType} color={evolutionColor} />
+          ) : <EmptyReport>No hay {evolutionType === 'expense' ? 'gastos' : 'ingresos'} confirmados para estos filtros.</EmptyReport>}
         </SectionCard>
       </div>
 
       <div className="report-insights">
-        <SectionCard
-          className="insight-card"
-          title="Comparación del mes"
-          subtitle="Compara tu gasto actual con el periodo anterior."
-        >
-          <div className="insight-main">
-            <span className="insight-icon"><ArrowRight size={16} /></span>
-            <div>
-              <strong>Gastos 12% por debajo</strong>
-              <p>Comparado con octubre de 2026.</p>
+        <SectionCard className="insight-card comparison-card" title="Comparación del mes" subtitle={`Compara tus gastos con ${monthLabel(previousPeriod)}.`}>
+          {expenseChange === null ? (
+            <EmptyReport>No hay datos del mes anterior para comparar.</EmptyReport>
+          ) : (
+            <div className="comparison-content">
+              <span className={`comparison-icon ${expenseChange <= 0 ? 'positive' : 'negative'}`}>
+                {expenseChange <= 0 ? <TrendingDown size={20} /> : <TrendingUp size={20} />}
+              </span>
+              <div className="comparison-message">
+                <strong>Gastos {Math.abs(expenseChange).toLocaleString('es-CR', { maximumFractionDigits: 1 })}% {expenseChange <= 0 ? 'por debajo' : 'por encima'}</strong>
+                <p>{fmt(previousExpenses, currency)} el mes anterior frente a {fmt(expenses, currency)} este mes.</p>
+              </div>
             </div>
-          </div>
+          )}
         </SectionCard>
 
-        <SectionCard
-          className="insight-card plan-confirmed-card"
-          title="¿Cuánto de lo planificado ya ocurrió?"
-          subtitle="Compara lo que esperabas gastar con lo que ya está confirmado."
-        >
-          <div className="plan-confirmed-summary">
-            <div className="plan-confirmed-percent">
-              <strong>89%</strong>
-              <span>confirmado</span>
-            </div>
-            <div className="plan-confirmed-values">
-              <div>
-                <span>Planificado</span>
-                <strong>₡210.000</strong>
+        <SectionCard className="insight-card plan-confirmed-card" title="Planificado vs. confirmado" subtitle="Compara el presupuesto disponible con lo que realmente ocurrió.">
+          {planTotal > 0 ? (
+            <>
+              <div className="plan-confirmed-summary">
+                <div className="plan-confirmed-percent">
+                  <strong>{Math.round(executionRate)}%</strong>
+                  <span>del plan ejecutado</span>
+                </div>
+                <div className="plan-confirmed-values">
+                  <div><span>Planificado</span><strong>{fmt(planTotal, currency)}</strong></div>
+                  <div><span>Confirmado</span><strong>{fmt(expenses, currency)}</strong></div>
+                  <div><span>Diferencia</span><strong>{fmt(remainingPlan, currency)}</strong></div>
+                </div>
               </div>
-              <div>
-                <span>Confirmado</span>
-                <strong>₡187.350</strong>
-              </div>
-            </div>
-          </div>
-          <div className="insight-track" aria-label="89 por ciento del monto planificado está confirmado"><span /></div>
-          <p className="insight-foot"><strong>₡22.650</strong> todavía falta por confirmar.</p>
+              <div className="insight-track"><span style={{ width: `${executionRate}%` }} /></div>
+              <p className="insight-foot">{fmt(remainingPlan, currency)} disponibles del monto planificado.</p>
+            </>
+          ) : <EmptyReport>No hay presupuestos ni movimientos planificados para este periodo y moneda.</EmptyReport>}
         </SectionCard>
       </div>
     </div>
   );
 }
 
-function getChartPoint(index, value, count, maxValue) {
-  const x = count === 1 ? 250 : 20 + (460 / (count - 1)) * index;
-  const y = 160 - ((value / maxValue) * 135);
-  return { x, y };
+function Stat({ icon: Icon, label, value, detail, tone }) {
+  return (
+    <div className={`report-stat card ${tone}`}>
+      <span className="report-stat-icon"><Icon size={21} strokeWidth={2.2} /></span>
+      <div><small>{label}</small><strong>{value}</strong>{detail && <small>{detail}</small>}</div>
+    </div>
+  );
 }
 
-function buildLinePath(values, maxValue) {
-  return values.map((value, index) => {
-    const point = getChartPoint(index, value, values.length, maxValue);
-    return `${index === 0 ? 'M' : 'L'}${point.x} ${point.y}`;
+function EmptyReport({ children }) {
+  return <div className="report-empty"><Wallet size={24} /><p>{children}</p></div>;
+}
+
+function SingleLineChart({ weekly, currency, tone, color }) {
+  const maxValue = Math.max(1, ...weekly.values);
+  const unit = currency === 'CRC' ? 10000 : 10;
+  const scale = Math.ceil(maxValue / 4 / unit) * unit;
+  const yMax = Math.max(scale * 4, maxValue);
+  const makePath = (values) => values.map((value, index) => {
+    const x = 20 + index * 115;
+    const y = 150 - (value / yMax) * 130;
+    return `${index ? 'L' : 'M'}${x} ${y}`;
   }).join(' ');
+  const formatAxis = (value) => currency === 'CRC'
+    ? `₡${Math.round(value / 1000)}k`
+    : `$${Math.round(value)}`;
+  return (
+    <div className={`dual-chart single-chart ${tone}`} style={{ '--chart-color': color }}>
+      <div className="dual-chart-y">
+        {[4, 3, 2, 1, 0].map((tick) => <span key={tick}>{formatAxis(yMax * tick / 4)}</span>)}
+      </div>
+      <div className="dual-chart-main">
+        <div className="dual-chart-grid">{[0, 1, 2, 3, 4].map((tick) => <i key={tick} />)}</div>
+        <svg viewBox="0 0 500 170" preserveAspectRatio="none" role="img" aria-label={`Evolución semanal de ${tone === 'expense' ? 'gastos' : 'ingresos'}`}>
+          <path d={makePath(weekly.values)} className="single-line-path" />
+          {weekly.values.map((value, index) => <circle key={index} cx={20 + index * 115} cy={150 - (value / yMax) * 130} r="4" className="single-line-point" />)}
+        </svg>
+        <div className="dual-chart-labels">{weekly.labels.map((label) => <span key={label}>{label}</span>)}</div>
+      </div>
+    </div>
+  );
 }
 
-function buildAreaPath(values, maxValue) {
-  const line = buildLinePath(values, maxValue);
-  const last = getChartPoint(values.length - 1, values[values.length - 1], values.length, maxValue);
-  const first = getChartPoint(0, values[0], values.length, maxValue);
-  return `${line} L${last.x} 160 L${first.x} 160 Z`;
-}
-
-function downloadDemoReport(period) {
+function downloadReport({ period, currency, income, expenses, difference, categories }) {
   const rows = [
-    ['Reporte', period],
-    ['Ingresos', '620000'],
-    ['Gastos', '187350'],
-    ['Ahorro', '172650'],
+    ['Reporte mensual Verdia', monthLabel(period)],
+    ['Moneda', currency],
+    ['Ingresos confirmados', income],
+    ['Gastos confirmados', expenses],
+    ['Balance del periodo (ingresos - gastos)', difference],
     [],
-    ['Categoría', 'Porcentaje', 'Monto'],
-    ...categories.map(({ name, percent, value }) => [name, percent, value]),
+    ['Categoría', 'Porcentaje', `Monto (${currency})`],
+    ...categories.map((item) => [item.name, `${item.percent.toFixed(1)}%`, item.value]),
   ];
-  const csv = rows
-    .map((row) => row.map((cell) => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(','))
-    .join('\n');
+  const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(';')).join('\n');
   const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `verdia-reporte-${period.toLowerCase().replaceAll(' ', '-')}.csv`;
+  link.download = `verdia-reporte-${currency}-${period}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-}
-
-function Stat({ icon: Icon, label, value, tone }) {
-  return (
-    <div className={`report-stat card ${tone}`}>
-      <span><Icon size={19} strokeWidth={2.2} /></span>
-      <div>
-        <small>{label}</small>
-        <strong>{value}</strong>
-      </div>
-    </div>
-  );
 }

@@ -10,6 +10,7 @@ import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.js
 import { getCategoryColor } from '../../utils/categoryColors.js';
 import '../SimplePage.css';
 import './Debts.css';
+import MoneyInput from '../../components/MoneyInput/MoneyInput.jsx';
 
 const debtCategories = ['Préstamos','Tarjetas','Vivienda','Educación','Salud','Otros'];
 const categoryOptions = debtCategories.map((value) => ({ value, label: value }));
@@ -165,7 +166,7 @@ export default function Debts(){
        <div className="debt-form-grid">
          <div className="form-field">
            <label htmlFor="debt-total">Monto original</label>
-           <input id="debt-total" type="number" min="0.01" step="0.01" value={form.total} onChange={e=>setForm({...form,total:e.target.value,...(form.initialAction==='given'||form.initialAction==='received'?{initialAmount:e.target.value}:{})})} placeholder="0.00" required/>
+           <MoneyInput id="debt-total" min="0.01" step="0.01" value={form.total} onChange={value=>setForm({...form,total:value,...(form.initialAction==='given'||form.initialAction==='received'?{initialAmount:value}:{})})} placeholder="0" required/>
          </div>
          <div className="form-field">
            <label>Moneda</label>
@@ -173,7 +174,7 @@ export default function Debts(){
          </div>
          {modal.mode==='edit'&&<div className="form-field">
            <label htmlFor="debt-remaining">Saldo pendiente</label>
-           <input id="debt-remaining" type="number" min="0" step="0.01" value={form.remaining} onChange={e=>setForm({...form,remaining:e.target.value})} required/>
+           <MoneyInput id="debt-remaining" min="0" step="0.01" value={form.remaining} onChange={value=>setForm({...form,remaining:value})} required/>
          </div>}
        </div>
      </section>
@@ -208,7 +209,7 @@ export default function Debts(){
          {form.initialAction!=='none'&&<>
            <div className="form-field">
              <label htmlFor="debt-initial-amount">{form.initialAction==='payment_initial'?'Monto del pago inicial':form.initialAction==='collection_initial'?'Monto del cobro inicial':'Monto del movimiento'}</label>
-             <input id="debt-initial-amount" type="number" min="0.01" step="0.01" value={form.initialAmount} onChange={e=>setForm({...form,initialAmount:e.target.value})} placeholder="0.00" required/>
+             <MoneyInput id="debt-initial-amount" min="0.01" step="0.01" value={form.initialAmount} onChange={value=>setForm({...form,initialAmount:value})} placeholder="0" required/>
            </div>
            <div className="form-field">
              <label>Cuenta relacionada</label>

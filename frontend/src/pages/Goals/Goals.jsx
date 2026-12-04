@@ -10,6 +10,7 @@ import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.js
 import { getGoalColor } from '../../utils/categoryColors.js';
 import '../SimplePage.css';
 import './Goals.css';
+import MoneyInput from '../../components/MoneyInput/MoneyInput.jsx';
 
 const goalCategories = ['Viajes', 'Tecnología', 'Hogar', 'Educación', 'Emergencias', 'Otros'];
 const categoryOptions = goalCategories.map((value) => ({ value, label: value }));
@@ -228,7 +229,7 @@ export default function Goals() {
               <div className="goal-form-section-grid">
                 <div className="form-field">
                   <label htmlFor="goal-target">Monto objetivo <span aria-hidden="true">*</span></label>
-                  <input id="goal-target" type="number" min="0.01" step="0.01" value={form.target} onChange={(event) => setForm({ ...form, target: event.target.value })} placeholder="0.00" required />
+                  <MoneyInput id="goal-target" min="0.01" step="0.01" value={form.target} onChange={(value) => setForm({ ...form, target: value })} placeholder="0" required />
                 </div>
                 <div className="form-field">
                   <label>Moneda</label>
@@ -267,7 +268,7 @@ export default function Goals() {
                 <div className="goal-form-section-grid goal-form-contribution-grid">
                   <div className="form-field">
                     <label htmlFor="goal-saved">Monto del aporte</label>
-                    <input id="goal-saved" type="number" min="0" step="0.01" value={form.saved} onChange={(event) => setForm({ ...form, saved: event.target.value })} placeholder="0.00" />
+                    <MoneyInput id="goal-saved" min="0" step="0.01" value={form.saved} onChange={(value) => setForm({ ...form, saved: value })} placeholder="0" />
                   </div>
                   <div className="goal-form-note">
                     <p>El aporte se registrará como un movimiento confirmado y se descontará del saldo disponible de la cuenta. Puedes dejarlo en 0 y aportar más adelante.</p>

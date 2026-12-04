@@ -1,0 +1,2 @@
+.money-input{font-variant-numeric:tabular-nums}
+.money-input::placeholder{font-variant-numeric:normal}

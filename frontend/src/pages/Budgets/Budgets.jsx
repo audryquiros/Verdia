@@ -11,6 +11,7 @@ import { calculateSummary, getCurrentPeriodKey } from '../../utils/financeCalcul
 import '../SimplePage.css';
 import './Budgets.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
+import MoneyInput from '../../components/MoneyInput/MoneyInput.jsx';
 
 const icons = { Alimentación: Utensils, Transporte: Car, Entretenimiento: Gamepad2 };
 const categoryOptions = ['Alimentación', 'Transporte', 'Entretenimiento', 'Salud', 'Hogar', 'Otros'].map((value) => ({ value, label: value }));
@@ -370,7 +371,7 @@ export default function Budgets() {
         <form onSubmit={(event) => { event.preventDefault(); executeAdjustment(); }}>
           <div className="budget-adjustment-grid">
             <div className="adjustment-card"><div className="adjustment-card-label"><span>Límite vigente</span><span className="adjustment-label-badge adjustment-label-badge--calculated">VIGENTE</span></div><strong>{formatMoney(pendingAdjustment.item.limit, summary.baseCurrency)}</strong><small>Este es el límite vigente del presupuesto.</small></div>
-            <div className="adjustment-card adjustment-card--observed"><div className="adjustment-card-label"><span>Nuevo límite</span><span className="adjustment-label-badge adjustment-label-badge--real">PROPUESTA</span></div><input type="number" min="0" step="0.01" value={pendingAdjustment.newLimit} onChange={(event) => setPendingAdjustment({ ...pendingAdjustment, newLimit: event.target.value })} placeholder="Ingresa el nuevo límite" required /><small>Define el nuevo monto. Si vienes de una sugerencia, el valor considera el sobrante del periodo anterior.</small></div>
+            <div className="adjustment-card adjustment-card--observed"><div className="adjustment-card-label"><span>Nuevo límite</span><span className="adjustment-label-badge adjustment-label-badge--real">PROPUESTA</span></div><MoneyInput min="0" step="0.01" value={pendingAdjustment.newLimit} onChange={(value) => setPendingAdjustment({ ...pendingAdjustment, newLimit: value })} placeholder="Ingresa el nuevo límite" required /><small>Define el nuevo monto. Si vienes de una sugerencia, el valor considera el sobrante del periodo anterior.</small></div>
           </div>
           <div className="form-grid budget-adjustment-details">
             <div className="form-field"><label>Motivo</label><CustomSelect ariaLabel="Motivo del ajuste de presupuesto" value={pendingAdjustment.reason} onChange={(value) => setPendingAdjustment({ ...pendingAdjustment, reason: value })} options={[{ value: 'Cambio del límite', label: 'Cambio del límite' }, { value: 'Corrección', label: 'Corrección' }, { value: 'Replanificación', label: 'Replanificación' }]} className="modal-select" /></div>
@@ -391,7 +392,7 @@ export default function Budgets() {
         <form onSubmit={submit}>
           <div className="form-grid">
             <div className="form-field"><label>Categoría</label><CustomSelect ariaLabel="Categoría del presupuesto" value={form.name} onChange={(value) => setForm({ ...form, name: value })} options={categoryOptions} className="modal-select" /></div>
-            <div className="form-field"><label htmlFor="budget-limit">Límite</label><input id="budget-limit" type="number" min="0" step="0.01" value={form.limit} onChange={(event) => setForm({ ...form, limit: event.target.value })} required /></div>
+            <div className="form-field"><label htmlFor="budget-limit">Límite</label><MoneyInput id="budget-limit" min="0" step="0.01" value={form.limit} onChange={(value) => setForm({ ...form, limit: value })} required /></div>
             <div className="form-field"><label>Tipo</label><CustomSelect ariaLabel="Tipo de presupuesto" value={form.type} onChange={(value) => setForm({ ...form, type: value })} options={typeOptions} className="modal-select" /></div>
             <div className="form-field"><label>Periodo</label><div className="budget-form-period">{formatPeriod(selectedPeriod)}</div></div>
           </div>

@@ -32,6 +32,7 @@ const initialData = {
     { id: 'd1', title: 'Préstamo personal', category: 'Préstamos', total: 850000, remaining: 493000, detail: 'Faltan 6 meses', direction: 'owed', currency: 'CRC' },
     { id: 'd2', title: 'Dinero prestado', category: 'Préstamos', total: 200000, remaining: 120000, detail: 'Pendiente de cobro', direction: 'receivable', currency: 'CRC' },
   ],
+  services: [],
   cards: [
     { id: 'c1', banco: 'BAC', catalogId: 'generic-visa-credit', marca: 'VISA', tipo: 'Crédito', ultimosCuatro: '1234', limiteCredito: 500000, pagoMinimo: 12000, fechaCorte: '25 nov', fechaVencimiento: '05 dic', moneda: 'CRC' },
   ],
@@ -329,6 +330,34 @@ export function FinanceDataProvider({ children }) {
     addDebt: (debt) => setData((current) => ({ ...current, debts: [...current.debts, { ...debt, id: debt.id || uid('d'), initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) }] })),
     updateDebt: (id, debt) => setData((current) => ({ ...current, debts: current.debts.map((item) => item.id === id ? { ...item, ...debt, initialRemaining: Number(debt.remaining ?? item.initialRemaining ?? item.remaining ?? 0) } : item) })),
     removeDebt: (id) => setData((current) => ({ ...current, debts: current.debts.filter((item) => item.id !== id) })),
+    addService: (service) => setData((current) => ({ ...current, services: [...(current.services || []), { ...service, id: uid('s'), active: true, createdAt: today(), payments: [] }] })),
+    updateService: (id, service) => setData((current) => ({ ...current, services: (current.services || []).map((item) => item.id === id ? { ...item, ...service } : item) })),
+    removeService: (id) => setData((current) => ({ ...current, services: (current.services || []).filter((item) => item.id !== id) })),
+    registerServicePayment: (serviceId, payment, movement) => setData((current) => ({
+      ...current,
+      services: (current.services || []).map((service) => service.id === serviceId ? {
+        ...service,
+        payments: [...(service.payments || []), { ...payment, id: uid('sp'), movementId: movement.id, submittedAt: today() }],
+        lastSubmittedPeriod: payment.periodKey,
+      } : service),
+      movements: [{ ...movement, id: movement.id || uid('m'), history: movement.history || [] }, ...(current.movements || [])],
+    })),
+    confirmServicePayment: (serviceId, paymentId) => setData((current) => {
+      const service = (current.services || []).find((item) => item.id === serviceId);
+      const payment = service?.payments?.find((item) => item.id === paymentId);
+      if (!payment) return current;
+      return {
+        ...current,
+        services: (current.services || []).map((item) => item.id === serviceId ? {
+          ...item,
+          payments: item.payments.map((entry) => entry.id === paymentId ? { ...entry, status: 'confirmed', confirmedAt: today() } : entry),
+        } : item),
+        movements: (current.movements || []).map((item) => item.id === payment.movementId && item.status === 'planned' ? {
+          ...item, status: 'confirmed',
+          history: [...(item.history || []), { changedAt: today(), action: 'confirmed', snapshot: item }],
+        } : item),
+      };
+    }),
     addCard: (card) => setData((current) => ({ ...current, cards: [...current.cards, { ...card, id: uid('c') }] })),
     updateCard: (id, card) => setData((current) => ({ ...current, cards: current.cards.map((item) => item.id === id ? { ...item, ...card } : item) })),
     removeCard: (id) => setData((current) => ({ ...current, cards: current.cards.filter((item) => item.id !== id) })),
