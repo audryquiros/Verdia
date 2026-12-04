@@ -585,3 +585,70 @@
     line-height: 1.4;
   }
 }
+
+
+/* Formulario de metas: mismo patrón visual que el resto de formularios Verdia. */
+.goals-page .goal-form-section-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 14px;
+}
+
+.goals-page .goal-form-section-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.goals-page .goal-form-section-heading p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.goals-page .goal-form-section-number,
+.goals-page .goal-account-balance-icon,
+.goals-page .goal-form-note > span {
+  display: none;
+}
+
+.goals-page .goal-form-section-grid {
+  padding-left: 0;
+}
+
+.goals-page .goal-account-balance-panel {
+  gap: 0;
+  padding: 12px 15px;
+}
+
+.goals-page .goal-form-section-grid .form-field > small {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Recupera el tamaño estándar del botón de notificaciones en escritorio. */
+.goals-page .page-header-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+}
+
+.goals-page .page-header-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 850px) {
+  .goals-page .page-header-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex-basis: 36px;
+  }
+}

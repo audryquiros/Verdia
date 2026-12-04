@@ -207,8 +207,7 @@ export default function Goals() {
           <form onSubmit={submit} className="goal-form">
             <section className="goal-form-section">
               <div className="goal-form-section-heading">
-                <span className="goal-form-section-number">1</span>
-                <div><h3>Identificación</h3><p>¿Para qué estás ahorrando?</p></div>
+                <h3>Identificación</h3><p>Datos para reconocer y organizar tu meta</p>
               </div>
               <div className="goal-form-section-grid">
                 <div className="form-field">
@@ -224,8 +223,7 @@ export default function Goals() {
 
             <section className="goal-form-section">
               <div className="goal-form-section-heading">
-                <span className="goal-form-section-number">2</span>
-                <div><h3>Objetivo de ahorro</h3><p>Define cuánto quieres reunir</p></div>
+                <h3>Objetivo de ahorro</h3><p>Define cuánto quieres reunir</p>
               </div>
               <div className="goal-form-section-grid">
                 <div className="form-field">
@@ -244,8 +242,7 @@ export default function Goals() {
 
             <section className="goal-form-section">
               <div className="goal-form-section-heading">
-                <span className="goal-form-section-number">3</span>
-                <div><h3>Ubicación del ahorro</h3><p>Indica en qué cuenta se encuentra o se guardará el dinero</p></div>
+                <h3>Ubicación del ahorro</h3><p>Indica en qué cuenta se encuentra o se guardará el dinero</p>
               </div>
               <div className="goal-form-section-grid goal-form-account-grid">
                 <div className="form-field">
@@ -257,7 +254,6 @@ export default function Goals() {
                   )}
                 </div>
                 <div className="goal-account-balance-panel">
-                  <span className="goal-account-balance-icon"><Target size={19} /></span>
                   <div><small>Saldo disponible</small><strong>{selectedAccount ? formatGoalAmount(getAccountBalance(selectedAccount.id), selectedAccount.currency) : modal.mode === 'edit' ? 'Se mantiene la cuenta actual' : 'Selecciona una cuenta'}</strong><p>{selectedAccount ? 'Saldo actual de la cuenta seleccionada' : 'El saldo se mostrará al seleccionar una cuenta'}</p></div>
                 </div>
               </div>
@@ -266,8 +262,7 @@ export default function Goals() {
             {modal.mode === 'create' ? (
               <section className="goal-form-section goal-form-section-last">
                 <div className="goal-form-section-heading">
-                  <span className="goal-form-section-number">4</span>
-                  <div><h3>Aporte inicial <em>(opcional)</em></h3><p>Si ya tienes dinero para comenzar, puedes incluirlo ahora</p></div>
+                  <h3>Aporte inicial <em>(opcional)</em></h3><p>Si ya tienes dinero para comenzar, puedes incluirlo ahora</p>
                 </div>
                 <div className="goal-form-section-grid goal-form-contribution-grid">
                   <div className="form-field">
@@ -275,7 +270,6 @@ export default function Goals() {
                     <input id="goal-saved" type="number" min="0" step="0.01" value={form.saved} onChange={(event) => setForm({ ...form, saved: event.target.value })} placeholder="0.00" />
                   </div>
                   <div className="goal-form-note">
-                    <span aria-hidden="true">i</span>
                     <p>El aporte se registrará como un movimiento confirmado y se descontará del saldo disponible de la cuenta. Puedes dejarlo en 0 y aportar más adelante.</p>
                   </div>
                 </div>
@@ -283,15 +277,14 @@ export default function Goals() {
             ) : (
               <section className="goal-form-section goal-form-section-last">
                 <div className="goal-form-section-heading">
-                  <span className="goal-form-section-number">4</span>
-                  <div><h3>Ahorro acumulado</h3><p>Este monto se obtiene del historial de movimientos confirmados</p></div>
+                  <h3>Ahorro acumulado</h3><p>Este monto se obtiene del historial de movimientos confirmados</p>
                 </div>
                 <div className="goal-form-section-grid">
                   <div className="form-field">
                     <label>Dinero ahorrado actualmente</label>
                     <input value={formatGoalAmount(form.saved, modal.original?.currency || 'CRC')} disabled readOnly />
                   </div>
-                  <div className="goal-form-note"><span aria-hidden="true">i</span><p>Para modificar el dinero ahorrado, registra un aporte o retiro desde Movimientos. Así se conserva el historial y el balance real.</p></div>
+                  <div className="goal-form-note"><p>Para modificar el dinero ahorrado, registra un aporte o retiro desde Movimientos. Así se conserva el historial y el balance real.</p></div>
                 </div>
               </section>
             )}
