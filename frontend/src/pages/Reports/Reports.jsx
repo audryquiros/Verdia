@@ -236,7 +236,13 @@ export default function Reports() {
       <div className="report-insights">
         <SectionCard className="insight-card comparison-card" title={<ReportTitle text="Comparación del mes" info="Compara los gastos confirmados del periodo seleccionado con los del mes anterior, usando la misma moneda. Así puedes identificar si tus gastos aumentaron o disminuyeron." />} subtitle={`Compara tus gastos con ${monthLabel(previousPeriod)}.`}>
           {expenseChange === null ? (
-            <EmptyReport>No hay datos del mes anterior para comparar.</EmptyReport>
+            <div className="insight-empty">
+              <span className="insight-empty-icon"><Wallet size={20} /></span>
+              <div>
+                <strong>Sin datos para comparar</strong>
+                <p>No hay gastos confirmados del mes anterior en {currency}.</p>
+              </div>
+            </div>
           ) : (
             <div className="comparison-content">
               <span className={`comparison-icon ${expenseChange <= 0 ? 'positive' : 'negative'}`}>
@@ -267,7 +273,15 @@ export default function Reports() {
               <div className="insight-track"><span style={{ width: `${Math.min(100, Math.max(0, executionRate))}%` }} /></div>
               <p className="insight-foot">{remainingPlan >= 0 ? `${fmt(remainingPlan, currency)} disponibles del monto planificado.` : `${fmt(Math.abs(remainingPlan), currency)} por encima del monto planificado.`}</p>
             </>
-          ) : <EmptyReport>No hay un presupuesto ni movimientos planificados para este periodo y moneda. Registra un presupuesto o planifica un gasto para comparar.</EmptyReport>}
+          ) : (
+            <div className="insight-empty plan-empty">
+              <span className="insight-empty-icon"><Wallet size={20} /></span>
+              <div>
+                <strong>Sin planificación en {currency}</strong>
+                <p>No hay presupuestos ni movimientos planificados para este periodo. Cuando registres alguno, aquí podrás comparar lo planificado con lo confirmado.</p>
+              </div>
+            </div>
+          )}
         </SectionCard>
       </div>
     </div>

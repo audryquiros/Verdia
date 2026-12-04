@@ -91,3 +91,29 @@
     backdrop-filter: none;
   }
 }
+
+
+/*
+ * Ajuste de altura para páginas cuyo contenido ya cabe en el viewport.
+ * El espacio inferior global del shell y el padding propio de estas páginas
+ * se acumulaban y provocaban un scroll vertical vacío.
+ * Se excluyen explícitamente Dashboard, Movimientos, Cuentas, Tarjetas,
+ * Vera y Configuración; estas vistas conservan su comportamiento actual.
+ */
+@media (min-width: 851px) {
+  .content:has(.simple-page:not(.movements-page):not(.accounts-page):not(.cards-page):not(.settings-page)),
+  .content:has(.profile-page),
+  .content:has(.support-page) {
+    padding-bottom: 0;
+  }
+
+  .content:has(.simple-page:not(.movements-page):not(.accounts-page):not(.cards-page):not(.settings-page)) .simple-page,
+  .content:has(.support-page) .support-page {
+    padding-bottom: 0;
+  }
+
+  .content:has(.profile-page) .profile-page {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}

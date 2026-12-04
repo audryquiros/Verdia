@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import './CustomSelect.css';
 
@@ -6,11 +7,12 @@ function normalizeOption(option) {
   return typeof option === 'string' ? { value: option, label: option } : option;
 }
 
-export default function CustomSelect({ value, options, onChange, ariaLabel, className = '', renderOption, renderSelected }) {
+export default function CustomSelect({ value, options, onChange, ariaLabel, className = '', renderOption, renderSelected, portalMenu = false }) {
   const [open, setOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState(null);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const normalizedOptions = options.map(normalizeOption);
   const selected = normalizedOptions.find((option) => option.value === value);
 
@@ -40,7 +42,7 @@ export default function CustomSelect({ value, options, onChange, ariaLabel, clas
 
   useEffect(() => {
     const handlePointerDown = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false);
+      if (!rootRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) setOpen(false);
     };
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setOpen(false);
@@ -84,30 +86,34 @@ export default function CustomSelect({ value, options, onChange, ariaLabel, clas
         <ChevronDown aria-hidden="true" />
       </button>
 
-      {open && menuPosition && (
-        <div
-          className="custom-select-menu custom-select-menu-fixed"
-          role="listbox"
-          aria-label={ariaLabel}
-          style={{ top: menuPosition.top, left: menuPosition.left, width: menuPosition.width, minWidth: menuPosition.width, maxWidth: menuPosition.width, maxHeight: menuPosition.maxHeight, '--custom-select-menu-width': `${menuPosition.width}px` }}
-        >
-          {normalizedOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === value}
-              className={`custom-select-option ${option.value === value ? 'is-selected' : ''}`}
-              onClick={() => {
-                onChange(option.value);
-                setOpen(false);
-              }}
-            >
-              {renderOption ? renderOption(option, option.value === value) : option.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {open && menuPosition && (() => {
+        const menu = (
+          <div
+            ref={menuRef}
+            className="custom-select-menu custom-select-menu-fixed"
+            role="listbox"
+            aria-label={ariaLabel}
+            style={{ top: menuPosition.top, left: menuPosition.left, width: menuPosition.width, minWidth: menuPosition.width, maxWidth: menuPosition.width, maxHeight: menuPosition.maxHeight, '--custom-select-menu-width': `${menuPosition.width}px` }}
+          >
+            {normalizedOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={option.value === value}
+                className={`custom-select-option ${option.value === value ? 'is-selected' : ''}`}
+                onClick={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                }}
+              >
+                {renderOption ? renderOption(option, option.value === value) : option.label}
+              </button>
+            ))}
+          </div>
+        );
+        return portalMenu ? createPortal(menu, document.body) : menu;
+      })()}
     </div>
   );
 }

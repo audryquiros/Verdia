@@ -144,6 +144,11 @@
 .insight-foot { margin: 7px 0 0; color: var(--muted); font: 500 10px var(--font-body); }
 .report-empty { min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; color: #839087; text-align: center; }
 .report-empty p { max-width: 340px; margin: 0; font: 500 12px/1.5 var(--font-body); }
+.insight-empty { display: flex; align-items: center; gap: 13px; min-height: 104px; margin-top: 14px; }
+.insight-empty-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 13px; background: #eef3ed; color: #839087; }
+.insight-empty strong { display: block; color: var(--graphite); font: 800 14px var(--font-heading); }
+.insight-empty p { max-width: 390px; margin: 4px 0 0; color: var(--muted); font: 500 11px/1.5 var(--font-body); }
+.plan-empty { min-height: 104px; }
 @media(max-width:1100px) {
   .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .report-grid,.report-insights { grid-template-columns: 1fr; }
@@ -182,7 +187,7 @@
 
 
 /* Ajustes de densidad y jerarquía para el viewport de escritorio */
-.reports-page { padding-bottom: 10px; }
+.reports-page { padding-bottom: 0; min-height: 0 !important; }
 .reports-page .page-header { margin-bottom: 6px; }
 .reports-toolbar { margin: 5px 0 10px; gap: 10px; }
 .reports-toolbar-actions { gap: 9px; }
@@ -284,7 +289,6 @@
 .insight-foot { margin-top: 5px; font-size: 9px; }
 .report-empty { min-height: 145px; }
 @media (min-width: 1101px) and (min-height: 760px) {
-  .reports-page { min-height: calc(100vh - 100px); }
   .reports-card { min-height: 250px; }
   .category-content { min-height: 158px; }
   .dual-chart { height: 160px; }
@@ -391,4 +395,14 @@
 .report-info-copy {
   color: var(--muted);
   font: 500 11px/1.55 var(--font-body);
+}
+
+
+/* Ajuste de viewport: Reportes no debe crear scroll por una altura mínima artificial. */
+@media (min-width: 1101px) {
+  .reports-page {
+    min-height: 0 !important;
+    height: auto;
+    padding-bottom: 0;
+  }
 }

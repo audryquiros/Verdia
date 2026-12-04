@@ -337,7 +337,7 @@ export default function Movements() {
             {[['all','Todos'],['income','Ingresos'],['expense','Gastos']].map(([value,label]) => <button key={value} className={`filter ${filter === value ? 'active' : ''}`} onClick={() => setFilter(value)}>{label}</button>)}
           </div>
           <div className="movements-tools">
-            <CustomSelect className="movement-period" ariaLabel="Filtrar movimientos por mes y año" value={period} onChange={setPeriod} options={periods} />
+            <CustomSelect className="movement-period" ariaLabel="Filtrar movimientos por mes y año" value={period} onChange={setPeriod} options={periods} portalMenu />
             <button type="button" className="movement-compare-button" onClick={() => setComparisonOpen(true)} aria-label="Comparar con el año anterior" title="Comparar con el año anterior"><BarChart3 size={18} /><span>Comparar</span></button>
             {searchOpen ? <div className="search-expanded"><Search size={18} aria-hidden="true" /><input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar" aria-label="Buscar movimientos" /></div> : <button type="button" className="search-toggle" aria-label="Buscar movimientos" onClick={() => setSearchOpen(true)}><Search size={20} /></button>}
             <button className="btn btn-primary movements-new-button" onClick={openCreate}><Plus size={20} />Nuevo movimiento</button>
