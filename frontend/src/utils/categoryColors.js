@@ -161,17 +161,31 @@ export const GOAL_COLORS = {
   },
 };
 
+const ACCESSIBLE_CATEGORY_PALETTES = {
+  protanopia: ['#1678A8', '#D49A24', '#8A70B8', '#B875A6', '#258B83', '#8B6B42', '#4779A8', '#D07828'],
+  deuteranopia: ['#1678A8', '#D49A24', '#8064B8', '#D66A27', '#258B83', '#8B6B42', '#4779A8', '#B875A6'],
+  tritanopia: ['#159A78', '#D76A28', '#B875A6', '#C45B5B', '#397CB8', '#8B6B42', '#4779A8', '#A56CBA'],
+};
+
 export function getCategoryColor(category, currency = 'CRC') {
   const base = CATEGORY_COLORS[category] || CATEGORY_COLORS.Otros;
+  const visionMode = typeof document !== 'undefined'
+    ? document.documentElement.dataset.colorVision
+    : 'normal';
+  const palette = ACCESSIBLE_CATEGORY_PALETTES[visionMode];
+  if (palette) {
+    const categoryNames = Object.keys(CATEGORY_COLORS);
+    const index = Math.max(0, categoryNames.indexOf(category));
+    const color = palette[index % palette.length];
+    const background = `${color}18`;
+    const border = `${color}55`;
+    return { ...base, color, background, border };
+  }
   if (currency !== 'USD') return base;
 
   // USD conserva el color semántico de la categoría, pero usa una variante
-  // primaria claramente más profunda para distinguir la moneda sin perder
-  // la identidad cromática de la categoría.
-  return {
-    ...base,
-    color: base.usdColor || base.color,
-  };
+  // primaria más profunda sin perder la identidad cromática.
+  return { ...base, color: base.usdColor || base.color };
 }
 
 export function getGoalColor(goalType) {

@@ -179,7 +179,7 @@ export default function Reports() {
                 <div className="category-legend">
                   <div className="category-header"><span>Categoría</span><span>% del gasto</span><span>Monto</span></div>
                   {categories.map((item) => (
-                    <div className="category-row" key={item.name}>
+                    <div className="category-row" key={item.name} style={{ '--report-category-color': item.color }}>
                       <span className="category-dot" style={{ background: item.color }} />
                       <span className="category-name">{item.name}</span>
                       <span className="category-percent">{item.percent.toLocaleString('es-CR', { maximumFractionDigits: 1 })}%</span>

@@ -93,7 +93,7 @@
   margin: 0;
   color: var(--graphite);
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 1.4667rem;
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
@@ -101,7 +101,7 @@
 .debts-page .debt-item-heading p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: .7333rem;
   line-height: 1.3;
 }
 
@@ -109,7 +109,7 @@
   flex: 0 0 auto;
   color: var(--graphite);
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: 1.4rem;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -136,7 +136,7 @@
 .debts-page .debt-item-progress > span {
   width: 42px;
   color: var(--category-color);
-  font-size: 11px;
+  font-size: .7333rem;
   font-weight: 800;
   text-align: right;
 }
@@ -173,7 +173,7 @@
 
 .debts-page .debt-card-progress-label {
   color: var(--category-color);
-  font-size: 13px;
+  font-size: .8667rem;
   font-weight: 800;
 }
 
@@ -195,7 +195,7 @@
   margin: 0;
   color: var(--graphite);
   font-family: var(--font-heading);
-  font-size: 25px;
+  font-size: 1.6667rem;
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
@@ -203,13 +203,13 @@
 .debts-page .debt-card-title-row p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .debts-page .debt-card-title-row strong {
   color: var(--graphite);
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 1.4667rem;
   white-space: nowrap;
 }
 
@@ -259,15 +259,15 @@
   }
 
   .debts-page .debt-item-heading h2 {
-    font-size: 17px;
+    font-size: 1.1333rem;
   }
 
   .debts-page .debt-item-heading strong {
-    font-size: 17px;
+    font-size: 1.1333rem;
   }
 
   .debts-page .debt-item-heading p {
-    font-size: 9px;
+    font-size: .6rem;
   }
 
   .debts-page .debt-item-progress {
@@ -276,7 +276,7 @@
   }
 
   .debts-page .debt-item-progress > span {
-    font-size: 10px;
+    font-size: .6667rem;
   }
 
   .debts-page .debt-card {
@@ -285,16 +285,16 @@
   }
 
   .debts-page .debt-card-title-row h2 {
-    font-size: 20px;
+    font-size: 1.3333rem;
   }
 
   .debts-page .debt-card-title-row strong {
-    font-size: 18px;
+    font-size: 1.2rem;
   }
 }
 .debt-card-content .goal-title-actions{margin-top:10px}.inline-actions{display:flex;gap:3px;margin-left:auto}
 
-.debts-page .debt-category-label { display:inline-flex; align-items:center; width:max-content; margin-bottom:6px; padding:4px 8px; border-radius:999px; background:var(--category-bg); color:var(--category-color); font-size:10px; font-weight:800; }
+.debts-page .debt-category-label { display:inline-flex; align-items:center; width:max-content; margin-bottom:6px; padding:4px 8px; border-radius:999px; background:var(--category-bg); color:var(--category-color); font-size:.6667rem; font-weight:800; }
 
 
 /* Deudas: alinear "Nueva deuda" con el selector de vistas, sin tocar otras páginas. */
@@ -388,14 +388,14 @@
   margin: 0;
   color: var(--graphite);
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: .9333rem;
   font-weight: 800;
 }
 
 .debts-page .debt-form-section-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: .6667rem;
 }
 
 .debts-page .debt-form-grid {
@@ -419,7 +419,7 @@
 
 .debts-page .debt-form-section .form-help {
   margin: 10px 0 0;
-  font-size: 11px;
+  font-size: .7333rem;
   line-height: 1.45;
 }
 
@@ -505,7 +505,7 @@
 .account-change-review > p:first-child {
   margin: 0 0 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: .8667rem;
   line-height: 1.45;
 }
 
@@ -522,7 +522,7 @@
 .debt-change-row > strong,
 .account-change-row > strong {
   color: var(--graphite);
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .debt-change-row > div,
@@ -531,7 +531,7 @@
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .debt-change-row > div span,
@@ -550,7 +550,7 @@
 .account-change-review > p:not(:first-child) {
   margin: 2px 0 0;
   color: var(--graphite);
-  font-size: 13px;
+  font-size: .8667rem;
 }
 
 .debt-change-review .modal-actions,
@@ -647,7 +647,7 @@
   border: 1px solid var(--line-soft);
   border-radius: 9px;
   background: #f8faf6;
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .debt-create-review-row span {
@@ -663,7 +663,7 @@
 .debt-confirm-warning {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: .8667rem;
   line-height: 1.5;
 }
 
@@ -678,7 +678,7 @@
   border-radius: 10px;
   background: #f1f7ee;
   color: var(--forest);
-  font-size: 13px;
+  font-size: .8667rem;
   font-weight: 700;
 }
 
@@ -686,7 +686,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 20px;
+  font-size: 1.3333rem;
   line-height: 1;
   cursor: pointer;
 }

@@ -21,7 +21,7 @@
   overflow: hidden;
   white-space: nowrap;
   cursor: pointer;
-  font: 750 11px/1 var(--font-body);
+  font: 750 .7333rem/1 var(--font-body);
   line-height: 0;
   transition: width .22s ease, min-width .22s ease, flex-basis .22s ease,
     background-color .18s ease, border-color .18s ease, color .18s ease,
@@ -48,7 +48,7 @@
   overflow: hidden;
   pointer-events: none;
   color: currentColor;
-  font-size: 9px;
+  font-size: .6rem;
   font-weight: 800;
   line-height: 1;
   transition: width .22s ease, max-width .22s ease, opacity .16s ease, transform .22s ease;
@@ -134,7 +134,7 @@
   margin: 0;
   padding: 0;
   color: currentColor;
-  font-size: 16px;
+  font-size: 1.0667rem;
   font-weight: 800;
   line-height: 18px;
   text-align: center;
@@ -155,7 +155,7 @@
   overflow: hidden;
   pointer-events: none;
   color: currentColor;
-  font-size: 9px;
+  font-size: .6rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;

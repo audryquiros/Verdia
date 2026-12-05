@@ -52,7 +52,7 @@
   white-space: nowrap;
   overflow: hidden;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: .6667rem;
   font-weight: 750;
   transition:
     width .22s ease,

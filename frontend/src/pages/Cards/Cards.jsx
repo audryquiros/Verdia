@@ -44,9 +44,28 @@ function catalogFromApi(item){return {...item,imageUrl:item.imagen_url||'',categ
 function CreditCardVisual({card,compact=false,index=0,catalog=null}){
   const imageUrl=catalog?.imageUrl || card.imageUrl;
   const logo=brandLogo(card.marca);
-  return <div className={`credit-card card-design-surface ${compact?'credit-card--compact':''} card-variant-${index%6} ${imageUrl?'credit-card--image':''}`}>
+  const updateLiquidTilt=(event)=>{
+    if(compact||event.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const rect=event.currentTarget.getBoundingClientRect();
+    const x=(event.clientX-rect.left)/rect.width;
+    const y=(event.clientY-rect.top)/rect.height;
+    event.currentTarget.style.setProperty('--liquid-tilt-x',`${((.5-y)*7).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty('--liquid-tilt-y',`${((x-.5)*9).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty('--liquid-glare-x',`${(x*100).toFixed(1)}%`);
+    event.currentTarget.style.setProperty('--liquid-glare-y',`${(y*100).toFixed(1)}%`);
+    event.currentTarget.classList.add('is-liquid-active');
+  };
+  const resetLiquidTilt=(event)=>{
+    event.currentTarget.style.removeProperty('--liquid-tilt-x');
+    event.currentTarget.style.removeProperty('--liquid-tilt-y');
+    event.currentTarget.style.removeProperty('--liquid-glare-x');
+    event.currentTarget.style.removeProperty('--liquid-glare-y');
+    event.currentTarget.classList.remove('is-liquid-active');
+  };
+  return <div className={`credit-card card-design-surface credit-card--liquid ${compact?'credit-card--compact':''} card-variant-${index%6} ${imageUrl?'credit-card--image':''}`} onPointerMove={compact?undefined:updateLiquidTilt} onPointerLeave={compact?undefined:resetLiquidTilt}>
     {imageUrl && <img className="credit-card__image" src={imageUrl} alt="" aria-hidden="true"/>}
     <div className="credit-card__overlay" aria-hidden="true" />
+    <div className="credit-card__liquid" aria-hidden="true"/>
     <div className="credit-card__shine" aria-hidden="true" />
     <div className="credit-card__chip" aria-hidden="true"><span/><span/><span/><span/></div>
     <div className="credit-card__top">

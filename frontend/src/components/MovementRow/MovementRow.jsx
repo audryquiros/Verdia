@@ -46,7 +46,7 @@ export default function MovementRow({
   }
 
   return (
-    <div className="movement-row movement-table-row" role="row">
+    <div className="movement-row movement-table-row" role="row" style={categoryVisual ? { '--movement-category-color': categoryVisual.color } : undefined}>
       <span className="movement-date" role="cell">{date}</span>
 
       <div className="movement-description" role="cell">

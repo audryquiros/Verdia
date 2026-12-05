@@ -40,7 +40,7 @@
 }
 
 @media(max-width:850px){
-  .shell-main{margin-left:0}
+  .shell-main{margin-left:0;overflow-x:clip}
   .content{padding:0 16px 82px}
 }
 @media(min-width:851px){
@@ -92,28 +92,75 @@
   }
 }
 
-
 /*
- * Ajuste de altura para páginas cuyo contenido ya cabe en el viewport.
- * El espacio inferior global del shell y el padding propio de estas páginas
- * se acumulaban y provocaban un scroll vertical vacío.
- * Se excluyen explícitamente Dashboard, Movimientos, Cuentas, Tarjetas,
- * Vera y Configuración; estas vistas conservan su comportamiento actual.
+ * Scroll por contenido real en páginas secundarias.
+ * El viewport queda limitado a la altura visible y el área de contenido
+ * solo muestra desplazamiento si sus elementos exceden esa altura.
+ * No afecta Dashboard, Movimientos, Cuentas, Tarjetas, Vera ni Configuración.
  */
 @media (min-width: 851px) {
-  .content:has(.simple-page:not(.movements-page):not(.accounts-page):not(.cards-page):not(.settings-page)),
-  .content:has(.profile-page),
-  .content:has(.support-page) {
+  .shell-main:has(.budgets-page),
+  .shell-main:has(.debts-page),
+  .shell-main:has(.goals-page),
+  .shell-main:has(.services-page),
+  .shell-main:has(.reports-page),
+  .shell-main:has(.profile-page),
+  .shell-main:has(.support-page),
+  .shell-main:has(.mail-provider) {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .shell-main:has(.budgets-page) > .content,
+  .shell-main:has(.debts-page) > .content,
+  .shell-main:has(.goals-page) > .content,
+  .shell-main:has(.services-page) > .content,
+  .shell-main:has(.reports-page) > .content,
+  .shell-main:has(.profile-page) > .content,
+  .shell-main:has(.support-page) > .content,
+  .shell-main:has(.mail-provider) > .content {
+    height: 100vh;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .content:has(.budgets-page) .budgets-page,
+  .content:has(.debts-page) .debts-page,
+  .content:has(.goals-page) .goals-page,
+  .content:has(.services-page) .services-page,
+  .content:has(.reports-page) .reports-page,
+  .content:has(.support-page) .support-page {
+    min-height: 0;
     padding-bottom: 0;
   }
 
-  .content:has(.simple-page:not(.movements-page):not(.accounts-page):not(.cards-page):not(.settings-page)) .simple-page,
-  .content:has(.support-page) .support-page {
-    padding-bottom: 0;
-  }
+  .content:has(.mail-provider) .simple-page { padding-bottom: 0; }
 
   .content:has(.profile-page) .profile-page {
     min-height: 0;
     padding-bottom: 0;
   }
+}
+
+
+/* Modo oscuro: misma enredadera, escala y posición que el modo claro.
+   La copia elimina solo el rectángulo de fondo del SVG para conservar transparencia. */
+:root[data-theme="dark"] .shell-main:has(.dashboard)::after,
+:root[data-theme="dark"] .shell-main:has(.movements-page)::after,
+:root[data-theme="dark"] .shell-main:has(.budgets-page)::after,
+:root[data-theme="dark"] .shell-main:has(.cards-page)::after,
+:root[data-theme="dark"] .shell-main:has(.debts-page)::after,
+:root[data-theme="dark"] .shell-main:has(.goals-page)::after,
+:root[data-theme="dark"] .shell-main:has(.services-page)::after,
+:root[data-theme="dark"] .shell-main:has(.reports-page)::after {
+  background-image: url("../../assets/landing/botanical/enredadera-recorrido-transparente.svg");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain;
+  opacity: .12;
+  filter: brightness(.68) saturate(.82) contrast(1.08);
 }

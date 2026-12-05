@@ -276,7 +276,7 @@ export default function Budgets() {
       ) : view === 'list' ? (
         <div className="budget-list card">
           {items.map((item) => (
-            <article className="budget-list-item" style={{ '--category-border': getCategoryColor(item.name).border }} key={item.id}>
+            <article className="budget-list-item" style={{ '--category-color': getCategoryColor(item.name).color, '--category-border': getCategoryColor(item.name).border }} key={item.id}>
               <BudgetIcon name={item.name} />
               <div className="budget-list-content">
                 <div className="budget-list-title-row">
@@ -297,7 +297,7 @@ export default function Budgets() {
       ) : (
         <div className="budget-grid">
           {items.map((item) => (
-            <section className="budget-card card" style={{ '--category-border': getCategoryColor(item.name).border }} key={item.id}>
+            <section className="budget-card card" style={{ '--category-color': getCategoryColor(item.name).color, '--category-border': getCategoryColor(item.name).border }} key={item.id}>
               <div className="budget-card-top">
                 <BudgetIcon name={item.name} />
                 <div className="budget-card-title">
@@ -318,7 +318,7 @@ export default function Budgets() {
         </div>
       )}
 
-      {comparisonModal && <Modal size="large" title="Comparar meses" description="Compara presupuesto y gasto por categoría entre dos periodos." onClose={() => setComparisonModal(null)}>
+      {comparisonModal && <Modal size="large" className="budget-comparison-dialog" title="Comparar meses" description="Compara presupuesto y gasto por categoría entre dos periodos." onClose={() => setComparisonModal(null)}>
         <div className="budget-comparison-modal">
           <div className="budget-comparison-controls">
             <div className="form-field">
@@ -388,7 +388,7 @@ export default function Budgets() {
 
       <Toast message={feedback?.message} type={feedback?.tone === 'warning' ? 'warning' : feedback?.tone === 'error' ? 'error' : 'success'} onClose={() => setFeedback(null)} duration={3200} />
 
-      {modal && <Modal title={modal.mode === 'create' ? 'Nuevo presupuesto' : 'Editar presupuesto'} description="Gastado se calcula únicamente con movimientos confirmados. Lo planificado se muestra aparte y no cambia tu balance." onClose={() => setModal(null)}>
+      {modal && <Modal className="budget-form-modal" title={modal.mode === 'create' ? 'Nuevo presupuesto' : 'Editar presupuesto'} description="Gastado se calcula únicamente con movimientos confirmados. Lo planificado se muestra aparte y no cambia tu balance." onClose={() => setModal(null)}>
         <form onSubmit={submit}>
           <div className="form-grid">
             <div className="form-field"><label>Categoría</label><CustomSelect ariaLabel="Categoría del presupuesto" value={form.name} onChange={(value) => setForm({ ...form, name: value })} options={categoryOptions} className="modal-select" /></div>

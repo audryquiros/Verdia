@@ -29,13 +29,13 @@
 .vera-head strong{
   display:block;
   font-family:var(--font-heading);
-  font-size:19px;
+  font-size:1.2667rem;
   line-height:1.05;
   letter-spacing:-.02em;
 }
 .vera-head span{
   display:block;
-  font-size:10px;
+  font-size:.6667rem;
   color:var(--muted);
   margin-top:5px;
 }
@@ -70,7 +70,7 @@
 }
 .vera-message p{
   margin:0 0 8px;
-  font-size:11px;
+  font-size:.7333rem;
   line-height:1.35;
 }
 .vera-transaction{
@@ -81,13 +81,13 @@
 }
 .vera-transaction strong{
   display:block;
-  font-size:12px;
+  font-size:.8rem;
   line-height:1.15;
 }
 .vera-transaction span{
   display:block;
   color:var(--muted);
-  font-size:9px;
+  font-size:.6rem;
   margin-top:3px;
 }
 .vera-question{
@@ -97,7 +97,7 @@
   border-radius:999px;
   background:#EAF5E7;
   color:var(--graphite);
-  font-size:10px;
+  font-size:.6667rem;
   line-height:1;
 }
 
@@ -112,7 +112,7 @@
   flex:1;
   min-height:39px;
   padding:0 7px;
-  font-size:10px;
+  font-size:.6667rem;
   white-space:nowrap;
 }
 
@@ -134,7 +134,7 @@
   min-width:0;
   width:100%;
   font-family:var(--font-body);
-  font-size:11px;
+  font-size:.7333rem;
   color:var(--graphite);
   background:transparent;
 }

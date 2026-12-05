@@ -79,7 +79,7 @@
   position: absolute;
   right: 8px;
   top: 8px;
-  font-size: 8px;
+  font-size: .5333rem;
   font-weight: 800;
   letter-spacing: .05em;
 }
@@ -88,7 +88,7 @@
   position: absolute;
   left: 10px;
   bottom: 9px;
-  font-size: 9px;
+  font-size: .6rem;
   letter-spacing: .08em;
 }
 
@@ -101,12 +101,12 @@
 .credit-card-selector__bank,
 .credit-card-selector__available {
   color: #69776d;
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .credit-card-selector__details strong {
   color: #26342b;
-  font-size: 13px;
+  font-size: .8667rem;
   font-weight: 700;
 }
 
@@ -118,7 +118,7 @@
   place-items: center;
   border: 1px solid #cfd9d0;
   color: transparent;
-  font-size: 12px;
+  font-size: .8rem;
   font-weight: 800;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .credit-card-selector__empty span {
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 @media (max-width: 560px) {

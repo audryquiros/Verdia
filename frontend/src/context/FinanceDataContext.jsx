@@ -1,41 +1,15 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { getSession } from '../services/auth.js';
+import { api, apiFetch } from '../services/api.js';
 import { accountHasMovements, calculateAccountBalance, calculateCardBalance, calculateDebtRemaining, calculateGoalSaved, calculateSummary, getCurrentPeriodKey, getPeriodKey } from '../utils/financeCalculations.js';
 
 const STORAGE_KEY = 'verdia.frontend.finance.v2';
 
-const initialMovements = [
-  { id: 'm1', date: '2026-11-09', name: 'Walmart', category: 'Alimentación', type: 'expense', amount: 15500, currency: 'CRC', status: 'confirmed', paymentMethod: 'credit_card', cardId: 'c1' },
-  { id: 'm2', date: '2026-11-09', name: 'ICE', category: 'Servicios', type: 'expense', amount: 28350, currency: 'CRC', status: 'confirmed', originAccountId: 'a1' },
-  { id: 'm3', date: '2026-11-03', name: 'Salario', category: 'Salario', type: 'income', amount: 620000, currency: 'CRC', status: 'confirmed', destinationAccountId: 'a1' },
-  { id: 'm4', date: '2026-11-02', name: 'Uber', category: 'Transporte', type: 'expense', amount: 6200, currency: 'CRC', status: 'confirmed', originAccountId: 'a1' },
-];
+const LEGACY_BUDGET_PERIOD = getCurrentPeriodKey();
 
-const LEGACY_BUDGET_PERIOD = getPeriodKey(initialMovements[0]?.date);
-
-const initialData = {
+const emptyData = {
   settings: { baseCurrency: 'CRC' },
-  accounts: [
-    { id: 'a1', name: 'BAC Principal', type: 'bank', currency: 'CRC', initialBalance: 425000, openingDate: '2026-11-01', archived: false },
-    { id: 'a2', name: 'Efectivo', type: 'cash', currency: 'CRC', initialBalance: 0, openingDate: '2026-11-01', archived: false },
-  ],
-  movements: initialMovements,
-  budgets: [
-    { id: 'b1', name: 'Alimentación', spent: 0, limit: 100000, currency: 'CRC', period: LEGACY_BUDGET_PERIOD, type: 'FIJO', adjustments: [] },
-    { id: 'b2', name: 'Transporte', spent: 0, limit: 60000, currency: 'CRC', period: LEGACY_BUDGET_PERIOD, type: 'TEMPORAL', adjustments: [] },
-    { id: 'b3', name: 'Entretenimiento', spent: 0, limit: 40000, currency: 'CRC', period: LEGACY_BUDGET_PERIOD, type: 'TEMPORAL', adjustments: [] },
-  ],
-  goals: [
-    { id: 'g1', title: 'Viaje a la playa', category: 'Viajes', target: 600000, saved: 360000, accountId: 'a1', currency: 'CRC' },
-    { id: 'g2', title: 'Laptop', category: 'Tecnología', target: 600000, saved: 250000, accountId: 'a1', currency: 'CRC' },
-  ],
-  debts: [
-    { id: 'd1', title: 'Préstamo personal', category: 'Préstamos', total: 850000, remaining: 493000, detail: 'Faltan 6 meses', direction: 'owed', currency: 'CRC' },
-    { id: 'd2', title: 'Dinero prestado', category: 'Préstamos', total: 200000, remaining: 120000, detail: 'Pendiente de cobro', direction: 'receivable', currency: 'CRC' },
-  ],
-  services: [],
-  cards: [
-    { id: 'c1', banco: 'BAC', catalogId: 'generic-visa-credit', marca: 'VISA', tipo: 'Crédito', ultimosCuatro: '1234', limiteCredito: 500000, pagoMinimo: 12000, fechaCorte: '25 nov', fechaVencimiento: '05 dic', moneda: 'CRC' },
-  ],
+  accounts: [], movements: [], budgets: [], goals: [], debts: [], services: [], cards: [],
 };
 
 function inferOpeningDate(account, movements) {
@@ -50,10 +24,10 @@ function inferOpeningDate(account, movements) {
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('verdia.frontend.finance.v1');
-    if (!raw) return initialData;
+    if (!raw) return emptyData;
     const parsed = JSON.parse(raw);
     const { cardStatements: _legacyCardStatements, ...saved } = parsed;
-    const savedMovements = saved.movements || initialData.movements;
+    const savedMovements = saved.movements || [];
     const latestMovementPeriod = [...savedMovements].filter((movement) => movement?.date).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]?.date;
     const legacyBudgetPeriod = latestMovementPeriod ? getPeriodKey(latestMovementPeriod) : LEGACY_BUDGET_PERIOD;
     let legacyMovements = savedMovements.map((movement) => ({
@@ -63,12 +37,12 @@ function loadData() {
       originAccountId: movement.type === 'expense' && movement.paymentMethod !== 'credit_card' ? (movement.originAccountId || 'a1') : movement.originAccountId,
       destinationAccountId: movement.type === 'income' ? (movement.destinationAccountId || 'a1') : movement.destinationAccountId,
     }));
-    let accounts = (saved.accounts || initialData.accounts).map((account) => ({
+    let accounts = (saved.accounts || []).map((account) => ({
       ...account,
       openingDate: inferOpeningDate(account, legacyMovements),
       archived: Boolean(account.archived),
     }));
-    let goals = (saved.goals || initialData.goals).map((goal) => ({
+    let goals = (saved.goals || []).map((goal) => ({
       ...goal,
       category: goal.category || 'Otros',
       initialSaved: Number(goal.initialSaved ?? goal.saved ?? 0),
@@ -117,35 +91,77 @@ function loadData() {
     });
 
     return {
-      ...initialData,
+      ...emptyData,
       ...saved,
-      settings: { ...initialData.settings, ...(saved.settings || {}) },
+      settings: { ...emptyData.settings, ...(saved.settings || {}) },
       accounts,
-      movements: goalMovements.length ? goalMovements : initialData.movements,
+      movements: goalMovements,
       goals,
-      debts: (saved.debts || initialData.debts).map((debt) => ({ ...debt, category: debt.category || 'Otros', initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) })),
-      budgets: (saved.budgets || initialData.budgets).map((budget) => ({
+      debts: (saved.debts || []).map((debt) => ({ ...debt, category: debt.category || 'Otros', initialRemaining: Number(debt.initialRemaining ?? debt.remaining ?? 0) })),
+      budgets: (saved.budgets || []).map((budget) => ({
         ...budget,
         period: budget.period || legacyBudgetPeriod,
         type: budget.type === 'TEMPORAL' ? 'TEMPORAL' : 'FIJO',
         adjustments: Array.isArray(budget.adjustments) ? budget.adjustments : [],
       })),
+      services: saved.services || [],
+      cards: saved.cards || [],
     };
   } catch {
-    return initialData;
+    return emptyData;
   }
 }
 
 function usePersistedState() {
   const [data, setData] = useState(loadData);
-  const update = (next) => {
+  const [readyToken, setReadyToken] = useState(null);
+  const sessionToken = getSession()?.token || null;
+  const update = useCallback((next) => {
     setData((current) => {
       const value = typeof next === 'function' ? next(current) : next;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
       return value;
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setReadyToken(null);
+    if (!sessionToken) return undefined;
+
+    api.get('/finance/state', { token: sessionToken })
+      .then(async ({ data: remoteData }) => {
+        if (cancelled) return;
+        if (remoteData && typeof remoteData === 'object') {
+          update(remoteData);
+        } else {
+          // La primera copia viene únicamente del estado que ya existía localmente.
+          await apiFetchSave(sessionToken, data);
+        }
+        if (!cancelled) setReadyToken(sessionToken);
+      })
+      .catch((error) => {
+        console.error('No se pudo cargar el estado financiero remoto:', error);
+      });
+
+    return () => { cancelled = true; };
+  }, [sessionToken]);
+
+  useEffect(() => {
+    if (!sessionToken || readyToken !== sessionToken) return undefined;
+    const timer = window.setTimeout(() => {
+      apiFetchSave(sessionToken, data).catch((error) => {
+        console.error('No se pudo guardar el estado financiero remoto:', error);
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [data, readyToken, sessionToken]);
+
   return [data, update];
+}
+
+async function apiFetchSave(token, data) {
+  return apiFetch('/finance/state', { method: 'PUT', token, body: JSON.stringify({ data }) });
 }
 
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

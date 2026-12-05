@@ -2,7 +2,11 @@
 .accounts-page{position:relative;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:22px;box-sizing:border-box}
 .accounts-page > *{position:relative;z-index:1}
 
-.accounts-page .page-header{flex:none}
+.accounts-page .page-header{
+  flex:none;
+  position:relative;
+  z-index:30;
+}
 
 /* Resumen de cuentas — mismo lenguaje visual que los indicadores del Dashboard. */
 .account-summary{
@@ -38,9 +42,18 @@
 }
 .account-stat--yellow .account-stat-icon{color:#8B6A1B}
 .account-stat-copy{min-width:0;display:flex;flex-direction:column}
-.account-stat-copy span{font-size:10px;line-height:1.05;font-weight:500;color:#65736C}
-.account-stat-copy strong{font-family:var(--font-heading);font-size:25px;line-height:1.04;letter-spacing:-.035em;color:var(--graphite);margin-top:2px;white-space:nowrap}
-.account-stat-copy small{font-size:8px;line-height:1.05;font-weight:650;color:var(--muted);margin-top:3px}
+.account-stat-copy span{font-size:.6667rem;line-height:1.05;font-weight:500;color:#65736C}
+.account-stat-copy strong{font-family:var(--font-heading);font-size:1.6667rem;line-height:1.04;letter-spacing:-.035em;color:var(--graphite);margin-top:2px;white-space:nowrap}
+.account-stat-copy small{font-size:.5333rem;line-height:1.05;font-weight:650;color:var(--muted);margin-top:3px}
+
+:root[data-theme="dark"] .accounts-page .account-stat {
+  border-color: var(--line);
+  box-shadow: inset 0 0 0 6px var(--surface), 0 7px 22px rgba(0,0,0,.12);
+}
+:root[data-theme="dark"] .accounts-page .account-stat--green { background: #263a2d; }
+:root[data-theme="dark"] .accounts-page .account-stat--yellow { background: #3b3526; }
+:root[data-theme="dark"] .accounts-page .account-stat--neutral { background: #263a35; }
+:root[data-theme="dark"] .accounts-page .account-stat-icon { background: var(--surface-soft); }
 
 
 .accounts-page .section-card{padding:22px 28px 24px;border-radius:18px;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0;background:rgba(255,255,255,.78);border-color:rgba(220,231,220,.9);backdrop-filter:blur(2px)}
@@ -48,12 +61,12 @@
 .accounts-page .section-card .section-title{flex:none}
 .accounts-page .section-title{margin-bottom:16px;display:flex;align-items:flex-start;gap:18px}
 .accounts-page .section-title>div:first-child{min-width:0}
-.accounts-page .section-title h2{font-family:var(--font-heading);font-size:25px;letter-spacing:-.035em;color:var(--graphite)}
-.accounts-page .section-title p{font-size:12px;color:var(--muted);margin-top:5px}
+.accounts-page .section-title h2{font-family:var(--font-heading);font-size:1.6667rem;letter-spacing:-.035em;color:var(--graphite)}
+.accounts-page .section-title p{font-size:.8rem;color:var(--muted);margin-top:5px}
 .accounts-section-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none}
-.accounts-new-button{min-height:38px;padding:0 15px;font-size:11px;border-radius:10px;white-space:nowrap}
+.accounts-new-button{min-height:38px;padding:0 15px;font-size:.7333rem;border-radius:10px;white-space:nowrap}
 
-.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:2px 8px 12px 2px;align-content:stretch;grid-auto-rows:minmax(218px,1fr);scrollbar-gutter:stable}
+.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:2px 8px 12px 2px;align-content:start;grid-auto-rows:218px;scrollbar-gutter:stable}
 .account-grid.list-view{grid-template-columns:minmax(0,1040px);justify-content:center;gap:16px;align-content:start}
 .account-grid.list-view .account-card{min-height:136px;height:136px;padding:16px 22px;display:grid;grid-template-columns:140px minmax(220px,1.25fr) minmax(280px,.8fr);grid-template-rows:auto auto;align-items:center;column-gap:28px;row-gap:4px;overflow:visible}
 .account-grid.list-view .account-card-top{grid-column:1;grid-row:1 / span 2;margin:0;width:100%;justify-content:center;align-items:center;gap:10px}
@@ -84,13 +97,13 @@
 .account-card:hover{transform:translateY(-1px);box-shadow:none;border-color:#cfe0d0}
 .account-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .account-icon{width:42px;height:42px;border-radius:12px;background:var(--sage);color:var(--forest);display:grid;place-items:center}
-.account-currency{font-size:10px;font-weight:850;color:var(--forest);background:var(--sage);padding:6px 9px;border-radius:8px}
-.account-card>strong{font-family:var(--font-heading);font-size:17px;line-height:1.2;color:var(--graphite)}
-.account-type{font-size:10px;color:var(--muted);margin-top:4px}
+.account-currency{font-size:.6667rem;font-weight:850;color:var(--forest);background:var(--sage);padding:6px 9px;border-radius:8px}
+.account-card>strong{font-family:var(--font-heading);font-size:1.1333rem;line-height:1.2;color:var(--graphite)}
+.account-type{font-size:.6667rem;color:var(--muted);margin-top:4px}
 .account-financial-row{margin-top:auto;padding-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;min-width:0}
-.account-balance{font-family:var(--font-heading);font-size:27px;font-weight:800;letter-spacing:-.035em;color:var(--graphite);line-height:1.05;white-space:nowrap}
+.account-balance{font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-.035em;color:var(--graphite);line-height:1.05;white-space:nowrap}
 .account-actions{display:flex;gap:8px;align-items:center;flex:none;margin:0}
-.account-actions .btn{min-height:34px;padding:0 13px;font-size:10px;font-weight:750;border-radius:10px}
+.account-actions .btn{min-height:34px;padding:0 13px;font-size:.6667rem;font-weight:750;border-radius:10px}
 .icon-button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--forest);display:grid;place-items:center;transition:background .15s ease,border-color .15s ease}
 .icon-button:hover:not(:disabled){background:var(--cream);border-color:#cfe0d0}
 .icon-button:disabled{opacity:.4;cursor:not-allowed}
@@ -118,11 +131,11 @@
 }
 
 .archived-list{display:flex;flex-direction:column}
-.archived-list>div{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line-soft);font-size:10px}
+.archived-list>div{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line-soft);font-size:.6667rem}
 .archived-list>div:last-child{border-bottom:0}
 .archived-list>div span:last-child{font-family:var(--font-heading);font-weight:800}
 
-.account-form-help{margin:5px 0 0;color:var(--muted);font-size:9px;line-height:1.45}
+.account-form-help{margin:5px 0 0;color:var(--muted);font-size:.6rem;line-height:1.45}
 
 @media(max-width:900px){
   .account-grid{grid-template-columns:1fr 1fr}
@@ -154,47 +167,51 @@
   pointer-events:none;
   z-index:0;
 }
+:root[data-theme="dark"] .accounts-page::after{
+  background-image:url("../../assets/landing/botanical/enredadera-recorrido-transparente.svg");
+  filter:brightness(.68) saturate(.82) contrast(1.08);
+}
 .account-grid::-webkit-scrollbar{width:8px}
-.account-grid::-webkit-scrollbar-track{background:rgba(228,237,225,.35);border-radius:999px}
-.account-grid::-webkit-scrollbar-thumb{background:rgba(40,94,69,.28);border-radius:999px}
-.account-grid::-webkit-scrollbar-thumb:hover{background:rgba(40,94,69,.42)}
+.account-grid::-webkit-scrollbar-track{background:var(--scrollbar-track);border-radius:999px}
+.account-grid::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border:2px solid var(--scrollbar-track);border-radius:999px}
+.account-grid::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-thumb-hover)}
 
 @media(min-width:851px){
   .accounts-page .section-card:first-of-type{margin-bottom:0}
 }
 
-.account-opening-meta{display:flex;flex-direction:column;gap:3px;margin-top:9px;font-size:8px;color:#66756d;font-weight:650}
+.account-opening-meta{display:flex;flex-direction:column;gap:3px;margin-top:9px;font-size:.5333rem;color:#66756d;font-weight:650}
 .account-opening-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-button-danger{color:#b44f4f}
 .icon-button-danger:hover:not(:disabled){background:#fff2f0;border-color:#e4c4c0}
 .archived-list>div>div{display:flex;flex-direction:column;gap:3px;min-width:0}
-.archived-list>div>div strong{font-family:var(--font-heading);font-size:11px;color:var(--graphite)}
-.archived-list>div>div span{font-size:8px;color:var(--muted)}
-.account-feedback{position:fixed;right:28px;bottom:24px;z-index:1000;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #d7e5d7;border-radius:12px;padding:10px 14px;box-shadow:0 12px 32px rgba(38,52,43,.12);font-size:10px;font-weight:700;color:var(--graphite)}
+.archived-list>div>div strong{font-family:var(--font-heading);font-size:.7333rem;color:var(--graphite)}
+.archived-list>div>div span{font-size:.5333rem;color:var(--muted)}
+.account-feedback{position:fixed;right:28px;bottom:24px;z-index:1000;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #d7e5d7;border-radius:12px;padding:10px 14px;box-shadow:0 12px 32px rgba(38,52,43,.12);font-size:.6667rem;font-weight:700;color:var(--graphite)}
 .account-feedback-icon{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:var(--forest);font-weight:900}
 .adjustment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .adjustment-card{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:rgba(243,246,239,.72);display:grid;grid-template-rows:auto auto auto;align-content:start;gap:4px;min-width:0;min-height:112px;box-sizing:border-box}
-.adjustment-card span{font-size:9px;font-weight:750;color:var(--muted)}
-.adjustment-card strong{font-family:var(--font-heading);font-size:23px;line-height:1.1;color:var(--graphite)}
-.adjustment-card small{font-size:8px;color:var(--muted);line-height:1.35}
-.adjustment-card input{width:100%;box-sizing:border-box;border:0;background:transparent;font-family:var(--font-heading);font-size:23px;font-weight:800;color:var(--graphite);outline:none;padding:2px 0}
+.adjustment-card span{font-size:.6rem;font-weight:750;color:var(--muted)}
+.adjustment-card strong{font-family:var(--font-heading);font-size:1.5333rem;line-height:1.1;color:var(--graphite)}
+.adjustment-card small{font-size:.5333rem;color:var(--muted);line-height:1.35}
+.adjustment-card input{width:100%;box-sizing:border-box;border:0;background:transparent;font-family:var(--font-heading);font-size:1.5333rem;font-weight:800;color:var(--graphite);outline:none;padding:2px 0}
 .adjustment-card.is-positive{border-color:#c6ddc7;background:#f1f8ec}
 .adjustment-card.is-negative{border-color:#e4c8c0;background:#fff5f1}
 .adjustment-warning{display:flex;gap:10px;align-items:flex-start;border:1px solid #ead9ae;background:#fff8e8;border-radius:12px;padding:11px 13px;margin:0 0 16px;color:#6c5722}
 .adjustment-warning svg{flex:none;margin-top:1px}
 .adjustment-warning div{display:flex;flex-direction:column;gap:3px}
-.adjustment-warning strong{font-size:10px}
-.adjustment-warning span{font-size:9px;line-height:1.45}
+.adjustment-warning strong{font-size:.6667rem}
+.adjustment-warning span{font-size:.6rem;line-height:1.45}
 .adjustment-redirect{border:1px solid #d9e6da;background:#f5f8f3;border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
-.adjustment-redirect strong{font-size:10px;color:var(--graphite)}
-.adjustment-redirect span{font-size:9px;color:var(--muted);line-height:1.45}
-.adjustment-impact{border:1px solid #d7e5d7;background:#f1f7ee;border-radius:12px;padding:11px 13px;font-size:9px;font-weight:700;color:#365640;margin-top:2px}
+.adjustment-redirect strong{font-size:.6667rem;color:var(--graphite)}
+.adjustment-redirect span{font-size:.6rem;color:var(--muted);line-height:1.45}
+.adjustment-impact{border:1px solid #d7e5d7;background:#f1f7ee;border-radius:12px;padding:11px 13px;font-size:.6rem;font-weight:700;color:#365640;margin-top:2px}
 .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choice-card{border:1px solid var(--line);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:#fff}
 .choice-card.selected{border-color:#a8c9aa;background:#f5f9f3}
 .choice-card input{position:absolute;opacity:0;pointer-events:none}
-.choice-card span{font-size:10px;font-weight:800;color:var(--graphite)}
-.choice-card small{font-size:8px;color:var(--muted);line-height:1.35}
+.choice-card span{font-size:.6667rem;font-weight:800;color:var(--graphite)}
+.choice-card small{font-size:.5333rem;color:var(--muted);line-height:1.35}
 @media(max-width:800px){.adjustment-grid{grid-template-columns:1fr}.choice-row{grid-template-columns:1fr}.account-actions{flex-wrap:wrap}.account-opening-meta{margin-top:7px}}
 
 /* El panel de cuentas aprovecha todo el espacio vertical disponible. */
@@ -278,7 +295,7 @@
   min-height:20px;
 }
 .adjustment-card-label > span:first-child{
-  font-size:11px;
+  font-size:.7333rem;
   font-weight:850;
   color:#53635b;
   letter-spacing:.005em;
@@ -289,7 +306,7 @@
   min-height:19px;
   padding:3px 7px;
   border-radius:999px;
-  font-size:7px;
+  font-size:.4667rem;
   font-weight:900;
   letter-spacing:.08em;
   white-space:nowrap;
@@ -297,9 +314,9 @@
 .adjustment-label-badge--calculated{background:#e4ede1;color:#285e45}
 .adjustment-label-badge--real{background:#dcebd7;color:#285e45}
 .adjustment-label-badge--difference{background:#eef1ee;color:#59665f}
-.adjustment-card strong{font-size:27px;line-height:1.05}
+.adjustment-card strong{font-size:1.8rem;line-height:1.05}
 .adjustment-card small{
-  font-size:9px;
+  font-size:.6rem;
   font-weight:600;
   color:#65736c;
   line-height:1.3;
@@ -307,7 +324,7 @@
   margin-top:0;
 }
 .adjustment-card--observed input{
-  font-size:27px;
+  font-size:1.8rem;
   line-height:1.05;
   height:30px;
   padding:0;
@@ -318,11 +335,11 @@
   border-width:1px;
 }
 .adjustment-warning strong{
-  font-size:11px;
+  font-size:.7333rem;
   font-weight:850;
 }
 .adjustment-warning span{
-  font-size:9.5px;
+  font-size:.6333rem;
   line-height:1.5;
 }
 .adjustment-details-grid{
@@ -346,7 +363,7 @@
   justify-content:space-between;
   gap:10px;
   color:var(--graphite);
-  font-size:12px;
+  font-size:.8rem;
   font-weight:750;
 }
 .adjustment-auto-badge{
@@ -356,7 +373,7 @@
   border-radius:999px;
   background:#e4ede1;
   color:#285e45;
-  font-size:7px;
+  font-size:.4667rem;
   font-weight:900;
   letter-spacing:.08em;
   white-space:nowrap;
@@ -374,7 +391,7 @@
   box-sizing:border-box;
 }
 .adjustment-details-grid .account-form-help{
-  font-size:9px;
+  font-size:.6rem;
   margin-top:6px;
 }
 .adjustment-impact{
@@ -389,19 +406,19 @@
   gap:4px;
 }
 .adjustment-impact-label{
-  font-size:8px;
+  font-size:.5333rem;
   font-weight:900;
   letter-spacing:.09em;
   text-transform:uppercase;
   color:#54715b;
 }
 .adjustment-impact strong{
-  font-size:12px;
+  font-size:.8rem;
   line-height:1.35;
   font-weight:850;
 }
 .adjustment-impact small{
-  font-size:9px;
+  font-size:.6rem;
   font-weight:650;
   color:#52655a;
   line-height:1.4;
@@ -412,11 +429,11 @@
   box-sizing:border-box;
 }
 .archived-list>div>div strong{
-  font-size:14px;
+  font-size:.9333rem;
   line-height:1.2;
 }
 .archived-list>div>div span{
-  font-size:10px;
+  font-size:.6667rem;
   line-height:1.35;
   color:#5f6f67;
   font-weight:650;
@@ -468,11 +485,11 @@
 }
 .modal-adjustment .adjustment-card strong,
 .modal-adjustment .adjustment-card--observed input{
-  font-size:27px;
+  font-size:1.8rem;
   line-height:1.05;
 }
 .modal-adjustment .adjustment-card small{
-  font-size:9px;
+  font-size:.6rem;
   line-height:1.3;
 }
 
@@ -480,7 +497,7 @@
 .accounts-archive-toggle {
   min-height: 38px;
   padding: 0 14px;
-  font-size: 11px;
+  font-size: .7333rem;
   border-radius: 10px;
   white-space: nowrap;
   gap: 7px;
@@ -736,7 +753,7 @@
     grid-row: 1;
     align-self: end;
     min-width: 0;
-    font-size: 22px;
+    font-size: 1.4667rem;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
@@ -748,7 +765,7 @@
     grid-row: 2;
     align-self: center;
     min-width: 0;
-    font-size: 12px;
+    font-size: .8rem;
     line-height: 1.2;
   }
 
@@ -757,7 +774,7 @@
     grid-row: 3;
     align-self: start;
     margin: 0;
-    font-size: 9px;
+    font-size: .6rem;
     line-height: 1.35;
     gap: 3px;
   }
@@ -778,7 +795,7 @@
   .accounts-page .account-grid.list-view .account-balance {
     margin: 0;
     padding: 0;
-    font-size: 30px;
+    font-size: 2rem;
     line-height: 1;
     white-space: nowrap;
     flex: 0 0 auto;
@@ -834,7 +851,7 @@
   .accounts-page .account-grid.list-view .account-card > strong {
     grid-column: 2;
     grid-row: 1;
-    font-size: 19px;
+    font-size: 1.2667rem;
   }
 
   .accounts-page .account-grid.list-view .account-type {
@@ -855,7 +872,7 @@
   }
 
   .accounts-page .account-grid.list-view .account-balance {
-    font-size: 26px;
+    font-size: 1.7333rem;
   }
 }
 
@@ -880,7 +897,7 @@
 .account-change-review > p:first-child {
   margin: 0 0 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: .8667rem;
   line-height: 1.45;
 }
 
@@ -895,7 +912,7 @@
 
 .account-change-row > strong {
   color: var(--graphite);
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .account-change-row > div {
@@ -903,7 +920,7 @@
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: .8rem;
 }
 
 .account-change-row > div span {
@@ -919,7 +936,7 @@
 .account-change-review > p:not(:first-child) {
   margin: 2px 0 0;
   color: var(--graphite);
-  font-size: 13px;
+  font-size: .8667rem;
 }
 
 .account-change-review .modal-actions {
@@ -933,4 +950,84 @@
   .account-change-review .modal-actions button {
     width: 100%;
   }
+}
+
+
+/* Las tarjetas conservan dimensiones constantes aunque haya una, dos o tres cuentas. */
+.accounts-page .account-grid:not(.list-view) {
+  grid-auto-rows: 218px;
+  align-content: start;
+}
+.accounts-page .account-grid:not(.list-view) .account-card {
+  height: 218px;
+  min-height: 218px;
+}
+
+/* En oscuro se conserva el código de color de cada tipo de cuenta con un tinte suave. */
+:root[data-theme="dark"] .content .accounts-page .account-card--bank {
+  background: linear-gradient(135deg, color-mix(in srgb, #4f9b72 22%, var(--surface)) 0%, color-mix(in srgb, #4f9b72 9%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #4f9b72 42%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--cash {
+  background: linear-gradient(135deg, color-mix(in srgb, #d49a24 23%, var(--surface)) 0%, color-mix(in srgb, #d49a24 9%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #d49a24 46%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--savings {
+  background: linear-gradient(135deg, color-mix(in srgb, #8b72d8 22%, var(--surface)) 0%, color-mix(in srgb, #8b72d8 9%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #8b72d8 44%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--bank .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--bank .account-currency {
+  background: color-mix(in srgb, #4f9b72 24%, var(--surface)) !important;
+  color: #a9d29a !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--cash .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--cash .account-currency {
+  background: color-mix(in srgb, #d49a24 24%, var(--surface)) !important;
+  color: #ebc978 !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--savings .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--savings .account-currency {
+  background: color-mix(in srgb, #8b72d8 25%, var(--surface)) !important;
+  color: #c0afff !important;
+}
+/* USD conserva el tipo de cuenta, con un matiz propio para distinguir la moneda. */
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--bank {
+  background: linear-gradient(135deg, color-mix(in srgb, #4f8fc4 28%, var(--surface)) 0%, color-mix(in srgb, #4f8fc4 11%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #4f8fc4 55%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--cash {
+  background: linear-gradient(135deg, color-mix(in srgb, #e28a3b 28%, var(--surface)) 0%, color-mix(in srgb, #e28a3b 11%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #e28a3b 55%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--savings {
+  background: linear-gradient(135deg, color-mix(in srgb, #a65bb8 28%, var(--surface)) 0%, color-mix(in srgb, #a65bb8 11%, var(--surface)) 62%, var(--surface) 100%) !important;
+  border-color: color-mix(in srgb, #a65bb8 55%, var(--line)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--bank .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--bank .account-currency {
+  background: color-mix(in srgb, #4f8fc4 30%, var(--surface)) !important;
+  color: #a9d4f2 !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--cash .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--cash .account-currency {
+  background: color-mix(in srgb, #e28a3b 30%, var(--surface)) !important;
+  color: #ffd09b !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--savings .account-icon,
+:root[data-theme="dark"] .content .accounts-page .account-card--usd.account-card--savings .account-currency {
+  background: color-mix(in srgb, #a65bb8 30%, var(--surface)) !important;
+  color: #e5b7ef !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-stat--green {
+  background: linear-gradient(120deg, color-mix(in srgb, #4f9b72 18%, var(--surface)), var(--surface)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-stat--yellow {
+  background: linear-gradient(120deg, color-mix(in srgb, #d49a24 20%, var(--surface)), var(--surface)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-stat--neutral {
+  background: linear-gradient(120deg, color-mix(in srgb, #4f8fc4 17%, var(--surface)), var(--surface)) !important;
+}
+:root[data-theme="dark"] .content .accounts-page .account-stat--yellow .account-stat-icon {
+  color: #ebc978 !important;
 }

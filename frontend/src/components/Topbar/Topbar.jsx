@@ -95,7 +95,7 @@ export default function Topbar({ onMenu }) {
               </div>
             </div>
             <div className="dropdown-divider" />
-            <button onClick={() => { setMenuOpen(false); navigate('/ajustes'); }}>
+            <button onClick={() => { setMenuOpen(false); navigate('/perfil'); }}>
               <UserRound size={17} />
               <span>Mi perfil</span>
             </button>

@@ -27,6 +27,7 @@ import { initAuditoria } from './Auditoria.js';
 import { initEvento } from './Evento.js';
 import { initCasoSoporte } from './CasoSoporte.js';
 import { initMensajeSoporte } from './MensajeSoporte.js';
+import { initEstadoFinanciero } from './EstadoFinanciero.js';
 
 const db = {
   Usuario: initUsuario(sequelize),
@@ -57,6 +58,7 @@ const db = {
   Evento: initEvento(sequelize),
   CasoSoporte: initCasoSoporte(sequelize),
   MensajeSoporte: initMensajeSoporte(sequelize),
+  EstadoFinanciero: initEstadoFinanciero(sequelize),
   sequelize,
 };
 
@@ -65,7 +67,7 @@ const {
   TipoCambio, Deuda, Meta, Movimiento, Presupuesto, Conversacion,
   Mensaje, FuenteMensaje, PropuestaVera, Documento, DocumentoVersion,
   Fragmento, Organizacion, Rol, Membresia, Politica, PoliticaVersion,
-  Auditoria, CasoSoporte, MensajeSoporte,
+  Auditoria, CasoSoporte, MensajeSoporte, EstadoFinanciero,
 } = db;
 
 Usuario.hasMany(Sesion, { foreignKey: 'usuario_id' });
@@ -76,6 +78,8 @@ EspacioFinanciero.hasMany(Cuenta, { foreignKey: 'espacio_financiero_id' });
 Cuenta.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
 EspacioFinanciero.hasMany(Tarjeta, { foreignKey: 'espacio_financiero_id' });
 Tarjeta.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
+EspacioFinanciero.hasOne(EstadoFinanciero, { foreignKey: 'espacio_financiero_id' });
+EstadoFinanciero.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
 Cuenta.hasMany(Tarjeta, { foreignKey: 'cuenta_id' });
 Tarjeta.belongsTo(Cuenta, { foreignKey: 'cuenta_id' });
 CatalogoTarjeta.hasMany(Tarjeta, { foreignKey: 'catalogo_tarjeta_id' });

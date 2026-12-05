@@ -47,7 +47,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
 
 .landing-links a {
   color: #13251d;
-  font-size: 14px;
+  font-size: .9333rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -64,7 +64,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   height: 48px;
   min-width: 136px;
   padding: 0 22px;
-  font-size: 13px;
+  font-size: .8667rem;
   border-radius: 999px;
 }
 
@@ -142,7 +142,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   margin: 0;
   max-width: 760px;
   font-family: var(--font-heading);
-  font-size: clamp(48px, 3.45vw, 58px);
+  font-size: clamp(3.2rem, calc(3.45vw * var(--verdia-text-scale, 1)), 3.8667rem);
   line-height: .99;
   letter-spacing: -.055em;
   color: #15271f;
@@ -152,7 +152,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   max-width: 700px;
   margin: 24px 0 28px;
   color: #50635a;
-  font-size: 17px;
+  font-size: 1.1333rem;
   line-height: 1.5;
 }
 
@@ -165,7 +165,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
 .hero-actions .btn {
   min-height: 54px;
   padding: 0 27px;
-  font-size: 13px;
+  font-size: .8667rem;
   border-radius: 999px;
 }
 
@@ -232,7 +232,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
 }
 
 .feature span {
-  font-size: 11px;
+  font-size: .7333rem;
   line-height: 1.25;
   font-weight: 800;
   white-space: nowrap;
@@ -283,7 +283,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .landing-nav { padding: 0 48px; }
   .landing-links { gap: 30px; }
   .hero { padding-left: 52px; padding-right: 28px; grid-template-columns: 47% 53%; }
-  .hero h1 { font-size: 50px; max-width: 700px; }
+  .hero h1 { font-size: 3.3333rem; max-width: 700px; }
   .hero-devices { width: 900px; transform: translate(18px, 0); }
   .features { width: calc(100% - 100px); gap: 18px; }
 }
@@ -316,9 +316,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
     padding: 55px 28px 0;
   }
   .hero-copy { margin-top: 0; max-width: 680px; }
-  .hero h1 { font-size: clamp(43px, 9vw, 58px); }
+  .hero h1 { font-size: clamp(2.8667rem, calc(9vw * var(--verdia-text-scale, 1)), 3.8667rem); }
   .hero-title-vine { left: 250px; top: -95px; width: 210px; height: 320px; }
-  .hero p { font-size: 14px; max-width: 600px; }
+  .hero p { font-size: .9333rem; max-width: 600px; }
   .hero-visual { min-height: 430px; height: 430px; margin-top: 0; }
   .hero-devices { width: min(760px, 108%); transform: none; }
   .features {
@@ -338,11 +338,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .landing-nav { padding: 0 18px; }
   .landing-brand { width: 108px; }
   .nav-actions { gap: 7px; }
-  .nav-actions .btn { min-width: 0; height: 36px; padding: 0 12px; font-size: 10px; border-radius: 999px; }
+  .nav-actions .btn { min-width: 0; height: 36px; padding: 0 12px; font-size: .6667rem; border-radius: 999px; }
   .hero { padding: 38px 20px 0; }
-  .hero h1 { font-size: clamp(38px, 11vw, 50px); }
+  .hero h1 { font-size: clamp(2.5333rem, calc(11vw * var(--verdia-text-scale, 1)), 3.3333rem); }
   .hero-title-vine { left: 180px; top: -70px; width: 150px; height: 240px; opacity: .18; }
-  .hero p { margin-top: 18px; margin-bottom: 21px; font-size: 13px; }
+  .hero p { margin-top: 18px; margin-bottom: 21px; font-size: .8667rem; }
   .hero-actions { flex-wrap: wrap; }
   .hero-visual { min-height: 300px; height: 300px; }
   .hero-devices { width: 118%; max-width: 620px; }
