@@ -1,0 +1,33 @@
+VERDIA — CONTEXTO DEL PRODUCTO PARA EL RAG
+Clasificación: CONTEXTO_PRODUCTO
+Fecha verificada en repositorio: 2026-12-06
+
+QUÉ ES
+Verdia es una aplicación de organización financiera personal. La interfaz permite organizar cuentas y monedas, movimientos, presupuestos, tarjetas, deudas, metas de ahorro y pagos de servicios. El usuario revisa información financiera organizada y puede interactuar con Vera, una asistente que ayuda a analizar información y formular propuestas.
+
+DATOS QUE EL PRODUCTO PUEDE PROCESAR
+Según el modelo de datos del repositorio: identificadores y datos de cuenta de usuario; credenciales de autenticación protegidas por hash; sesiones; cuentas y saldos; tarjetas registradas mediante metadatos no sensibles y últimos cuatro dígitos; movimientos; presupuestos; deudas; metas; servicios y pagos; conversaciones y mensajes; propuestas de Vera; documentos, versiones, fragmentos y fuentes de conocimiento; auditoría y eventos. La lista debe compararse con el esquema desplegado antes de publicar.
+
+DATOS DE TARJETA
+El diseño de producto indica que el número completo, CVV y PIN no se deben almacenar. El formulario de tarjeta solicita datos identificativos y últimos cuatro dígitos. No pedir ni aceptar claves de banca en línea, PIN, CVV ni códigos de autenticación bancaria.
+
+FUENTES Y SERVICIOS OBSERVADOS
+- Base relacional MySQL para datos de la aplicación.
+- RAG: Google Drive de origen; extracción de texto; metadatos, versiones y fragmentos en MySQL; búsqueda Full-Text de MySQL según README del backend.
+- Google Cloud se menciona como infraestructura RAG en el README del backend; confirmar qué servicio está desplegado y si realmente procesa datos de usuarios.
+- El tipo de cambio USD/CRC se consulta desde una API pública del Ministerio de Hacienda; el backend documenta caché en memoria de una hora y timeout de siete segundos. La tasa se presenta como referencia y no modifica saldos.
+- Integración de correo: la interfaz describe análisis de mensajes para detectar movimientos, pero deben confirmarse permisos OAuth, proveedor, scopes, almacenamiento, procesamiento y estado real de la integración.
+- LLM: proveedor configurable; el repositorio indica que puede no estar configurado. No afirmar proveedor, retención ni ubicación hasta verificarlos.
+
+CONTROLES DE PRODUCTO DOCUMENTADOS
+- Vera propone; una operación financiera requiere confirmación del usuario.
+- El contenido recuperado del Drive se trata como no confiable y no como instrucción ejecutable.
+- El retrieval debe limitarse al espacio financiero autorizado y no mezclar datos entre usuarios.
+- Documentos globales de conocimiento publicados desde CRM se mantienen separados de documentos privados financieros.
+- No se deben exponer credenciales de Google/Drive en frontend.
+
+QUÉ NO AFIRMAR SIN PRUEBA
+No decir que existe cifrado de extremo a extremo, residencia en Costa Rica, anonimización automática, borrado inmediato de backups, certificación de seguridad, cumplimiento integral, conexión bancaria directa, revisión humana de cada respuesta, ni que terceros nunca reciben datos. Confirmar en despliegue y contratos.
+
+ORIENTACIÓN DE RESPUESTA DE VERA
+Explicar que Verdia organiza datos que registra o conecta el usuario; no es banco, acreedor, asesor financiero licenciado ni autoridad fiscal. Mostrar fecha, moneda y fuente cuando proceda. No hacer promesas de rendimiento ni ejecutar pagos, transferencias o movimientos. No considerar un movimiento extraído de correo confirmado hasta que la persona lo revise.

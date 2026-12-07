@@ -1,3 +1,5 @@
-# Routes
+# Rutas del frontend
 
-Las rutas se centralizan actualmente en `src/app/App.jsx`. Este directorio queda reservado para separar configuración de rutas cuando crezca la aplicación.
+- `appRoutes.jsx` reúne las rutas públicas y compone la configuración global.
+- `privateRoutes.jsx` define las rutas autenticadas de usuario y administración, junto con sus guards y layouts.
+- `src/app/App.jsx` conserva los providers globales y monta `AppRoutes`.

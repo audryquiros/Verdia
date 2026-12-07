@@ -62,7 +62,7 @@ export default function CreditCardSelector({ cards = [], value, onChange }) {
               <span className="credit-card-selector__bank">{card.banco || 'Banco'}</span>
               <strong>{brandLabel(card.marca)} · •••• {card.ultimosCuatro || '0000'}</strong>
               <span className="credit-card-selector__available">
-                Disponible {formatMoney(Math.max(0, Number(card.limiteCredito || card.limit || 0) - Number(card.saldoPendiente || 0)), card.moneda || card.currency || 'CRC')}
+                Disponible {formatMoney(card.availableCredit ?? Math.max(0, Number(card.limiteCredito || card.limit || 0) - Number(card.saldoPendiente || 0)), card.moneda || card.currency || 'CRC')}
               </span>
             </span>
             <span className="credit-card-selector__check" aria-hidden="true">✓</span>

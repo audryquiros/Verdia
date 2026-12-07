@@ -7,6 +7,7 @@ export const adminApi = {
   dashboard: () => api.get('/admin/dashboard', { token: token() }),
   ragOverview: () => api.get('/admin/rag/overview', { token: token() }),
   users: (search = '') => api.get(`/admin/users${search ? `?search=${encodeURIComponent(search)}` : ''}`, { token: token() }),
+  userCrmProfile: (id) => api.get(`/admin/users/${id}`, { token: token() }),
   documents: () => api.get('/admin/rag/documents', { token: token() }),
   uploadDocument: (payload) => api.post('/admin/rag/documents', payload, { token: token() }),
   publishDocument: (id) => api.post(`/admin/rag/documents/${id}/publish`, {}, { token: token() }),

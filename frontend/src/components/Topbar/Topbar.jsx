@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Bell, ChevronDown, UserRound, Settings, LogOut } from 'lucide-react';
+import { Menu, ChevronDown, UserRound, Settings, LogOut } from 'lucide-react';
 import { getSession, logout } from '../../services/auth.js';
+import CustomSelect from '../CustomSelect/CustomSelect.jsx';
+import NotificationCenter from '../NotificationCenter/NotificationCenter.jsx';
 import './Topbar.css';
 
 const sectionInfo = {
@@ -19,16 +21,17 @@ const sectionInfo = {
   '/soporte': ['Soporte', 'Ayuda cuando Vera no tenga suficiente información.'],
 };
 
-export default function Topbar({ onMenu }) {
+export default function Topbar({ onMenu, dashboardPeriod }) {
   const location = useLocation();
   const navigate = useNavigate();
   const menuRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const session = getSession();
-  const user = session?.user;
-  const displayName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Usuario Verdia';
+  const [user, setUser] = useState(() => getSession()?.user);
+  const firstName = String(user?.nombre || '').trim().split(/\s+/)[0];
+  const firstSurname = String(user?.apellido || '').trim().split(/\s+/)[0];
+  const displayName = [firstName, firstSurname].filter(Boolean).join(' ') || 'Usuario Verdia';
   const initials = displayName.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
-  const avatarUrl = user?.foto_url || null;
+  const avatarUrl = typeof user?.foto_url === 'string' ? user.foto_url.trim() || null : null;
   const [title, subtitle] = sectionInfo[location.pathname] || ['Verdia', 'Tu espacio financiero.'];
   const isDashboard = location.pathname === '/inicio';
   const currentDate = new Intl.DateTimeFormat('es-CR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -48,6 +51,12 @@ export default function Topbar({ onMenu }) {
     };
   }, []);
 
+  useEffect(() => {
+    const syncUser = () => setUser(getSession()?.user);
+    window.addEventListener('verdia:session-updated', syncUser);
+    return () => window.removeEventListener('verdia:session-updated', syncUser);
+  }, []);
+
   async function handleLogout() {
     await logout();
     navigate('/login', { replace: true });
@@ -65,9 +74,18 @@ export default function Topbar({ onMenu }) {
 
       <div className="topbar-spacer" />
       {!isDashboard && <div className="top-period">{currentDate}</div>}
-      <button className="icon-btn" aria-label="Notificaciones">
-        <Bell size={18} />
-      </button>
+      {isDashboard && dashboardPeriod && (
+        <div className="dashboard-topbar-period">
+          <CustomSelect
+            ariaLabel="Periodo del resumen"
+            value={dashboardPeriod.value}
+            onChange={dashboardPeriod.onChange}
+            options={dashboardPeriod.options}
+          />
+          <time>{dashboardPeriod.date}</time>
+        </div>
+      )}
+      <NotificationCenter className="topbar-notifications" triggerClassName="icon-btn" />
 
       <div className="user-menu-wrap" ref={menuRef}>
         <button

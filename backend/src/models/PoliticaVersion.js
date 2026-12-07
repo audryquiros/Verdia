@@ -8,6 +8,6 @@ export function initPoliticaVersion(sequelize) {
     version: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
     contenido: { type: DataTypes.TEXT('medium'), allowNull: true },
     fecha_vigencia: { type: DataTypes.DATE, allowNull: true },
-    estado: { type: DataTypes.STRING(255), allowNull: false },
-  });
+    estado: { type: DataTypes.STRING(30), allowNull: false },
+  }, { updatedAt: false });
 }

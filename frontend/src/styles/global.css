@@ -17,6 +17,31 @@
   --danger: var(--color-danger);
   --warning: var(--color-warning);
   --purple: var(--color-purple);
+  /* Señales financieras: los modos de visión ajustan estos colores en todo el sistema. */
+  --semantic-income: #278149;
+  --semantic-income-soft: #E7F4E6;
+  --semantic-expense: #B24B44;
+  --semantic-expense-soft: #F3E9E4;
+  --semantic-success: #267F4B;
+  --semantic-success-soft: #E7F4E6;
+  --semantic-warning: #9A6B17;
+  --semantic-warning-soft: #FFF2D9;
+  --semantic-danger: #B7443E;
+  --semantic-danger-soft: #FFF1EF;
+  --semantic-info: #426B9C;
+  --semantic-info-soft: #E7F1FC;
+  --semantic-chart-income: #176548;
+  --semantic-chart-expense: #86BD7C;
+  /* Acento funcional para acciones y selección. Se mantiene separado del
+     verde de marca para poder adaptar controles sin recolorear la identidad. */
+  --vision-accent: var(--forest);
+  --vision-accent-hover: #1f4d39;
+  --vision-accent-ink: #FFFFFF;
+  --service-tone-electricity: #D99519;
+  --service-tone-water: #3F82C7;
+  --service-tone-internet: #4E9A6D;
+  --service-tone-phone: #8064CE;
+  --service-tone-other: #285E45;
   --surface: #FFFFFF;
   --surface-soft: #FBFCFA;
   --soft-surface: #EAF3E7;
@@ -46,17 +71,46 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 .page{min-height:100vh}
 .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
 .btn:hover{transform:translateY(-1px)}
-.btn-primary{background:var(--forest);color:#fff;box-shadow:0 7px 18px rgba(40,94,69,.14)}
-.btn-primary:hover{background:#1f4d39}
+.btn-primary{background:var(--vision-accent);color:var(--vision-accent-ink);box-shadow:0 7px 18px rgba(40,94,69,.14)}
+.btn-primary:hover{background:var(--vision-accent-hover)}
 .btn-soft{background:var(--soft-green);color:#183c2a}
 .btn-outline{background:#fff;border:1px solid var(--line);color:var(--graphite)}
-.btn-danger{background:#FFF1EF;color:#B7443E}
+.btn-danger{background:var(--semantic-danger-soft);color:var(--semantic-danger)}
 .btn-sm{padding:7px 11px;font-size:.7333rem;border-radius:8px}
 .card{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px}
 .section-title h2{font-size:1.5333rem;line-height:1.1;letter-spacing:-.025em}
 .section-title p{margin:5px 0 0;color:var(--muted);font-size:.8667rem}
 .small-link{font-size:.8667rem;color:var(--forest);font-weight:800}
+
+/* La adaptación también alcanza los controles compartidos y la ubicación
+   actual, que son los acentos más visibles al recorrer cada módulo. */
+:root[data-color-vision="protanopia"] { --vision-accent:#006BA6; --vision-accent-hover:#005987; --vision-accent-ink:#FFFFFF; }
+:root[data-color-vision="deuteranopia"] { --vision-accent:#2456A4; --vision-accent-hover:#1C4380; --vision-accent-ink:#FFFFFF; }
+:root[data-color-vision="tritanopia"] { --vision-accent:#00765A; --vision-accent-hover:#005B45; --vision-accent-ink:#FFFFFF; }
+:root[data-theme="dark"][data-color-vision="protanopia"] { --vision-accent:#73BDE8; --vision-accent-hover:#91CBEF; --vision-accent-ink:#173326; }
+:root[data-theme="dark"][data-color-vision="deuteranopia"] { --vision-accent:#91B8F0; --vision-accent-hover:#A7C7F5; --vision-accent-ink:#173326; }
+:root[data-theme="dark"][data-color-vision="tritanopia"] { --vision-accent:#6CC9A9; --vision-accent-hover:#84D5B8; --vision-accent-ink:#173326; }
+:root[data-color-vision]:not([data-color-vision="normal"]) .small-link,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-heading-icon,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-preference-icon,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-info-icon,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-choice-card.selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-text-choice.selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-color-choice.selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-choice-check,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-color-choice>svg,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-rail-tab.active { color:var(--vision-accent); }
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-choice-card.selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-text-choice.selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-color-choice.selected { border-color:var(--vision-accent); }
+:root[data-color-vision]:not([data-color-vision="normal"]) .settings-rail-tab.active .settings-rail-icon,
+:root[data-color-vision]:not([data-color-vision="normal"]) .custom-select-option.is-selected,
+:root[data-color-vision]:not([data-color-vision="normal"]) .mobile-nav a.add,
+:root[data-color-vision]:not([data-color-vision="normal"]) .view-switcher-option.active { background:var(--vision-accent); color:var(--vision-accent-ink); }
+:root[data-color-vision]:not([data-color-vision="normal"]) .sidebar-active-frame { background:var(--vision-accent); box-shadow:none; }
+:root[data-color-vision]:not([data-color-vision="normal"]) .side-link.active { color:var(--vision-accent-ink); }
+:root[data-color-vision]:not([data-color-vision="normal"]) .progress span { background:var(--vision-accent); }
 
 @media(max-width:850px){
   .hide-mobile{display:none!important}
@@ -98,6 +152,149 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   --scrollbar-thumb: rgba(169, 210, 154, .42);
   --scrollbar-thumb-hover: rgba(169, 210, 154, .68);
   --shadow: 0 12px 34px rgba(0,0,0,.20);
+  --semantic-income: #A9D29A;
+  --semantic-income-soft: #263F30;
+  --semantic-expense: #E58A75;
+  --semantic-expense-soft: #49302D;
+  --semantic-success: #A9D29A;
+  --semantic-success-soft: #263F30;
+  --semantic-warning: #EBC978;
+  --semantic-warning-soft: #3C3526;
+  --semantic-danger: #F09A8E;
+  --semantic-danger-soft: #49302D;
+  --semantic-info: #91B8E3;
+  --semantic-info-soft: #293A4A;
+  --semantic-chart-income: #66B58D;
+  --semantic-chart-expense: #A9D29A;
+  --vision-accent: var(--forest);
+  --vision-accent-hover: #B9DDAA;
+  --vision-accent-ink: #173326;
+  --service-tone-electricity: #D99519;
+  --service-tone-water: #3F82C7;
+  --service-tone-internet: #4E9A6D;
+  --service-tone-phone: #8064CE;
+  --service-tone-other: #8FAF9A;
+}
+
+/* Paletas diferenciadas para estados y cifras. En cada modo se distinguen
+   ingresos/gastos con pares de tono y luminosidad, además del signo y etiqueta. */
+:root[data-color-vision="protanopia"] {
+  --danger: var(--semantic-danger);
+  --warning: var(--semantic-warning);
+  --semantic-income: #006BA6;
+  --semantic-income-soft: #E7F1F8;
+  --semantic-expense: #B64F00;
+  --semantic-expense-soft: #FAEEE5;
+  --semantic-success: #007A5E;
+  --semantic-success-soft: #E6F3EF;
+  --semantic-warning: #875500;
+  --semantic-warning-soft: #F7F0E2;
+  --semantic-danger: #A84600;
+  --semantic-danger-soft: #F8EDE5;
+  --semantic-info: #006BA6;
+  --semantic-info-soft: #E7F1F8;
+  --semantic-chart-income: #006BA6;
+  --semantic-chart-expense: #B64F00;
+  --service-tone-electricity: #875500;
+  --service-tone-water: #006BA6;
+  --service-tone-internet: #007A5E;
+  --service-tone-phone: #A34F7B;
+  --service-tone-other: #397B9F;
+}
+:root[data-color-vision="deuteranopia"] {
+  --danger: var(--semantic-danger);
+  --warning: var(--semantic-warning);
+  --semantic-income: #2456A4;
+  --semantic-income-soft: #E9EEF8;
+  --semantic-expense: #A95C00;
+  --semantic-expense-soft: #F8F0E4;
+  --semantic-success: #087F79;
+  --semantic-success-soft: #E6F3F2;
+  --semantic-warning: #825000;
+  --semantic-warning-soft: #F7F0E2;
+  --semantic-danger: #A64B20;
+  --semantic-danger-soft: #F7ECE7;
+  --semantic-info: #2456A4;
+  --semantic-info-soft: #E9EEF8;
+  --semantic-chart-income: #2456A4;
+  --semantic-chart-expense: #A95C00;
+  --service-tone-electricity: #825000;
+  --service-tone-water: #2456A4;
+  --service-tone-internet: #087F79;
+  --service-tone-phone: #9A4D80;
+  --service-tone-other: #2E7894;
+}
+:root[data-color-vision="tritanopia"] {
+  --danger: var(--semantic-danger);
+  --warning: var(--semantic-warning);
+  --semantic-income: #00765A;
+  --semantic-income-soft: #E6F3EF;
+  --semantic-expense: #B0445A;
+  --semantic-expense-soft: #F8EBEE;
+  --semantic-success: #00765A;
+  --semantic-success-soft: #E6F3EF;
+  --semantic-warning: #895400;
+  --semantic-warning-soft: #F7F0E2;
+  --semantic-danger: #A43D53;
+  --semantic-danger-soft: #F8EBEE;
+  --semantic-info: #73519A;
+  --semantic-info-soft: #F0ECF6;
+  --semantic-chart-income: #00765A;
+  --semantic-chart-expense: #B0445A;
+  --service-tone-electricity: #895400;
+  --service-tone-water: #73519A;
+  --service-tone-internet: #00765A;
+  --service-tone-phone: #B0445A;
+  --service-tone-other: #286E70;
+}
+:root[data-color-vision]:not([data-color-vision="normal"]) .services-redesign :is(
+  .services-tone-electricity,.services-tone-water,.services-tone-internet,
+  .services-tone-phone,.services-tone-tv,.services-tone-other
+) {
+  color: var(--service-category-color);
+  background: color-mix(in srgb, var(--service-category-color) 16%, var(--surface));
+}
+:root[data-color-vision]:not([data-color-vision="normal"]) .reports-page .dual-expense-path {
+  stroke-dasharray: 7 5;
+}
+:root[data-theme="dark"][data-color-vision="protanopia"] {
+  --vision-accent:#73BDE8; --vision-accent-hover:#91CBEF; --vision-accent-ink:#173326;
+  --danger: var(--semantic-danger); --warning: var(--semantic-warning);
+  --semantic-income: #73BDE8; --semantic-income-soft: #253A48;
+  --semantic-expense: #F1A36B; --semantic-expense-soft: #49372C;
+  --semantic-success: #67C3A7; --semantic-success-soft: #253F39;
+  --semantic-warning: #EAC27A; --semantic-warning-soft: #403827;
+  --semantic-danger: #F1A36B; --semantic-danger-soft: #49372C;
+  --semantic-info: #73BDE8; --semantic-info-soft: #253A48;
+  --semantic-chart-income: #73BDE8; --semantic-chart-expense: #F1A36B;
+  --service-tone-electricity: #EAC27A; --service-tone-water: #73BDE8;
+  --service-tone-internet: #67C3A7; --service-tone-phone: #E8A1C5; --service-tone-other: #73BDE8;
+}
+:root[data-theme="dark"][data-color-vision="deuteranopia"] {
+  --vision-accent:#91B8F0; --vision-accent-hover:#A7C7F5; --vision-accent-ink:#173326;
+  --danger: var(--semantic-danger); --warning: var(--semantic-warning);
+  --semantic-income: #91B8F0; --semantic-income-soft: #29384D;
+  --semantic-expense: #E9B66A; --semantic-expense-soft: #423A2D;
+  --semantic-success: #70C7C0; --semantic-success-soft: #263F3D;
+  --semantic-warning: #E9C27A; --semantic-warning-soft: #403827;
+  --semantic-danger: #E9A07C; --semantic-danger-soft: #44332D;
+  --semantic-info: #91B8F0; --semantic-info-soft: #29384D;
+  --semantic-chart-income: #91B8F0; --semantic-chart-expense: #E9B66A;
+  --service-tone-electricity: #E9C27A; --service-tone-water: #91B8F0;
+  --service-tone-internet: #70C7C0; --service-tone-phone: #D9A2C4; --service-tone-other: #91B8F0;
+}
+:root[data-theme="dark"][data-color-vision="tritanopia"] {
+  --vision-accent:#6CC9A9; --vision-accent-hover:#84D5B8; --vision-accent-ink:#173326;
+  --danger: var(--semantic-danger); --warning: var(--semantic-warning);
+  --semantic-income: #6CC9A9; --semantic-income-soft: #263F38;
+  --semantic-expense: #F08C9F; --semantic-expense-soft: #49303A;
+  --semantic-success: #6CC9A9; --semantic-success-soft: #263F38;
+  --semantic-warning: #E8BC76; --semantic-warning-soft: #403827;
+  --semantic-danger: #F08C9F; --semantic-danger-soft: #49303A;
+  --semantic-info: #C3A2E5; --semantic-info-soft: #393146;
+  --semantic-chart-income: #6CC9A9; --semantic-chart-expense: #F08C9F;
+  --service-tone-electricity: #E8BC76; --service-tone-water: #C3A2E5;
+  --service-tone-internet: #6CC9A9; --service-tone-phone: #F08C9F; --service-tone-other: #6CC9A9;
 }
 
 /* Barra compacta y coherente con la paleta activa, conservando el scroll nativo. */
@@ -546,8 +743,8 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 :root[data-theme="dark"] .card-movements-drawer__filters button.is-active { background: var(--forest); color: #173326; }
 :root[data-theme="dark"] .card-movement-row { border-color: var(--line); }
 :root[data-theme="dark"] .card-movement-row__status { background: var(--surface-soft); color: var(--muted); }
-:root[data-theme="dark"] .card-movement-row__status.status-confirmed { background: #263f30; color: #a9d29a; }
-:root[data-theme="dark"] .card-movement-row__status.status-planned { background: #3c3526; color: #ebc978; }
+:root[data-theme="dark"] .card-movement-row__status.status-confirmed { background: var(--semantic-success-soft); color: var(--semantic-success); }
+:root[data-theme="dark"] .card-movement-row__status.status-planned { background: var(--semantic-warning-soft); color: var(--semantic-warning); }
 :root[data-theme="dark"] .card-movements-drawer__empty-icon { background: var(--surface-soft); }
 :root[data-theme="dark"] .services-redesign .services-upload-button,
 :root[data-theme="dark"] .services-redesign .services-payment-hint {
@@ -609,17 +806,17 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   border-radius: 8px;
 }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-electricity),
-:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-electricity) { --service-category-color:#d99519; }
+:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-electricity) { --service-category-color:var(--service-tone-electricity); }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-water),
-:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-water) { --service-category-color:#3f82c7; }
+:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-water) { --service-category-color:var(--service-tone-water); }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-internet),
-:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-internet) { --service-category-color:#4e9a6d; }
+:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-internet) { --service-category-color:var(--service-tone-internet); }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-phone),
 :root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-phone),
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-tv),
-:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-tv) { --service-category-color:#8064ce; }
+:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-tv) { --service-category-color:var(--service-tone-phone); }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-other),
-:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-other) { --service-category-color:#8faF9a; }
+:root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-other) { --service-category-color:var(--service-tone-other); }
 :root[data-theme="dark"] .services-redesign .services-record:has(.services-tone-electricity,.services-tone-water,.services-tone-internet,.services-tone-phone,.services-tone-tv,.services-tone-other),
 :root[data-theme="dark"] .services-redesign .services-detail-panel:has(.services-tone-electricity,.services-tone-water,.services-tone-internet,.services-tone-phone,.services-tone-tv,.services-tone-other) {
   background: linear-gradient(125deg, color-mix(in srgb, var(--service-category-color) 14%, var(--surface)) 0%, var(--surface) 78%) !important;
@@ -718,4 +915,242 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 
 :root[data-theme="dark"] .admin-page :is(th,td,.admin-muted,.admin-page p) {
   border-color: var(--line-soft);
+}
+
+/* Landing and its public information sections share the persisted app theme. */
+:root[data-theme="dark"] .landing-page,
+:root[data-theme="dark"] .landing-main,
+:root[data-theme="dark"] .feature-explorer,
+:root[data-theme="dark"] .security-section,
+:root[data-theme="dark"] .help-section {
+  background-color: var(--cream);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .landing-nav {
+  background: rgba(23, 35, 28, .96);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+:root[data-theme="dark"] .landing-brand img {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-theme="dark"] .landing-links a,
+:root[data-theme="dark"] .hero h1,
+:root[data-theme="dark"] .feature,
+:root[data-theme="dark"] .feature-explorer-heading h2,
+:root[data-theme="dark"] .feature-demo-copy h3,
+:root[data-theme="dark"] .security-copy h2,
+:root[data-theme="dark"] .security-principle h3,
+:root[data-theme="dark"] .help-intro h2,
+:root[data-theme="dark"] .help-question {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .hero p,
+:root[data-theme="dark"] .feature-explorer-heading p,
+:root[data-theme="dark"] .feature-demo-copy p,
+:root[data-theme="dark"] .security-copy > p,
+:root[data-theme="dark"] .security-principle p,
+:root[data-theme="dark"] .help-intro > p,
+:root[data-theme="dark"] .help-answer p {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .hero-secondary {
+  background: var(--surface);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .feature-explorer-card,
+:root[data-theme="dark"] .feature-demo,
+:root[data-theme="dark"] .demo-ui,
+:root[data-theme="dark"] .security-panel,
+:root[data-theme="dark"] .security-principle,
+:root[data-theme="dark"] .help-contact,
+:root[data-theme="dark"] .help-guide,
+:root[data-theme="dark"] .help-item {
+  background: var(--surface);
+  color: var(--graphite);
+  border-color: var(--line);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .16);
+}
+
+:root[data-theme="dark"] .feature-explorer-tabs,
+:root[data-theme="dark"] .feature-tab:not(.is-active),
+:root[data-theme="dark"] .goal-card,
+:root[data-theme="dark"] .goal-note,
+:root[data-theme="dark"] .service-row,
+:root[data-theme="dark"] .service-status,
+:root[data-theme="dark"] .mail-message,
+:root[data-theme="dark"] .mail-processing,
+:root[data-theme="dark"] .mail-result,
+:root[data-theme="dark"] .vera-rule,
+:root[data-theme="dark"] .help-guide-steps > div,
+:root[data-theme="dark"] .help-faq {
+  background: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line-soft);
+}
+
+:root[data-theme="dark"] .help-faq {
+  overflow: hidden;
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .help-faq .help-item {
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .demo-insight,
+:root[data-theme="dark"] .security-note,
+:root[data-theme="dark"] .help-guide-head {
+  background: transparent;
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .demo-pill,
+:root[data-theme="dark"] .goal-percent,
+:root[data-theme="dark"] .suggested-tag {
+  background: var(--selected-surface);
+  color: var(--forest);
+}
+
+:root[data-theme="dark"] .feature-tab.is-active {
+  background: var(--selected-surface);
+  color: var(--graphite);
+  border-color: var(--forest);
+}
+
+:root[data-theme="dark"] .feature-tab-icon,
+:root[data-theme="dark"] .security-principle-icon,
+:root[data-theme="dark"] .security-shield,
+:root[data-theme="dark"] .help-contact-icon {
+  background: var(--selected-surface);
+  color: var(--forest);
+}
+
+:root[data-theme="dark"] .help-question:hover,
+:root[data-theme="dark"] .help-item.is-open .help-question {
+  color: var(--forest);
+}
+
+:root[data-theme="dark"] .help-answer,
+:root[data-theme="dark"] .help-contact-copy > span,
+:root[data-theme="dark"] .feature-demo-eyebrow,
+:root[data-theme="dark"] .security-panel-top span,
+:root[data-theme="dark"] .goal-values,
+:root[data-theme="dark"] .card-summary,
+:root[data-theme="dark"] .mail-body span {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .landing-page .btn-outline {
+  background: var(--surface);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .landing-page .btn-primary,
+:root[data-theme="dark"] .auth-page .btn-primary {
+  background: #285e45;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .feature-demo :is(.expense-label,.goal-top,.goal-values,.card-summary,.service-row,.mail-body,.mail-result),
+:root[data-theme="dark"] .security-panel :is(.security-panel-top strong,.security-principle h3),
+:root[data-theme="dark"] .help-guide :is(strong,b,p,span) {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .help-guide :is(p,.help-guide-head),
+:root[data-theme="dark"] .help-contact-copy > span {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .feature-demo :is(.demo-insight,.suggested-tag,.goal-percent) {
+  color: var(--forest);
+}
+
+:root[data-theme="dark"] .feature-demo :is(.demo-ui-header strong,.expense-label,.expense-label strong,.goal-top strong,.card-summary strong,.card-summary small,.service-row,.service-row strong,.mail-body strong,.mail-result strong,.mail-result span:first-child,.processing-line) {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .demo-insight {
+  background: var(--surface-soft);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .help-contact strong {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .feature-demo .mini-card {
+  color: #fff;
+}
+
+:root[data-theme="dark"] .help-contact:hover,
+:root[data-theme="dark"] .feature-tab:hover:not(.is-active) {
+  background: var(--selected-surface);
+  border-color: var(--forest);
+}
+
+/* Los modales viven en un portal bajo body; estas superficies necesitan sus
+   propios estilos oscuros porque no descienden de .content. */
+:root[data-theme="dark"] .modal-shell :is(
+  .adjustment-card,
+  .adjustment-redirect,
+  .adjustment-impact,
+  .budget-adjustment-impact,
+  .budget-form-period,
+  .budget-confirmation-summary
+) {
+  background: var(--surface-soft) !important;
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-card :is(span, strong, small),
+:root[data-theme="dark"] .modal-shell .budget-adjustment-impact :is(span, strong) {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-card small,
+:root[data-theme="dark"] .modal-shell .budget-adjustment-impact span {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-card input {
+  background: transparent !important;
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-label-badge {
+  background: #344b3a;
+  color: #c6e0bc;
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-label-badge--difference {
+  background: #38463d;
+  color: #d3ddd5;
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-date-display {
+  background: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .modal-shell .adjustment-auto-badge {
+  background: #344b3a;
+  color: #c6e0bc;
+}
+
+:root[data-theme="dark"] .debt-modal .modal-actions,
+:root[data-theme="dark"] .services-modal .services-form-footer,
+:root[data-theme="dark"] .goals-form-modal .goal-form .modal-actions {
+  box-shadow: none !important;
 }

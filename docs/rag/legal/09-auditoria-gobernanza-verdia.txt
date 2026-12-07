@@ -1,0 +1,87 @@
+AUDITORÍA INICIAL DE GOBERNANZA — VERDIA
+Clasificación: CONTROL_INTERNO
+Estado: diagnóstico técnico; no es una política pública ni una certificación legal
+Fecha de revisión: 2026-12-06
+Jurisdicciones iniciales elegidas: Costa Rica y Panamá
+
+1. ALCANCE Y CRITERIO
+Se revisaron los borradores 00–08 de este paquete, el flujo de registro, el perfil, las rutas/modelos de autenticación, las entidades de políticas, documentos, auditoría y eventos, y el checklist de clase compartido por el equipo. La revisión contrasta controles observables del repositorio; no confirma despliegue, contratos con proveedores ni cumplimiento legal.
+
+Los materiales de clase pertinentes son: “Gobernanza de IA y de datos — Taller FWD”, “Seguridad_Express”, “Autenticación avanzada y seguridad web” y “Arquitectura de agentes de IA”. Deben orientar la implementación de transparencia, minimización, seguridad, autenticación/autorización y supervisión humana. Las láminas no sustituyen las fuentes legales oficiales.
+
+2. HALLAZGOS OBSERVABLES EN EL REPOSITORIO
+IMPLEMENTADO PARCIALMENTE
+- Registro e inicio de sesión existen; se usa el rol relacionado en la base de datos y hay registro general de auditoría.
+- El esquema incluye documentos y versiones de políticas para administración organizacional, y documentos RAG con separación entre contexto global y espacio financiero.
+- Los borradores de privacidad y términos describen datos financieros, Vera, correo, documentos, proveedores y conservación, e identifican expresamente que faltan decisiones y revisión.
+- El perfil contiene secciones de seguridad y preferencias. Durante esta revisión se añadió en código un flujo de cierre con reporte previo y restauración temporal; aún no se ha aplicado la migración ni se ha verificado en una BD activa.
+
+BRECHAS DE PRODUCTO OBSERVADAS
+- El registro no exige ni guarda una aceptación versionada de privacidad/términos. Los enlaces visibles usan `href="#"` y no conducen a documentos publicados.
+- No existe ruta pública de privacidad/términos con versión y fecha de vigencia.
+- El cierre de cuenta tiene rutas y una interfaz local en código; no hay un sistema general de solicitudes de acceso, rectificación o supresión. El flujo de cierre requiere migración, clave de cifrado y verificación antes de considerarse desplegado.
+- El sistema de políticas existente no representa por sí mismo la aceptación individual de una versión por cada usuario.
+- `usuarios` no tiene campos de consentimiento legal. La auditoría genérica no sustituye un registro estructurado de aceptación o solicitud de derechos.
+- No hay evidencia en el código revisado de una integración activa de correo; la pantalla de conexión es una interfaz y debe describirse como tal hasta confirmar el backend.
+- El formulario autenticado de soporte y la bandeja/chat de administrador sí existen. El backend admite origen `VERA`, pero no se encontró una conexión desde el chat de Vera para crear casos; el pase a soporte humano es una propuesta pendiente.
+- La ruta RAG activa recupera fragmentos de MySQL Full-Text Search y los devuelve como contexto. No se encontró un proveedor generativo LLM conectado en ese flujo; la clase Google Cloud/Gemini existente no está integrada en la ruta activa. La política debe tratar cualquier activación futura como cambio de proveedor y actualizarse antes de enviar datos.
+- Los borradores mencionan proveedores externos, pero la lista efectiva, las regiones, los subencargados, las retenciones y el uso de datos por cada proveedor siguen sin estar verificados.
+
+DATOS IDENTIFICABLES EN EL MODELO ACTUAL
+La base contiene identidad y acceso (`usuarios`, `sesiones`), datos de organización (`organizaciones`, `membresias`), finanzas personales (`espacios_financieros`, `cuentas`, `movimientos`, `categorias`, `presupuestos`, `metas`, `deudas`, `tarjetas`, `servicios`, `pagos_servicio`), interacciones con Vera (`conversaciones`, `mensajes`, `propuestas_vera`, `fuentes_mensaje`), documentos y fragmentos RAG, soporte, auditoría y eventos. El alcance final debe comprobarse también contra logs, almacenamiento del navegador, Drive, backups y servicios desplegados.
+
+3. REQUISITOS DE GOBERNANZA PARA VERDIA
+A. Transparencia antes de recopilar: presentar quién es responsable, qué datos se solicitan, finalidad, destinatarios, tratamiento, obligatoriedad/facultatividad, consecuencias y canal de derechos. Se identificó a Audry Quiros Chavarria como responsable/prestadora prevista; domicilio general indicado: Puntarenas, Costa Rica; confirmar si se requiere más detalle y si se publican los contactos. El identificador personal se mantiene fuera del corpus RAG.
+B. Consentimiento: determinar la base aplicable por finalidad. Cuando corresponda consentimiento, guardar evidencia electrónica expresa con documento/versión, finalidad, instante, canal y usuario. Separar aceptación necesaria para prestar el servicio de autorizaciones opcionales como correo, marketing o tratamiento de datos por IA.
+C. Finalidad y minimización: limitar datos y contexto de Vera a lo requerido; aislar datos financieros por espacio/usuario y no reutilizar documentos RAG globales para incluir datos financieros privados.
+D. Proveedores y transferencias: mantener inventario verificable de proveedor, servicio, campos enviados, país/región, subencargados, retención, contrato/configuración y mecanismo de eliminación antes de habilitar el flujo.
+E. Derechos: canal autenticado, verificación proporcional, solicitud trazable, revisión humana, resolución/notificación y registro restringido. Antes del despliegue, validar el borrado/restauración transaccionales y mapear obligaciones, copias, Drive, fragmentos compartidos, almacenamiento externo y proveedores.
+F. Conservación: definir plazos por clase de dato y verificar borrado/anonimización en productivo, logs, respaldos e índices. No prometer borrado inmediato ni absoluto sin evidencia técnica.
+G. IA: informar cuándo una consulta sale a un proveedor externo, qué contexto se comparte, retención y desactivación; validar citas y límites; tratar contenido recuperado como no confiable y conservar confirmación humana para acciones financieras.
+H. Seguridad: acceso de mínimo privilegio, sesiones/token protegidos, control por rol y por propietario, secretos fuera del frontend, logging minimizado, respuesta a incidentes y evidencia de revisión.
+
+4. ORDEN DE TRABAJO ACORDADO
+1) Completar el mapa de datos/procesos y decidir responsables, finalidades, edades, operación comercial, proveedores y conservación.
+2) Corregir los documentos RAG: fuentes oficiales separadas de borradores; añadir estado, versión, URL y fecha de verificación. Mantener 03/04 en borrador hasta revisión y aprobación.
+3) Implementar páginas legales versionadas y el registro de aceptación necesario para registro; no activar aceptación contra textos incompletos.
+4) Implementar solicitudes de derechos en perfil y backend, con verificación, estados, resolución/notificación y auditoría. El borrado/anonimización se ejecuta solo tras revisión de cada caso y la política de retención aprobada.
+5) Completar contratos de datos de Vera y proveedores; posteriormente revisar la integración de tipo de cambio y diseñar el control de datos enviado a agentes.
+6) Ejecutar pruebas automatizadas de consentimiento, aislamiento, derechos, retención y fallos de proveedores después de definir estos contratos.
+
+5. DECISIONES BLOQUEANTES Y DECISIONES YA TOMADAS
+DECIDIDO POR EL EQUIPO (2026-12-06)
+- Disponibilidad inicial prevista: Costa Rica y Panamá.
+- Preferencia de producto: admitir desde 16 años, con autorización de representante legal para 16–17 si la revisión jurídica y el método de verificación son viables en Costa Rica y Panamá; de lo contrario, fijar 18 años. No admitir menores de 16. Decisión final pendiente de validación.
+- Modalidad actual: demo gratuita, sin suscripción ni cobros por ahora.
+- Correo: conexión opcional; quien la rechace podrá ingresar información manualmente. La integración técnica no está activa.
+- Soporte: formulario y chat de casos con administrador existentes. Se quiere que Vera ayude a preparar consultas y pueda derivarlas con confirmación explícita; ese enlace aún no está implementado.
+- Vera dispone de recuperación contextual mediante RAG local a MySQL; la generación con un proveedor LLM externo aún no está conectada. Si se decide integrarla, limitar y declarar los datos compartidos con el proveedor antes de activarla.
+- Cierre de cuenta: el código local ofrece reporte CSV de los últimos tres meses, guarda un respaldo cifrado AES-256-GCM por tres meses, retira datos relacionados de tablas activas y mantiene una referencia mínima en CIERRE_PENDIENTE para restauración; la expiración elimina respaldo y referencia. Pendiente: aplicar migración, configurar clave secreta, ejecutar pruebas de relaciones/expiración y comprobar archivos, logs, Drive, RAG y backups operativos. No afirmar despliegue o eliminación integral.
+- El servicio se plantea como demo gratuita; aun así, los documentos necesitan identificar al prestador, canal de contacto y condiciones de disponibilidad/soporte.
+
+PENDIENTE DE CONFIRMACIÓN
+- Audry Quiros Chavarria decidió ser responsable y prestadora prevista, operando como persona física mientras Verdia no se constituya como empresa. Nombre, contactos y domicilio general (Puntarenas, Costa Rica) están incorporados en los borradores de privacidad/términos; confirmar publicación de contactos y si se requiere dirección más específica. El identificador personal no se replica al corpus RAG. Si se constituye una empresa, actualizar la identificación antes de que opere el servicio.
+- Confirmar con revisión jurídica si es viable admitir a personas de 16–17 años con autorización y verificación razonable en Costa Rica y Panamá; si no, elevar la edad mínima de producto a 18 años.
+- Integraciones que realmente se habilitarán: Drive/RAG, proveedor LLM, Gmail/Microsoft, hosting, correo transaccional, analítica y API de tipo de cambio.
+- Datos exactos enviados a cada proveedor, ubicación y retención configurada; contratos y subencargados.
+- Plazos de retención para identidad, finanzas, soporte, auditoría, conversaciones, documentos y respaldos; excepciones por disputa/obligación aplicable.
+- Procedimiento de confirmación de identidad, exportación, rectificación, supresión/anominización, notificación y tratamiento de backups.
+- Persona responsable de aprobar política y términos y obtener revisión jurídica en Costa Rica y Panamá.
+
+6. MARCO OFICIAL CONSULTADO
+FUENTE_OFICIAL — Ley 8968, texto publicado por el Sistema Costarricense de Información Jurídica (PGR):
+https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/L/2010-2019/2010-2014/2011/1153F/DCEF7.HTML
+Artículos relevantes para el diseño: 1–2 (objeto y ámbito), 5 (deber de informar y consentimiento expreso), 6 (calidad, actualidad y adecuación al fin), 7 (acceso, rectificación/supresión y plazo de resolución), 9–11 (categorías, seguridad y confidencialidad), 14 (transferencia) y 21 (supuestos de inscripción que requieren análisis de aplicabilidad). El artículo 7 fija cinco días hábiles para resolver solicitudes; el resultado puede depender del caso y las limitaciones legales aplicables. No prometer que toda solicitud de supresión será concedida automáticamente.
+
+FUENTE_OFICIAL — Decreto Ejecutivo 37554-JP, Reglamento de la Ley 8968, PGR:
+https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/D/2010-2019/2010-2014/2012/12270/ECA5D.HTML
+Revisar con las reformas vigentes y el texto consolidado antes de publicar procedimientos.
+
+FUENTE_OFICIAL — Ley 8968, copia de referencia del Poder Judicial, utilizada para verificar artículos sobre consentimiento, derechos, seguridad, confidencialidad y transferencias:
+https://cij.poder-judicial.go.cr/index.php/component/phocadownload/category/5-proteccion-de-datos?download=21%3Aley-8968-proteccin-de-la-persona-frente-al-tratamiento-de-sus-datos-personales
+
+La fecha de consulta y los enlaces deben actualizarse antes de una entrega pública. Esta síntesis es una guía de implementación académica, no asesoría jurídica ni una conclusión de cumplimiento.
+
+7. EVIDENCIA DE CIERRE
+Un control solo se marca como completo cuando se conserva: decisión aprobada, política/versionado vigente, interfaz funcional, control backend/BD, prueba reproducible, evidencia fechada y responsable. La mera existencia de este diagnóstico o de documentos en Drive no demuestra cumplimiento.
+

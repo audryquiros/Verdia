@@ -4,20 +4,6 @@ export function securityHeaders(_req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader(
-    'Content-Security-Policy',
-    [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "frame-ancestors 'none'",
-      "object-src 'none'",
-      "img-src 'self' data: blob:",
-      "font-src 'self' https://fonts.gstatic.com data:",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "script-src 'self'",
-      "connect-src 'self' http://localhost:4000 http://localhost:5173 ws://localhost:5173",
-    ].join('; ')
-  );
   next();
 }
 
@@ -28,6 +14,10 @@ export function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 10 } = {}) 
     const bucket = buckets.get(key);
 
     if (!bucket || now - bucket.startedAt >= windowMs) {
+      if (!bucket && buckets.size >= 10000) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey) buckets.delete(oldestKey);
+      }
       buckets.set(key, { startedAt: now, count: 1 });
       return next();
     }

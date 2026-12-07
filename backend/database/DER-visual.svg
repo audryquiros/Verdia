@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2610" height="1158" viewBox="0 0 2610 1158" role="img" aria-labelledby="title desc">
+<title id="title">Diagrama entidad-relación de Verdia</title>
+<desc id="desc">Modelo de datos físico de Verdia, agrupado por dominio. Las flechas representan claves foráneas.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7b8b83"/></marker></defs>
+<rect width="100%" height="100%" fill="#f3f6ef"/>
+<text x="36" y="42" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#26342b">Verdia · Modelo entidad-relación</text>
+<text x="36" y="68" font-family="Arial,sans-serif" font-size="14" fill="#53645a">31 entidades · esquema MySQL vigente · líneas = claves foráneas físicas</text>
+<rect x="36" y="58" width="330" height="30" rx="8" fill="#285E45"/>
+<text x="48" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Identidad y acceso</text>
+<rect x="404" y="58" width="330" height="30" rx="8" fill="#3E7760"/>
+<text x="416" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Espacios y finanzas</text>
+<rect x="772" y="58" width="330" height="30" rx="8" fill="#5876A8"/>
+<text x="784" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Planificación</text>
+<rect x="1140" y="58" width="330" height="30" rx="8" fill="#D96845"/>
+<text x="1152" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Movimientos</text>
+<rect x="1508" y="58" width="330" height="30" rx="8" fill="#8068B8"/>
+<text x="1520" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Tarjetas</text>
+<rect x="1876" y="58" width="330" height="30" rx="8" fill="#3E9B8F"/>
+<text x="1888" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Vera</text>
+<rect x="2244" y="58" width="330" height="30" rx="8" fill="#7658C7"/>
+<text x="2256" y="78" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">RAG y políticas</text>
+<path d="M 366 1043 C 504.6 1043, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 790.5 C 504.6 790.5, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 790.5 C 504.6 790.5, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 734 426 C 872.6 426, 265.4 154.5, 404 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 404 426 C 452 401, 452 451, 404 464" fill="none" stroke="#7b8b83" stroke-width="1.2" opacity=".7" marker-end="url(#arrow)"/>
+<path d="M 1876 154.5 C 1241.8000000000002 154.5, 1000.1999999999999 397.5, 366 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 734 285.5 C 872.6 285.5, 265.4 154.5, 404 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 164 C 748 164, 758 285.5, 734 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 164 C 748 164, 758 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2574 295 C 2712.6 295, 2105.4 164, 2244 164" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2244 164 C 1455.24 164, 1154.76 397.5, 366 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2244 164 C 1609.8000000000002 164, 1368.1999999999998 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 404 154.5 C 380 154.5, 390 397.5, 366 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2574 407 C 2712.6 407, 2105.4 295, 2244 295" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2206 407 C 2230 407, 2220 295, 2244 295" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2206 407 C 2344.6 407, 1737.4 276, 1876 276" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 650 C 504.6 650, -102.6 145, 36 145" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 650 C 504.6 650, -102.6 266.5, 36 266.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 650 C 504.6 650, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2206 276 C 2344.6 276, 1737.4 154.5, 1876 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 921.5 C 504.6 921.5, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 921.5 C 504.6 921.5, -102.6 790.5, 36 790.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 314 C 748 314, 758 285.5, 734 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 314 C 748 314, 758 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 969.48 259, 904.52 426, 734 426" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 1188 234, 1188 284, 1140 297" fill="none" stroke="#7b8b83" stroke-width="1.2" opacity=".7" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 969.48 259, 904.52 285.5, 734 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 1116 259, 1126 164, 1102 164" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1470 259 C 1795.08 259, 1918.92 164, 2244 164" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 969.48 259, 904.52 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 1116 259, 1126 314, 1102 314" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 969.48 259, 904.52 285.5, 734 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 1188 234, 1188 284, 1140 297" fill="none" stroke="#7b8b83" stroke-width="1.2" opacity=".7" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 1116 259, 1126 585.5, 1102 585.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1470 259 C 1494 259, 1484 285.5, 1508 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1140 259 C 969.48 259, 904.52 547.5, 734 547.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 726 C 748 726, 758 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1102 726 C 1240.6 726, 633.4 585.5, 772 585.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1102 726 C 1126 726, 1116 259, 1140 259" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2574 659.5 C 2712.6 659.5, 2105.4 295, 2244 295" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2574 659.5 C 2712.6 659.5, 2105.4 528.5, 2244 528.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2244 528.5 C 1455.24 528.5, 1154.76 145, 366 145" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 454.5 C 748 454.5, 758 426, 734 426" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 454.5 C 748 454.5, 758 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 2206 557 C 2344.6 557, 1737.4 276, 1876 276" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1876 557 C 1241.8000000000002 557, 1000.1999999999999 397.5, 366 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 266.5 C 504.6 266.5, -102.6 145, 36 145" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 772 585.5 C 748 585.5, 758 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 519 C 504.6 519, -102.6 397.5, 36 397.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1508 285.5 C 1182.92 285.5, 1059.08 285.5, 734 285.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1508 285.5 C 1182.92 285.5, 1059.08 154.5, 734 154.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 1838 285.5 C 1976.6 285.5, 1369.4 145, 1508 145" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<path d="M 366 397.5 C 504.6 397.5, -102.6 266.5, 36 266.5" fill="none" stroke="#7b8b83" stroke-width="1.1" opacity=".45" marker-end="url(#arrow)"/>
+<rect x="36" y="100" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 100 H 357 Q 366 100 366 109 V 138 H 36 V 109 Q 36 100 45 100" fill="#285E45"/>
+<text x="48" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">organizaciones</text>
+<text x="48" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="36" y="212" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 212 H 357 Q 366 212 366 221 V 250 H 36 V 221 Q 36 212 45 212" fill="#285E45"/>
+<text x="48" y="237" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">roles</text>
+<text x="48" y="269" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="288" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">organizacion_id  ·  FK → organizaciones</text>
+<text x="48" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="36" y="343" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 343 H 357 Q 366 343 366 352 V 381 H 36 V 352 Q 36 343 45 343" fill="#285E45"/>
+<text x="48" y="368" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">usuarios</text>
+<text x="48" y="400" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="419" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">rol_id  ·  FK → roles</text>
+<text x="48" y="438" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">email  ·  UQ</text>
+<rect x="36" y="474" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 474 H 357 Q 366 474 366 483 V 512 H 36 V 483 Q 36 474 45 474" fill="#285E45"/>
+<text x="48" y="499" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">sesiones</text>
+<text x="48" y="531" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="550" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<rect x="36" y="586" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 586 H 357 Q 366 586 366 595 V 624 H 36 V 595 Q 36 586 45 586" fill="#285E45"/>
+<text x="48" y="611" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">membresias</text>
+<text x="48" y="643" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="662" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">organizacion_id  ·  FK → organizaciones</text>
+<text x="48" y="681" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">rol_id  ·  FK → roles</text>
+<text x="48" y="700" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<rect x="36" y="736" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 736 H 357 Q 366 736 366 745 V 774 H 36 V 745 Q 36 736 45 736" fill="#285E45"/>
+<text x="48" y="761" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">casos_soporte</text>
+<text x="48" y="793" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="812" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">asignado_a_usuario_id  ·  FK → usuarios</text>
+<text x="48" y="831" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<rect x="36" y="867" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 867 H 357 Q 366 867 366 876 V 905 H 36 V 876 Q 36 867 45 867" fill="#285E45"/>
+<text x="48" y="892" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">mensajes_soporte</text>
+<text x="48" y="924" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="943" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">autor_usuario_id  ·  FK → usuarios</text>
+<text x="48" y="962" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">caso_soporte_id  ·  FK → casos_soporte</text>
+<rect x="36" y="998" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 45 998 H 357 Q 366 998 366 1007 V 1036 H 36 V 1007 Q 36 998 45 998" fill="#285E45"/>
+<text x="48" y="1023" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">auditoria</text>
+<text x="48" y="1055" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="48" y="1074" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<rect x="404" y="100" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 413 100 H 725 Q 734 100 734 109 V 138 H 404 V 109 Q 404 100 413 100" fill="#3E7760"/>
+<text x="416" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">espacios_financieros</text>
+<text x="416" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="416" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<text x="416" y="195" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="404" y="231" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 413 231 H 725 Q 734 231 734 240 V 269 H 404 V 240 Q 404 231 413 231" fill="#3E7760"/>
+<text x="416" y="256" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">cuentas</text>
+<text x="416" y="288" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="416" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="416" y="326" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="404" y="362" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 413 362 H 725 Q 734 362 734 371 V 400 H 404 V 371 Q 404 362 413 362" fill="#3E7760"/>
+<text x="416" y="387" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">categorias</text>
+<text x="416" y="419" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="416" y="438" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="416" y="457" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">categoria_padre_id  ·  FK → categorias</text>
+<text x="416" y="476" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="404" y="512" width="330" height="71" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 413 512 H 725 Q 734 512 734 521 V 550 H 404 V 521 Q 404 512 413 512" fill="#3E7760"/>
+<text x="416" y="537" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">tipos_cambio</text>
+<text x="416" y="569" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<rect x="772" y="100" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 781 100 H 1093 Q 1102 100 1102 109 V 138 H 772 V 109 Q 772 100 781 100" fill="#5876A8"/>
+<text x="784" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">deudas</text>
+<text x="784" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="784" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">cuenta_id  ·  FK → cuentas</text>
+<text x="784" y="195" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="784" y="214" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="772" y="250" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 781 250 H 1093 Q 1102 250 1102 259 V 288 H 772 V 259 Q 772 250 781 250" fill="#5876A8"/>
+<text x="784" y="275" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">metas</text>
+<text x="784" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="784" y="326" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">cuenta_id  ·  FK → cuentas</text>
+<text x="784" y="345" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="784" y="364" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="772" y="400" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 781 400 H 1093 Q 1102 400 1102 409 V 438 H 772 V 409 Q 772 400 781 400" fill="#5876A8"/>
+<text x="784" y="425" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">presupuestos</text>
+<text x="784" y="457" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="784" y="476" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">categoria_id  ·  FK → categorias</text>
+<text x="784" y="495" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<rect x="772" y="531" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 781 531 H 1093 Q 1102 531 1102 540 V 569 H 772 V 540 Q 772 531 781 531" fill="#5876A8"/>
+<text x="784" y="556" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">servicios</text>
+<text x="784" y="588" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="784" y="607" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="784" y="626" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="772" y="662" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 781 662 H 1093 Q 1102 662 1102 671 V 700 H 772 V 671 Q 772 662 781 662" fill="#5876A8"/>
+<text x="784" y="687" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">pagos_servicio</text>
+<text x="784" y="719" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="784" y="738" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="784" y="757" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">servicio_id  ·  FK → servicios</text>
+<text x="784" y="776" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">movimiento_id  ·  FK → movimientos</text>
+<rect x="1140" y="100" width="330" height="318" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1149 100 H 1461 Q 1470 100 1470 109 V 138 H 1140 V 109 Q 1140 100 1149 100" fill="#D96845"/>
+<text x="1152" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">movimientos</text>
+<text x="1152" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1152" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">categoria_id  ·  FK → categorias</text>
+<text x="1152" y="195" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">correccion_de_id  ·  FK → movimientos</text>
+<text x="1152" y="214" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">cuenta_destino_id  ·  FK → cuentas</text>
+<text x="1152" y="233" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">deuda_id  ·  FK → deudas</text>
+<text x="1152" y="252" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">documento_id  ·  FK → documentos</text>
+<text x="1152" y="271" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="1152" y="290" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">meta_id  ·  FK → metas</text>
+<text x="1152" y="309" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">cuenta_origen_id  ·  FK → cuentas</text>
+<text x="1152" y="328" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">movimiento_origen_id  ·  FK → movimientos</text>
+<text x="1152" y="347" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">servicio_id  ·  FK → servicios</text>
+<text x="1152" y="366" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tarjeta_id  ·  FK → tarjetas</text>
+<text x="1152" y="385" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo_cambio_id  ·  FK → tipos_cambio</text>
+<text x="1152" y="404" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="1508" y="100" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1517 100 H 1829 Q 1838 100 1838 109 V 138 H 1508 V 109 Q 1508 100 1517 100" fill="#8068B8"/>
+<text x="1520" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">catalogo_tarjetas</text>
+<text x="1520" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1520" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="1508" y="212" width="330" height="147" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1517 212 H 1829 Q 1838 212 1838 221 V 250 H 1508 V 221 Q 1508 212 1517 212" fill="#8068B8"/>
+<text x="1520" y="237" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">tarjetas</text>
+<text x="1520" y="269" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1520" y="288" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">cuenta_id  ·  FK → cuentas</text>
+<text x="1520" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="1520" y="326" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">catalogo_tarjeta_id  ·  FK → catalogo_tarjetas</text>
+<text x="1520" y="345" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">alias</text>
+<rect x="1876" y="100" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1885 100 H 2197 Q 2206 100 2206 109 V 138 H 1876 V 109 Q 1876 100 1885 100" fill="#3E9B8F"/>
+<text x="1888" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">conversaciones</text>
+<text x="1888" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1888" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<text x="1888" y="195" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">titulo</text>
+<rect x="1876" y="231" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1885 231 H 2197 Q 2206 231 2206 240 V 269 H 1876 V 240 Q 1876 231 1885 231" fill="#3E9B8F"/>
+<text x="1888" y="256" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">mensajes</text>
+<text x="1888" y="288" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1888" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">conversacion_id  ·  FK → conversaciones</text>
+<rect x="1876" y="343" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1885 343 H 2197 Q 2206 343 2206 352 V 381 H 1876 V 352 Q 1876 343 1885 343" fill="#3E9B8F"/>
+<text x="1888" y="368" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">fuentes_mensaje</text>
+<text x="1888" y="400" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1888" y="419" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">documento_version_id  ·  FK → documento_versiones</text>
+<text x="1888" y="438" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">mensaje_id  ·  FK → mensajes</text>
+<text x="1888" y="457" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="1876" y="493" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 1885 493 H 2197 Q 2206 493 2206 502 V 531 H 1876 V 502 Q 1876 493 1885 493" fill="#3E9B8F"/>
+<text x="1888" y="518" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">propuestas_vera</text>
+<text x="1888" y="550" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="1888" y="569" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">mensaje_id  ·  FK → mensajes</text>
+<text x="1888" y="588" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">confirmada_por_usuario_id  ·  FK → usuarios</text>
+<text x="1888" y="607" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="2244" y="100" width="330" height="128" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 100 H 2565 Q 2574 100 2574 109 V 138 H 2244 V 109 Q 2244 100 2253 100" fill="#7658C7"/>
+<text x="2256" y="125" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">documentos</text>
+<text x="2256" y="157" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="176" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">usuario_id  ·  FK → usuarios</text>
+<text x="2256" y="195" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">espacio_financiero_id  ·  FK → espacios_financieros</text>
+<text x="2256" y="214" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<rect x="2244" y="250" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 250 H 2565 Q 2574 250 2574 259 V 288 H 2244 V 259 Q 2244 250 2253 250" fill="#7658C7"/>
+<text x="2256" y="275" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">documento_versiones</text>
+<text x="2256" y="307" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="326" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">documento_id  ·  FK → documentos</text>
+<rect x="2244" y="362" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 362 H 2565 Q 2574 362 2574 371 V 400 H 2244 V 371 Q 2244 362 2253 362" fill="#7658C7"/>
+<text x="2256" y="387" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">fragmentos</text>
+<text x="2256" y="419" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="438" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">documento_version_id  ·  FK → documento_versiones</text>
+<rect x="2244" y="474" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 474 H 2565 Q 2574 474 2574 483 V 512 H 2244 V 483 Q 2244 474 2253 474" fill="#7658C7"/>
+<text x="2256" y="499" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">politicas</text>
+<text x="2256" y="531" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="550" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">organizacion_id  ·  FK → organizaciones</text>
+<text x="2256" y="569" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">nombre</text>
+<rect x="2244" y="605" width="330" height="109" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 605 H 2565 Q 2574 605 2574 614 V 643 H 2244 V 614 Q 2244 605 2253 605" fill="#7658C7"/>
+<text x="2256" y="630" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">politica_versiones</text>
+<text x="2256" y="662" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="681" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">documento_version_id  ·  FK → documento_versiones</text>
+<text x="2256" y="700" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">politica_id  ·  FK → politicas</text>
+<rect x="2244" y="736" width="330" height="90" rx="9" fill="#fff" stroke="#cbd7cd" stroke-width="1.2"/>
+<path d="M 2253 736 H 2565 Q 2574 736 2574 745 V 774 H 2244 V 745 Q 2244 736 2253 736" fill="#7658C7"/>
+<text x="2256" y="761" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">eventos</text>
+<text x="2256" y="793" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">id  ·  PK</text>
+<text x="2256" y="812" font-family="Arial,sans-serif" font-size="11.5" fill="#33463a">tipo</text>
+<text x="36" y="1134" font-family="Arial,sans-serif" font-size="12" fill="#53645a">Las referencias polimórficas y lógicas sin FK física se explican en DER.md. Generado 2026-12-07.</text>
+</svg>

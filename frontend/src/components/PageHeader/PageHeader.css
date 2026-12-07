@@ -33,6 +33,8 @@
   gap:16px;
   flex:none;
 }
+.page-header-end{display:flex;align-items:center;justify-content:flex-end;gap:16px;min-width:0;flex:none}
+.page-header-action-row{display:contents}
 .page-header-menu{
   display:none;
   border:1px solid var(--line);
@@ -169,11 +171,126 @@
     gap:10px;
   }
   .page-header-menu{display:flex;flex:none}
-  .page-header-copy h1{font-size:1.4rem}
+  .page-header-copy h1{font-size:1.1rem;line-height:1.15;overflow-wrap:normal}
   .page-header-copy p{font-size:.6rem;margin-top:4px}
   .page-header-actions{margin-left:auto;gap:7px}
   .page-header-date{display:none}
-  .page-header-icon{width:36px;height:36px}
-  .page-header-avatar{width:36px;height:36px}
+  .page-header-icon{width:42px;height:42px;flex:0 0 42px}
+  .page-header-avatar{width:42px;height:42px}
   .page-header-chevron{display:none}
+}
+
+@media(max-width:520px){
+  .page-header{gap:8px}
+  .page-header-menu{width:42px;height:42px;flex-basis:42px}
+  .page-header-actions{gap:6px}
+  .page-header-user-trigger{min-width:42px;padding:0}
+  .page-header-avatar-wrap{min-width:42px}
+  .page-header-actions > .btn { min-height:42px; border-radius:11px; font-size:.8rem; }
+}
+
+/* Formato móvil compartido: encabezado primero y acciones de página debajo. */
+@media(max-width:850px){
+  .page-header{
+    display:grid!important;
+    grid-template-columns:42px minmax(0,1fr) 42px 42px;
+    grid-template-rows:auto auto;
+    align-items:center!important;
+    gap:8px;
+    min-height:0!important;
+    padding:12px 0 14px!important;
+  }
+  .page-header-menu{grid-column:1;grid-row:1;width:42px;height:42px;flex-basis:42px}
+  .page-header-copy{grid-column:2;grid-row:1;min-width:0}
+  .page-header-copy h1{font-size:1.1rem;line-height:1.15;overflow-wrap:normal}
+  .page-header-copy p{font-size:.6rem;margin-top:4px;line-height:1.25}
+  .page-header-end,.page-header-actions{display:contents!important}
+  .page-header-action-row{display:block;width:100%;min-width:0;grid-column:1/-1;grid-row:2}
+  .page-header-action-row > *{width:100%;min-width:0}
+  .page-header-action-row .btn{min-height:42px;border-radius:11px;font-size:.8rem}
+  .page-header-date{display:none}
+  .page-header-icon{grid-column:3;grid-row:1;width:42px;height:42px;min-width:42px;min-height:42px;flex:0 0 42px}
+  .page-header-user{grid-column:4;grid-row:1;width:42px;height:42px}
+  .page-header-user-trigger,.page-header-avatar-wrap{width:42px;height:42px;min-width:42px;padding:0}
+  .page-header-avatar{width:42px;height:42px}
+  .page-header-chevron,.page-header-avatar-name{display:none!important}
+  .page-header:not(:has(.page-header-action-row)){grid-template-rows:auto;padding-bottom:10px!important}
+}
+
+@media(max-width:420px){
+  .page-header{grid-template-columns:40px minmax(0,1fr) 40px 40px;gap:6px}
+  .page-header-menu,.page-header-icon,.page-header-user,.page-header-user-trigger,.page-header-avatar-wrap,.page-header-avatar{width:40px;height:40px;min-width:40px;min-height:40px}
+  .page-header-icon{flex-basis:40px}
+}
+
+@media(max-width:850px){
+  .budgets-page .budgets-page-actions,
+  .debts-page .debts-page-actions,
+  .goals-page .goals-page-actions{display:flex!important;width:100%;min-width:0;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+  .budgets-page .budgets-primary-actions{position:static!important;inset:auto!important;display:flex;flex:1 1 auto;flex-wrap:wrap;gap:8px;max-width:none!important}
+  .budgets-page .budgets-primary-actions .btn,
+  .budgets-page .view-switcher,
+  .debts-page .debts-new-button,
+  .debts-page .view-switcher,
+  .goals-page .goals-new-button,
+  .goals-page .view-switcher{position:static!important;inset:auto!important;margin:0}
+  .budgets-page .budgets-primary-actions .btn{flex:1 1 138px;justify-content:center;white-space:normal}
+  .budgets-page .view-switcher,.debts-page .view-switcher,.goals-page .view-switcher{flex:0 0 auto}
+  .debts-page .page-header,.goals-page .page-header,.budgets-page .page-header{min-height:0!important}
+}
+
+/* En móvil las acciones usan el ancho completo disponible como el CTA de Tarjetas. */
+@media(max-width:850px){
+  .page-header-action-row{display:flex!important;align-items:stretch;gap:8px}
+  .page-header-action-row > .btn,
+  .page-header-action-row > a.btn,
+  .page-header-action-row > button.btn{flex:1 1 100%;width:100%;justify-content:center}
+  .budgets-page .budgets-primary-actions{width:100%;flex:1 1 100%;display:flex;}
+  .budgets-page .budgets-primary-actions .btn{flex:1 1 0;}
+  .budgets-page .view-switcher{flex:1 1 100%;width:100%;}
+  .budgets-page .view-switcher > *{flex:1 1 0;justify-content:center;}
+}
+
+@media(max-width:650px){
+  .debts-page .page-header-action-row .debts-page-actions,
+  .goals-page .page-header-action-row .goals-page-actions{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    flex:1 1 100%!important;
+    flex-wrap:nowrap!important;
+  }
+  .debts-page .page-header-action-row .debts-new-button,
+  .goals-page .page-header-action-row .goals-new-button{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    flex:1 1 100%!important;
+    justify-content:center;
+  }
+}
+
+@media (min-width:651px) and (max-width:850px){
+  .debts-page .page-header-action-row .debts-page-actions,
+  .goals-page .page-header-action-row .goals-page-actions{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    flex:1 1 100%!important;
+    flex-wrap:nowrap!important;
+    align-items:center;
+    justify-content:space-between!important;
+  }
+  .debts-page .page-header-action-row .debts-new-button,
+  .goals-page .page-header-action-row .goals-new-button{
+    width:auto!important;
+    flex:0 1 auto!important;
+    white-space:nowrap;
+  }
+  .debts-page .page-header-action-row .view-switcher,
+  .goals-page .page-header-action-row .view-switcher{
+    position:static!important;
+    margin-left:auto!important;
+    flex:0 0 auto!important;
+  }
 }

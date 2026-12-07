@@ -156,10 +156,11 @@ export default function Cards(){
     const update=()=>{
       const rect=designTriggerRef.current?.getBoundingClientRect();
       if(!rect) return;
-      const width=Math.min(620,Math.max(440,rect.width));
-      const maxHeight=Math.min(420,window.innerHeight-24);
+      const mobile=window.innerWidth<=650;
+      const width=mobile?Math.max(280,window.innerWidth-24):Math.min(620,Math.max(440,rect.width));
+      const maxHeight=Math.min(mobile?460:420,window.innerHeight-24);
       const openUp=window.innerHeight-rect.bottom<maxHeight+12 && rect.top>maxHeight;
-      const left=Math.min(Math.max(12,rect.left),window.innerWidth-width-12);
+      const left=mobile?12:Math.min(Math.max(12,rect.left),window.innerWidth-width-12);
       setDesignMenuPosition({left,width,top:openUp?Math.max(12,rect.top-maxHeight-8):rect.bottom+8,maxHeight, height:maxHeight});
     };
     update();
@@ -206,7 +207,7 @@ export default function Cards(){
     const debt = Math.max(0, Number(card.saldoPendiente) || 0);
     const limit = Math.max(0, Number(card.limiteCredito) || 0);
     summary[currency].debt += debt;
-    summary[currency].available += Math.max(0, limit - debt);
+    summary[currency].available += Number(card.availableCredit ?? Math.max(0, limit - debt));
     return summary;
   }, {});
   const formatCardSummary = (key) => Object.entries(cardSummary)
@@ -301,7 +302,7 @@ export default function Cards(){
     {view==='cards'&&<section className="cards-view">{cards.map((card,index)=>{
       const debt=Math.max(0,Number(card.saldoPendiente)||0);
       const limit=Math.max(0,Number(card.limiteCredito)||0);
-      const available=Math.max(0,limit-debt);
+      const available=Number(card.availableCredit ?? Math.max(0,limit-debt));
       return <article className="card-format" key={card.id}>
         <div className="cards-grid-visual"><CreditCardVisual card={card} compact index={index} catalog={catalog.find((item)=>String(item.id)===String(card.catalogId))}/></div>
         <div className="cards-grid-info">
@@ -338,7 +339,7 @@ export default function Cards(){
         {cards.map((card,index)=>{
           const debt=Math.max(0,Number(card.saldoPendiente)||0);
           const limit=Math.max(0,Number(card.limiteCredito)||0);
-          const available=Math.max(0,limit-debt);
+          const available=Number(card.availableCredit ?? Math.max(0,limit-debt));
           return <article className="card-list-row" key={card.id}>
             <div className="card-list-identity">
               <div className="card-list-mini-preview"><CreditCardVisual card={card} compact index={index} catalog={catalog.find((item)=>String(item.id)===String(card.catalogId))}/></div>

@@ -39,6 +39,7 @@ export function saveSettingsPreferences(preferences, storage = globalThis.localS
   try {
     storage?.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(preferences));
     applySettingsPreferences(preferences);
+    globalThis.window?.dispatchEvent(new Event('verdia:preferences-updated'));
     return true;
   } catch {
     return false;

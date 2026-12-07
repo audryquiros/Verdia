@@ -22,13 +22,15 @@ const moneyValue = (value) => Number(value || 0);
 const formatGoalAmount = (value, currency = 'CRC') => formatMoney(value, currency);
 
 export default function Goals() {
-  const { data, addGoal, updateGoal, removeGoal, getAccountBalance } = useFinanceData();
+  const { data, addGoal, updateGoal, removeGoal, getAccountBalance, validateMovement, applyFinanceCommand } = useFinanceData();
   const [view, setView] = useState('cards');
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [pendingAction, setPendingAction] = useState(null);
   const [formError, setFormError] = useState('');
   const [feedback, setFeedback] = useState(null);
+  const [validatingInitialContribution, setValidatingInitialContribution] = useState(false);
+  const [confirmingGoal, setConfirmingGoal] = useState(false);
 
   const activeAccounts = (data.accounts || []).filter((account) => !account.archived);
   const selectedAccount = activeAccounts.find((account) => account.id === form.accountId) || null;
@@ -51,7 +53,7 @@ export default function Goals() {
     setModal({ mode: 'edit', id: item.id, original: item });
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const title = form.title.trim();
     const target = moneyValue(form.target);
@@ -65,6 +67,17 @@ export default function Goals() {
       const available = getAccountBalance(form.accountId);
       if (initialContribution > available + 0.000001) {
         return setFormError(`El aporte inicial supera el saldo disponible de la cuenta (${formatGoalAmount(available, selectedAccount.currency)}).`);
+      }
+      if (initialContribution > 0) {
+        setValidatingInitialContribution(true);
+        const validation = await validateMovement({
+          type: 'goal_initial_contribution',
+          status: 'confirmed',
+          amount: initialContribution,
+          accountId: form.accountId,
+        });
+        setValidatingInitialContribution(false);
+        if (validation.available && !validation.valid) return setFormError(validation.message);
       }
       setPendingAction({
         type: 'create',
@@ -108,9 +121,41 @@ export default function Goals() {
     setPendingAction({ type: 'delete', id: goal.id, goal });
   };
 
-  const confirmAction = () => {
-    if (!pendingAction) return;
+  const confirmAction = async () => {
+    if (!pendingAction || confirmingGoal) return;
     if (pendingAction.type === 'create') {
+      const { saved, accountId } = pendingAction.payload;
+      setConfirmingGoal(true);
+      if (saved > 0) {
+        const validation = await validateMovement({ type: 'goal_initial_contribution', status: 'confirmed', amount: saved, accountId });
+        const account = activeAccounts.find((item) => item.id === accountId);
+        const localError = account && saved > getAccountBalance(accountId) + 0.000001
+          ? `El aporte inicial supera el saldo disponible de la cuenta (${formatGoalAmount(getAccountBalance(accountId), account.currency)}).`
+          : null;
+        const validationError = validation.available ? (validation.valid ? null : validation.message) : localError;
+        if (validationError) {
+          setForm({ ...pendingAction.payload, saved: String(saved) });
+          setFormError(validationError);
+          setPendingAction(null);
+          setModal({ mode: 'create' });
+          setConfirmingGoal(false);
+          return;
+        }
+      }
+      const remote = await applyFinanceCommand({ action: 'create_goal', goal: pendingAction.payload });
+      setConfirmingGoal(false);
+      if (remote.available) {
+        if (!remote.success) {
+          setForm({ ...pendingAction.payload, saved: String(saved) });
+          setFormError(remote.message || 'No se pudo crear la meta.');
+          setPendingAction(null);
+          setModal({ mode: 'create' });
+          return;
+        }
+        setFeedback({ message: 'La meta de ahorro se creó correctamente.', type: 'success' });
+        setPendingAction(null);
+        return;
+      }
       addGoal(pendingAction.payload);
       setFeedback({ message: 'La meta de ahorro se creó correctamente.', type: 'success' });
     } else if (pendingAction.type === 'edit') {
@@ -133,7 +178,7 @@ export default function Goals() {
       category: goal.category || 'Otros',
       currency,
       accountName: account?.name || 'Cuenta no disponible',
-      value: goal.target ? Math.min(100, Math.round(goal.saved / goal.target * 100)) : 0,
+      value: goal.progress ?? (goal.target ? Math.min(100, Math.round(goal.saved / goal.target * 100)) : 0),
       visual,
     };
   });
@@ -292,8 +337,8 @@ export default function Goals() {
 
             {formError && <p className="goal-form-error" role="alert">{formError}</p>}
             <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setModal(null)}>Cancelar</button>
-              <button className="btn btn-primary">{modal.mode === 'create' ? 'Revisar y confirmar' : 'Revisar cambios'}</button>
+              <button type="button" className="btn btn-outline" onClick={() => setModal(null)} disabled={validatingInitialContribution}>Cancelar</button>
+              <button className="btn btn-primary" disabled={validatingInitialContribution}>{validatingInitialContribution ? 'Validando…' : modal.mode === 'create' ? 'Revisar y confirmar' : 'Revisar cambios'}</button>
             </div>
           </form>
         </Modal>
@@ -301,6 +346,8 @@ export default function Goals() {
 
             {pendingAction && (
         <Modal
+          size={pendingAction.type === 'create' ? 'small' : 'medium'}
+          className={pendingAction.type === 'create' ? 'goal-confirmation-modal' : ''}
           title={pendingAction.type === 'create' ? 'Confirmar nueva meta' : pendingAction.type === 'edit' ? 'Confirmar cambios' : pendingAction.type === 'delete' ? 'Eliminar meta' : 'No se puede eliminar esta meta'}
           description={pendingAction.type === 'create' ? 'Revisa los datos antes de crearla.' : pendingAction.type === 'edit' ? 'Estos son los cambios que solicitaste.' : pendingAction.type === 'delete' ? 'Esta acción eliminará la meta de Verdia.' : 'La meta conserva dinero o movimientos relacionados.'}
           onClose={() => setPendingAction(null)}
@@ -331,16 +378,16 @@ export default function Goals() {
           ) : (
             <>
               <div className="goal-review-list">
-                <div className="goal-review-row"><strong>Nombre</strong><span>{pendingAction.payload.title}</span></div>
-                <div className="goal-review-row"><strong>Categoría</strong><span>{pendingAction.payload.category}</span></div>
-                <div className="goal-review-row"><strong>Monto objetivo</strong><span>{formatGoalAmount(pendingAction.payload.target, pendingAction.payload.currency)}</span></div>
-                <div className="goal-review-row"><strong>Cuenta asociada</strong><span>{accountsById.get(pendingAction.payload.accountId)?.name || 'Cuenta seleccionada'}</span></div>
-                <div className="goal-review-row"><strong>Aporte inicial</strong><span>{formatGoalAmount(pendingAction.payload.saved, pendingAction.payload.currency)}</span></div>
+                <div className="goal-review-row goal-review-row--single"><strong>Nombre</strong><span>{pendingAction.payload.title}</span></div>
+                <div className="goal-review-row goal-review-row--single"><strong>Categoría</strong><span>{pendingAction.payload.category}</span></div>
+                <div className="goal-review-row goal-review-row--single"><strong>Monto objetivo</strong><span>{formatGoalAmount(pendingAction.payload.target, pendingAction.payload.currency)}</span></div>
+                <div className="goal-review-row goal-review-row--single"><strong>Cuenta asociada</strong><span>{accountsById.get(pendingAction.payload.accountId)?.name || 'Cuenta seleccionada'}</span></div>
+                <div className="goal-review-row goal-review-row--single"><strong>Aporte inicial</strong><span>{formatGoalAmount(pendingAction.payload.saved, pendingAction.payload.currency)}</span></div>
               </div>
-              <p className="form-help">El aporte inicial, si existe, se registrará como movimiento confirmado y reducirá el saldo disponible de la cuenta.</p>
+              <p className="goal-review-note">El aporte inicial, si existe, se registrará como movimiento confirmado y reducirá el saldo disponible de la cuenta.</p>
               <div className="modal-actions">
-                <button type="button" className="btn btn-outline" onClick={() => { setPendingAction(null); setForm({ ...emptyForm, ...pendingAction.payload, saved: String(pendingAction.payload.saved) }); setModal({ mode: 'create' }); }}>Volver al formulario</button>
-                <button type="button" className="btn btn-primary" onClick={confirmAction}>Sí, crear meta</button>
+                <button type="button" className="btn btn-outline" disabled={confirmingGoal} onClick={() => { setPendingAction(null); setForm({ ...emptyForm, ...pendingAction.payload, saved: String(pendingAction.payload.saved) }); setModal({ mode: 'create' }); }}>Volver al formulario</button>
+                <button type="button" className="btn btn-primary" disabled={confirmingGoal} onClick={confirmAction}>{confirmingGoal ? 'Validando…' : 'Sí, crear meta'}</button>
               </div>
             </>
           )}

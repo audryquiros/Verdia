@@ -48,6 +48,36 @@ export const CATEGORY_COLORS = {
     background: '#EBEFF5',
     border: '#C5CFE1',
   },
+  'Otros ingresos': {
+    color: '#3E9B8F',
+    usdColor: '#2F756C',
+    background: '#E8F4F1',
+    border: '#A9D5CD',
+  },
+  Freelance: {
+    color: '#8068B8',
+    usdColor: '#614F8C',
+    background: '#F0EDF6',
+    border: '#D3CAE6',
+  },
+  Bonificaciones: {
+    color: '#5876A8', usdColor: '#435A80', background: '#EBEFF5', border: '#C5CFE1',
+  },
+  Comisiones: {
+    color: '#5B9BD5', usdColor: '#4475A1', background: '#EAF3FA', border: '#C5DDEC',
+  },
+  Inversiones: {
+    color: '#3E9B8F', usdColor: '#2F756C', background: '#E8F4F1', border: '#A9D5CD',
+  },
+  Alquileres: {
+    color: '#8068B8', usdColor: '#614F8C', background: '#F0EDF6', border: '#D3CAE6',
+  },
+  Ventas: {
+    color: '#E28A3B', usdColor: '#AC692D', background: '#FCF1E7', border: '#F5D6BA',
+  },
+  Reembolsos: {
+    color: '#8FAF9A', usdColor: '#6D8776', background: '#EFF5F0', border: '#D0DFD3',
+  },
   Viajes: {
     color: '#E28A3B',
     usdColor: '#AC692D',
@@ -161,25 +191,50 @@ export const GOAL_COLORS = {
   },
 };
 
+// Paletas cualitativas de alto contraste inspiradas en CUD/ColorBrewer. En
+// gráficos, la leyenda conserva el nombre de cada categoría y el color nunca
+// es la única señal. Se prioriza la separación entre tonos y luminosidades.
 const ACCESSIBLE_CATEGORY_PALETTES = {
-  protanopia: ['#1678A8', '#D49A24', '#8A70B8', '#B875A6', '#258B83', '#8B6B42', '#4779A8', '#D07828'],
-  deuteranopia: ['#1678A8', '#D49A24', '#8064B8', '#D66A27', '#258B83', '#8B6B42', '#4779A8', '#B875A6'],
-  tritanopia: ['#159A78', '#D76A28', '#B875A6', '#C45B5B', '#397CB8', '#8B6B42', '#4779A8', '#A56CBA'],
+  protanopia: ['#006BA6', '#B64F00', '#007A5E', '#875500', '#A34F7B', '#397B9F', '#53616D', '#65549A'],
+  deuteranopia: ['#2456A4', '#A95C00', '#087F79', '#825000', '#9A4D80', '#2E7894', '#555C68', '#60519B'],
+  tritanopia: ['#00765A', '#B0445A', '#73519A', '#895400', '#A64C36', '#286E70', '#595D63', '#975578'],
 };
+
+const ACCESSIBLE_CATEGORY_DARK_PALETTES = {
+  protanopia: ['#83CDEB', '#FFB36F', '#60C4A5', '#F1D072', '#E798C0', '#65ADD0', '#CBD2D6', '#B6A4E4'],
+  deuteranopia: ['#9CBDF7', '#F2BD6B', '#70C7C0', '#E9C27A', '#D9A2C4', '#82BDD5', '#CBD0D5', '#AA9DE7'],
+  tritanopia: ['#73D0AD', '#F08C9F', '#C3A2E5', '#E8BC76', '#FFA77F', '#75C9C9', '#CBD0D5', '#F2A5D3'],
+};
+
+const ACCESSIBLE_GOAL_PALETTES = ACCESSIBLE_CATEGORY_PALETTES;
+const ACCESSIBLE_GOAL_DARK_PALETTES = ACCESSIBLE_CATEGORY_DARK_PALETTES;
+
+const CATEGORY_ORDER = ['Alimentación', 'Servicios', 'Transporte', 'Entretenimiento', 'Salud', 'Hogar', 'Salario', 'Otros ingresos', 'Freelance', 'Viajes', 'Tecnología', 'Educación', 'Emergencias', 'Préstamos', 'Tarjetas', 'Vivienda', 'Otros'];
+const GOAL_ORDER = Object.keys(GOAL_COLORS);
+
+function getVisionMode() {
+  if (typeof document === 'undefined') return 'normal';
+  return document.documentElement.dataset.colorVision || 'normal';
+}
+
+function getVisionPalette(palettes, darkPalettes) {
+  const mode = getVisionMode();
+  if (!mode || mode === 'normal') return null;
+  const darkMode = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+  return (darkMode ? darkPalettes : palettes)[mode] || null;
+}
+
+function withAccessibleColor(base, color) {
+  return { ...base, color, background: `${color}18`, border: `${color}55` };
+}
 
 export function getCategoryColor(category, currency = 'CRC') {
   const base = CATEGORY_COLORS[category] || CATEGORY_COLORS.Otros;
-  const visionMode = typeof document !== 'undefined'
-    ? document.documentElement.dataset.colorVision
-    : 'normal';
-  const palette = ACCESSIBLE_CATEGORY_PALETTES[visionMode];
+  const palette = getVisionPalette(ACCESSIBLE_CATEGORY_PALETTES, ACCESSIBLE_CATEGORY_DARK_PALETTES);
   if (palette) {
-    const categoryNames = Object.keys(CATEGORY_COLORS);
-    const index = Math.max(0, categoryNames.indexOf(category));
-    const color = palette[index % palette.length];
-    const background = `${color}18`;
-    const border = `${color}55`;
-    return { ...base, color, background, border };
+    const index = CATEGORY_ORDER.indexOf(category);
+    const color = palette[(index < 0 ? CATEGORY_ORDER.indexOf('Otros') : index) % palette.length];
+    return withAccessibleColor(base, color);
   }
   if (currency !== 'USD') return base;
 
@@ -189,5 +244,9 @@ export function getCategoryColor(category, currency = 'CRC') {
 }
 
 export function getGoalColor(goalType) {
-  return GOAL_COLORS[goalType] || GOAL_COLORS.Otros;
+  const base = GOAL_COLORS[goalType] || GOAL_COLORS.Otros;
+  const palette = getVisionPalette(ACCESSIBLE_GOAL_PALETTES, ACCESSIBLE_GOAL_DARK_PALETTES);
+  if (!palette) return base;
+  const index = GOAL_ORDER.indexOf(goalType);
+  return withAccessibleColor(base, palette[(index < 0 ? GOAL_ORDER.indexOf('Otros') : index) % palette.length]);
 }

@@ -6,6 +6,6 @@ export function initMembresia(sequelize) {
     organizacion_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
     usuario_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
     rol_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
-    estado: { type: DataTypes.STRING(255), allowNull: false },
-  });
+    estado: { type: DataTypes.STRING(30), allowNull: false },
+  }, { updatedAt: false });
 }

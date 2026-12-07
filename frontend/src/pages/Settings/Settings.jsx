@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   SlidersHorizontal, Palette, Accessibility, Check, Sun, Moon, Type,
   Contrast, Eye, Info, Globe2, Wallet,
@@ -7,6 +7,7 @@ import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import './Settings.css';
 import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
+import { getAccountPreferences, updateAccountPreferences } from '../../services/auth.js';
 
 const tabs = [
   { id: 'general', label: 'General', description: 'Configura tus preferencias regionales.', icon: SlidersHorizontal },
@@ -17,10 +18,41 @@ const tabs = [
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('general');
   const [preferences, setPreferences] = useState(readSettingsPreferences);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('Cargando tus preferencias…');
+  const saveTimer = useRef(null);
 
   useEffect(() => {
+    let active = true;
+    getAccountPreferences().then(async ({ preferences: stored, initialized }) => {
+      if (!active) return;
+      const next = initialized ? stored : readSettingsPreferences();
+      if (!initialized) await updateAccountPreferences(next);
+      if (!active) return;
+      saveSettingsPreferences(next);
+      setPreferences(next);
+      setPreferencesLoaded(true);
+      setSaveStatus('Preferencias guardadas en tu cuenta.');
+    }).catch((error) => {
+      if (!active) return;
+      setPreferencesLoaded(true);
+      setSaveStatus(error.message || 'No se pudieron cargar tus preferencias.');
+    });
+    return () => { active = false; window.clearTimeout(saveTimer.current); };
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return undefined;
     saveSettingsPreferences(preferences);
-  }, [preferences]);
+    setSaveStatus('Guardando cambios…');
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      updateAccountPreferences(preferences)
+        .then(() => setSaveStatus('Preferencias guardadas en tu cuenta.'))
+        .catch((error) => setSaveStatus(error.message || 'No se pudieron guardar tus preferencias.'));
+    }, 300);
+    return () => window.clearTimeout(saveTimer.current);
+  }, [preferences, preferencesLoaded]);
 
   const update = (key, value) => setPreferences((current) => ({ ...current, [key]: value }));
   const active = tabs.find((tab) => tab.id === activeTab) || tabs[0];
@@ -74,7 +106,7 @@ export default function Settings() {
               </div>
               <div className="settings-info-row">
                 <span className="settings-info-icon"><Info size={19} /></span>
-                <div><strong>Tus datos conservan su moneda original</strong><p>Esta preferencia queda guardada, pero no cambia todavía la moneda mostrada en los demás módulos. Tampoco convierte cuentas, movimientos ni valores históricos.</p></div>
+                <div><strong>Tus datos conservan su moneda original</strong><p>Tu moneda principal se guarda en tu cuenta, pero todavía no cambia la moneda mostrada en los demás módulos ni convierte cuentas, movimientos o valores históricos.</p></div>
               </div>
             </div>
           )}
@@ -126,14 +158,14 @@ export default function Settings() {
               </div>
               <div className="settings-section-title settings-subsection-title">
                 <h3>Adaptación para daltonismo</h3>
-                <p>Elige una combinación de colores para distinguir mejor los elementos.</p>
+                <p>Adapta los colores de importes, estados, categorías y gráficos para distinguir mejor la información.</p>
               </div>
               <div className="settings-choice-grid settings-color-grid">
                 {[
-                  { id: 'normal', label: 'Normal', colors: ['#3C9D70','#D99445','#D85C65'], description: 'Colores originales de Verdia.' },
-                  { id: 'protanopia', label: 'Protanopia', colors: ['#1678A8','#E0AD24','#B875A6'], description: 'Ajuste para menor percepción del rojo.' },
-                  { id: 'deuteranopia', label: 'Deuteranopia', colors: ['#1678A8','#E0AD24','#D66A27'], description: 'Ajuste para menor percepción del verde.' },
-                  { id: 'tritanopia', label: 'Tritanopia', colors: ['#159A78','#D76A28','#B875A6'], description: 'Ajuste para menor percepción del azul.' },
+                  { id: 'normal', label: 'Normal', colors: ['#D96845','#D49A24','#7658C7'], description: 'Colores originales de Verdia.' },
+                  { id: 'protanopia', label: 'Protanopia', colors: ['#006BA6','#B64F00','#007A5E'], description: 'Contraste azul y naranja para señales financieras.' },
+                  { id: 'deuteranopia', label: 'Deuteranopia', colors: ['#2456A4','#A95C00','#087F79'], description: 'Contraste azul y ámbar para señales financieras.' },
+                  { id: 'tritanopia', label: 'Tritanopia', colors: ['#00765A','#B0445A','#73519A'], description: 'Evita depender de azul y amarillo.' },
                 ].map((option) => (
                   <button key={option.id} type="button" className={`settings-color-choice ${preferences.colorVision === option.id ? 'selected' : ''}`} onClick={() => update('colorVision', option.id)} aria-pressed={preferences.colorVision === option.id}>
                     <span className="settings-color-swatches">{option.colors.map((color) => <i key={color} style={{ backgroundColor: color }}/>)}</span>
@@ -142,10 +174,10 @@ export default function Settings() {
                   </button>
                 ))}
               </div>
-              <p className="settings-feature-note"><Eye size={15}/> Las preferencias se guardan automáticamente en este navegador.</p>
+              <p className="settings-feature-note"><Eye size={15}/> Las preferencias se guardan automáticamente en tu cuenta y se aplican en este dispositivo.</p>
             </div>
           )}
-          <span className="settings-saved-note" role="status">Los cambios se guardan automáticamente.</span>
+          <span className="settings-saved-note" role="status">{preferencesLoaded ? saveStatus : 'Cargando tus preferencias…'}</span>
         </section>
       </main>
 

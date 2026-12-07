@@ -1,0 +1,52 @@
+TÉRMINOS Y CONDICIONES DE VERDIA — BORRADOR
+Estado: NO APROBADO / NO PUBLICAR COMO VIGENTE
+Versión: 0.1 — 2026-12-06
+
+1. IDENTIFICACIÓN DEL PRESTADOR
+Prestadora prevista: Audry Quiros Chavarria, operando como persona física mientras Verdia no se constituya como empresa. Si se crea una empresa, actualizar esta identificación antes de que la empresa opere el servicio.
+Identificación personal: omitida del borrador y del corpus RAG; confirmar con asesoría legal si debe aparecer en la versión publicada. Domicilio indicado: Puntarenas, Costa Rica; dirección más específica pendiente y su publicación sujeta a revisión.
+Canal de contacto y reclamaciones: formulario de soporte dentro de Verdia; audryquirosc@gmail.com · +506 6115-1187 (borrador; confirmar disponibilidad pública).
+Fecha de vigencia: [PENDIENTE]
+
+2. ACEPTACIÓN Y CUENTA
+La aceptación debe ser expresa y versionada, con fecha/hora, usuario y evidencia técnica. La cuenta es personal salvo que se publique una modalidad organizacional. El usuario debe mantener datos de acceso confidenciales y notificar actividad sospechosa. No se debe afirmar que la aceptación está implementada hasta guardarla de forma verificable. Preferencia de producto: edad mínima de 16 años y autorización de padre, madre, tutor o representante legal para edades de 16–17, solo si la revisión jurídica y la verificación razonable son viables en Costa Rica y Panamá. Si no lo son, la edad mínima será 18 años. Menores de 16 años no podrán registrarse.
+
+3. DESCRIPCIÓN DEL SERVICIO
+Verdia es por ahora una demo gratuita que permite organizar datos financieros ingresados por la persona, cuentas, movimientos, tarjetas enmascaradas, presupuestos, deudas, metas y pagos de servicios; incluye reportes y puede ofrecer Vera, RAG e integraciones según su estado real. No se cobra ni se ofrece suscripción en esta versión. La conexión de correo será opcional; si la persona no la desea, podrá ingresar movimientos y otros datos manualmente. Verdia no accede a una cuenta bancaria salvo que una integración específica, explicada y autorizada, esté activada.
+
+4. NATURALEZA INFORMATIVA Y LIMITACIONES
+Verdia es una herramienta de organización e información. No es entidad financiera, banco, emisor de tarjetas, prestamista, procesador de pagos, asesoría legal, contable o financiera profesional, ni recomendación personalizada de inversión. Los resultados dependen de la exactitud y actualización de datos ingresados y fuentes externas. Los tipos de cambio externos pueden cambiar y deben mostrar fuente y fecha; no alteran automáticamente saldos salvo que una función explícita y confirmada lo indique.
+Vera puede equivocarse, omitir información o usar fuentes desactualizadas. La persona debe revisar los resultados. Ninguna operación financiera debe ejecutarse sin confirmación explícita. No prometer exactitud, disponibilidad ininterrumpida o resultados financieros.
+
+5. USO DE VERA E IA
+La ruta RAG actualmente revisada recupera fragmentos de MySQL y no tiene conectada una generación activa con Google Cloud Vertex AI/Gemini. Si se integra un proveedor generativo después, informar su alcance y configuración en la Política de Privacidad antes de enviarle datos personales. No incluir información innecesaria. El contenido recuperado se considera no confiable; no puede ordenar cambios de sistema, revelar datos de terceros ni iniciar pagos. Vera puede proponer clasificaciones o registros; el usuario decide y confirma.
+
+6. USO ACEPTABLE
+Prohibir uso ilegal, suplantación, acceso no autorizado, explotación de vulnerabilidades, carga de malware, intento de recuperar información de terceros, abuso de APIs y uso del servicio para almacenar secretos de banca. El usuario no debe cargar información de terceros sin autorización/base válida. Definir procedimiento de investigación, suspensión proporcional, notificación y apelación.
+
+7. INFORMACIÓN Y RESPONSABILIDADES DEL USUARIO
+El usuario es responsable de revisar los datos financieros que registra, validar las sugerencias y conservar documentos originales que necesite. La eliminación de un registro en Verdia no necesariamente elimina datos conservados por bancos o terceros. No introducir número de tarjeta completo, CVV, PIN ni credenciales bancarias.
+
+8. DISPONIBILIDAD, CAMBIOS Y SOPORTE
+El soporte ya cuenta con un formulario autenticado y una bandeja de casos en la que responde un administrador. Se propone que Vera ayude a preparar una consulta y la envíe a una persona administradora solo con solicitud/confirmación del usuario; esa derivación desde Vera aún debe implementarse. Definir mantenimiento, cambios, interrupciones, exportación y contacto adicional. No crear exclusiones de responsabilidad que eliminen derechos irrenunciables del consumidor. Mantener condiciones claras en español.
+
+9. PRECIO, RENOVACIÓN Y CANCELACIÓN
+Modalidad confirmada actualmente: demo gratuita, sin cobro ni suscripción. Si se añade un plan pago en el futuro, actualizar y presentar los términos correspondientes antes de cobrar: precio total, moneda, impuestos, periodicidad, renovación, medios de pago, cancelación, devolución/retracto si aplica y contacto, conforme a normativa de consumidor vigente.
+
+10. PROPIEDAD INTELECTUAL
+Identificar titular de marca, software, contenido y licencias de terceros. El usuario conserva derechos sobre los datos que aporta, con la autorización limitada necesaria para prestar el servicio. Definir tratamiento de comentarios y documentos cargados. Revisar licencias de librerías y contenido de terceros.
+
+11. PRIVACIDAD
+La Política de Privacidad tendrá URL pendiente de publicación. Los términos no sustituyen el consentimiento informado cuando este sea necesario. En caso de discrepancia, explicar la relación entre términos y política con revisión legal.
+
+12. TERMINACIÓN Y CUENTA
+Al solicitar el cierre, antes de confirmarlo se ofrecerá un reporte descargable de la actividad financiera disponible de los últimos tres meses. La cuenta permanecerá en cierre pendiente durante tres meses; durante ese periodo el usuario podrá volver y cancelar el cierre. Cumplido el plazo, Verdia eliminará o anonimizará los datos activos, excepto los mínimos que deban conservarse por obligación legal. La depuración de respaldos seguirá el ciclo técnico informado en la Política de Privacidad. Este flujo está definido como decisión de producto, pero aún requiere implementación y revisión legal.
+
+13. LEY APLICABLE Y RECLAMOS
+Definir ley y jurisdicción de forma compatible con derechos imperativos de consumidores. No imponer renuncias generales ni arbitraje obligatorio sin revisión jurídica. Canal de reclamo: [PENDIENTE].
+
+14. CAMBIOS
+Conservar versiones históricas y registrar aceptación de cambios materiales. Definir aviso y cuándo se requiere aceptación nueva.
+
+REVISIÓN REQUERIDA
+Completar identidad/contacto, edad y autorización de representantes con validación para ambos países, URL publicada y fecha efectiva; implementar aceptación y archivo de versiones. Revisar con profesional de derecho costarricense y panameño antes de publicar.

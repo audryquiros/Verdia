@@ -1,3 +1,8 @@
+const DOCX_MIME_TYPES = new Set([
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+const PDF_MIME_TYPES = new Set(['application/pdf']);
+
 async function extractDocxWithMammoth(buffer) {
   try {
     const mammoth = await import('mammoth');
@@ -21,6 +26,10 @@ async function extractPdfWithUnpdf(buffer) {
 
 export async function extractText({ buffer, mimeType, fileName = '' }) {
   if (!Buffer.isBuffer(buffer)) throw new Error('A file buffer is required');
+
+  if (fileName.toLowerCase().endsWith('.csv') || mimeType === 'application/csv' || mimeType === 'application/vnd.ms-excel') {
+    return buffer.toString('utf8');
+  }
 
   if (mimeType?.startsWith('text/') ||
       ['application/json', 'application/xml', 'application/javascript'].includes(mimeType)) {

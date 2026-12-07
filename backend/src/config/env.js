@@ -12,4 +12,29 @@ export const env = {
   GOOGLE_DRIVE_FOLDER_ID: process.env.GOOGLE_DRIVE_FOLDER_ID || '',
   GOOGLE_APPLICATION_CREDENTIALS: process.env.GOOGLE_APPLICATION_CREDENTIALS || '',
   RAG_SPACE_ID: process.env.RAG_SPACE_ID || '',
+  GROQ_API_KEY: process.env.GROQ_API_KEY || '',
+  GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
+  ACCOUNT_CLOSURE_ENCRYPTION_KEY: process.env.ACCOUNT_CLOSURE_ENCRYPTION_KEY || '',
+  MAIL_OAUTH_STATE_SECRET: process.env.MAIL_OAUTH_STATE_SECRET || '',
+  MAIL_TOKEN_ENCRYPTION_KEY: process.env.MAIL_TOKEN_ENCRYPTION_KEY || '',
+  GOOGLE_MAIL_CLIENT_ID: process.env.GOOGLE_MAIL_CLIENT_ID || '',
+  GOOGLE_MAIL_CLIENT_SECRET: process.env.GOOGLE_MAIL_CLIENT_SECRET || '',
+  GOOGLE_MAIL_REDIRECT_URI: process.env.GOOGLE_MAIL_REDIRECT_URI || 'http://localhost:4000/api/mail/oauth/google/callback',
+  MICROSOFT_MAIL_CLIENT_ID: process.env.MICROSOFT_MAIL_CLIENT_ID || '',
+  MICROSOFT_MAIL_CLIENT_SECRET: process.env.MICROSOFT_MAIL_CLIENT_SECRET || '',
+  MICROSOFT_MAIL_REDIRECT_URI: process.env.MICROSOFT_MAIL_REDIRECT_URI || 'http://localhost:4000/api/mail/oauth/outlook/callback',
 };
+
+if (env.NODE_ENV === 'production') {
+  const requiredVariables = ['CORS_ORIGIN', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'GROQ_API_KEY'];
+  const missingVariables = requiredVariables.filter((name) => !process.env[name]?.trim());
+  const usesLocalOrigin = /^https?:\/\/localhost(?::\d+)?$/i.test(env.CORS_ORIGIN);
+
+  if (usesLocalOrigin && !missingVariables.includes('CORS_ORIGIN')) {
+    missingVariables.push('CORS_ORIGIN (debe ser el origen público del frontend)');
+  }
+
+  if (missingVariables.length) {
+    throw new Error(`Configuración de producción incompleta: ${missingVariables.join(', ')}.`);
+  }
+}

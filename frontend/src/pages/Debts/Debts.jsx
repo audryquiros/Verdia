@@ -25,7 +25,7 @@ const formatDebtChangeValue=(key,value,currency='CRC')=>{
  return String(value);
 };
 export default function Debts(){
- const {data,addDebt,updateDebt,removeDebt,addMovement}=useFinanceData();const [view,setView]=useState('cards');const [modal,setModal]=useState(null);const [form,setForm]=useState(emptyForm);const [pendingDebtChanges,setPendingDebtChanges]=useState(null);const [pendingDebtAction,setPendingDebtAction]=useState(null);const [debtFeedback,setDebtFeedback]=useState('');
+ const {data,addDebt,updateDebt,removeDebt,addMovement,applyFinanceCommand}=useFinanceData();const [view,setView]=useState('cards');const [modal,setModal]=useState(null);const [form,setForm]=useState(emptyForm);const [pendingDebtChanges,setPendingDebtChanges]=useState(null);const [pendingDebtAction,setPendingDebtAction]=useState(null);const [debtFeedback,setDebtFeedback]=useState('');
  const accountOptions=(data.accounts||[]).filter((account)=>!account.archived).map((account)=>({value:account.id,label:`${account.name} · ${account.currency}`}));
  const openCreate=()=>{setForm({...emptyForm,accountId:accountOptions[0]?.value||''});setModal({mode:'create'});};
  const openEdit=d=>{setForm({...emptyForm,...d,currency:d.currency||'CRC',registeredAt:d.registeredAt||getLocalDateISO(),dueDate:d.dueDate||'',accountId:'',initialAction:'none',initialAmount:''});setModal({mode:'edit',id:d.id});};
@@ -80,10 +80,12 @@ export default function Debts(){
    }
    setPendingDebtAction({type:'delete',id,debtName:debt.title});
  };
- const confirmDebtAction=()=>{
+ const confirmDebtAction=async()=>{
    if(!pendingDebtAction)return;
    if(pendingDebtAction.type==='delete'){
-     removeDebt(pendingDebtAction.id);
+     const remote=await applyFinanceCommand({action:'delete_debt',id:pendingDebtAction.id});
+     if(remote.available&&!remote.success){setDebtFeedback(remote.message||'No se pudo eliminar la deuda.');setPendingDebtAction(null);return;}
+     if(!remote.available)removeDebt(pendingDebtAction.id);
      setDebtFeedback('La deuda se eliminó correctamente.');
      setPendingDebtAction(null);
      return;
@@ -94,6 +96,12 @@ export default function Debts(){
    }
    const {payload,initialAction,initialAmount}=pendingDebtAction;
    const account=(data.accounts||[]).find((item)=>item.id===payload.accountId);
+   const remote=await applyFinanceCommand({action:'create_debt',debt:payload,initialAction,initialAmount});
+   if(remote.available){
+     if(!remote.success){setDebtFeedback(remote.message||'No se pudo registrar la deuda.');return;}
+     setDebtFeedback('La deuda se registró correctamente.');
+     setPendingDebtAction(null);setModal(null);return;
+   }
    const debtId=`d-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
    const remaining=(initialAction==='payment_initial'||initialAction==='collection_initial')?payload.total-initialAmount:payload.total;
    const currency=account?.currency||payload.currency||'CRC';
@@ -114,7 +122,7 @@ export default function Debts(){
    setPendingDebtAction(null);
    setModal(null);
  };
- const items=data.debts.map(d=>{const visual=getCategoryColor(d.category||'Otros');return {...d,category:d.category||'Otros',value:d.total?Math.min(100,Math.round((1-d.remaining/d.total)*100)):0,visual};});
+ const items=data.debts.map(d=>{const visual=getCategoryColor(d.category||'Otros');return {...d,category:d.category||'Otros',value:d.progress??(d.total?Math.min(100,Math.round((1-d.remaining/d.total)*100)):0),visual};});
  return <div className="simple-page debts-page">
  <Toast message={debtFeedback} type="success" onClose={()=>setDebtFeedback('')} />
  <PageHeader action={<div className="debts-page-actions"><button className="btn btn-primary debts-new-button" onClick={openCreate}><Plus size={16}/>Nueva deuda</button><ViewSwitcher value={view} onChange={setView} ariaLabel="Vista de deudas" options={[{value:'cards',label:'Cards'},{value:'list',label:'Lista'}]}/></div>}/>
@@ -254,7 +262,7 @@ export default function Debts(){
      <p>¿Seguro que deseas aplicar estos cambios a la deuda?</p>
      <div className="modal-actions">
        <button type="button" className="btn btn-outline" onClick={()=>setPendingDebtChanges(null)}>Seguir editando</button>
-       <button type="button" className="btn btn-primary" onClick={()=>{updateDebt(pendingDebtChanges.id,pendingDebtChanges.payload);setDebtFeedback('Los cambios de la deuda se guardaron correctamente.');setPendingDebtChanges(null);setModal(null);}}>Sí, confirmar cambios</button>
+       <button type="button" className="btn btn-primary" onClick={async()=>{const remote=await applyFinanceCommand({action:'save_debt',id:pendingDebtChanges.id,debt:pendingDebtChanges.payload});if(remote.available&&!remote.success){setDebtFeedback(remote.message||'No se pudieron guardar los cambios.');return;}if(!remote.available)updateDebt(pendingDebtChanges.id,pendingDebtChanges.payload);setDebtFeedback('Los cambios de la deuda se guardaron correctamente.');setPendingDebtChanges(null);setModal(null);}}>Sí, confirmar cambios</button>
      </div>
    </div>
  </Modal>}

@@ -3,6 +3,8 @@ import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import Logo from '../../components/Logo/Logo.jsx';
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx';
+import SocialAuthButtons from '../../components/SocialAuthButtons/SocialAuthButtons.jsx';
+import { register } from '../../services/auth.js';
 import '../Login/Auth.css';
 
 export default function Register() {
@@ -13,9 +15,10 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError('');
 
@@ -24,9 +27,16 @@ export default function Register() {
       return;
     }
 
-    // El registro visual conserva el flujo actual del proyecto.
-    // La integración de creación de usuario se conectará cuando el endpoint de registro esté disponible.
-    navigate('/inicio');
+    const [nombre, ...apellidoParts] = name.trim().split(/\s+/);
+    setLoading(true);
+    try {
+      await register({ email, password, nombre, apellido: apellidoParts.join(' ') });
+      navigate('/login', { replace: true, state: { registrationSuccess: true } });
+    } catch (submitError) {
+      setError(submitError.message || 'No se pudo crear la cuenta.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -77,6 +87,7 @@ export default function Register() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
+            minLength={8}
             required
           />
           <button
@@ -109,9 +120,11 @@ export default function Register() {
 
         {error && <p className="auth-error" role="alert">{error}</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit">
-          Registrarme
+        <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
+          {loading ? 'Creando cuenta…' : 'Registrarme'}
         </button>
+
+        <SocialAuthButtons />
 
         <p className="terms">
           Al registrarte aceptas los <a href="#">Términos</a> y la <a href="#">Política de Privacidad</a>.

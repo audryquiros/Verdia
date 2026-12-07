@@ -309,6 +309,123 @@
   margin: 12px 0 0;
 }
 
+/* Mantiene intacta la composición del acceso y adapta sus superficies al tema. */
+:root[data-theme="dark"] .auth-page {
+  background: var(--cream);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .auth-side {
+  background: var(--cream);
+}
+
+:root[data-theme="dark"] .auth-ornament {
+  background:
+    radial-gradient(circle at 78% 18%, rgba(169, 210, 154, .12) 0, transparent 30%),
+    #102b20;
+}
+
+:root[data-theme="dark"] .auth-logo .brand-logo {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-theme="dark"] .auth-title h1,
+:root[data-theme="dark"] .check,
+:root[data-theme="dark"] .auth-card > label {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .auth-card > label {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .auth-card > label:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 4px rgba(169, 210, 154, .12);
+}
+
+:root[data-theme="dark"] .auth-card > label input:not([type="checkbox"]):not([type="radio"]) {
+  background: transparent;
+  color: var(--graphite);
+  caret-color: var(--forest);
+}
+
+:root[data-theme="dark"] .auth-card > label input:not([type="checkbox"]):not([type="radio"])::placeholder {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .auth-card > label input:-webkit-autofill,
+:root[data-theme="dark"] .auth-card > label input:-webkit-autofill:hover,
+:root[data-theme="dark"] .auth-card > label input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--graphite);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--forest);
+}
+
+:root[data-theme="dark"] .auth-card > label button {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .check input {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+:root[data-theme="dark"] .check input:checked {
+  background: var(--forest);
+  border-color: var(--forest);
+}
+
+:root[data-theme="dark"] .check input:checked::before {
+  border-color: #17231c;
+}
+
+:root[data-theme="dark"] .auth-row a,
+:root[data-theme="dark"] .auth-footer a,
+:root[data-theme="dark"] .terms a {
+  color: var(--forest);
+}
+
+:root[data-theme="dark"] .or {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .auth-error {
+  color: #ffaaa3;
+}
+
+.social-auth-button svg {
+  flex: 0 0 18px;
+}
+
+.auth-success {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(83, 143, 105, .35);
+  border-radius: 12px;
+  background: rgba(169, 210, 154, .18);
+  color: var(--forest);
+  font-size: .9rem;
+}
+
+.auth-closure-success {
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] .auth-success {
+  color: var(--soft-green);
+  border-color: rgba(169, 210, 154, .3);
+  background: rgba(169, 210, 154, .1);
+}
+
+.social-auth-button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
 @media (max-width: 1100px) {
   .auth-page {
     grid-template-columns: 52% 48%;
@@ -377,3 +494,4 @@
     grid-template-columns: 1fr;
   }
 }
+.auth-restore-note{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(169,210,154,.14);color:var(--soft-green);font-size:.82rem;line-height:1.45}

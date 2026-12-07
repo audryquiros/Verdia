@@ -586,6 +586,62 @@
   }
 }
 
+@media (max-width: 650px) {
+  .goals-page .page-header { flex-wrap: wrap; align-items: center; min-height: 0; row-gap: 10px; }
+  .goals-page .page-header-copy { flex: 1 1 calc(100% - 54px); }
+  .goals-page .page-header-actions { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: nowrap; }
+  .goals-page .goals-page-actions { flex: 1 1 auto; min-width: 0; width: auto; flex-wrap: nowrap; }
+  .goals-page .goals-new-button { min-height: 40px; padding-inline: 12px; white-space: nowrap; }
+  .goals-page .view-switcher { flex: 0 0 auto; }
+}
+
+/* Portal de confirmación: mantiene la revisión de datos ordenada fuera de .goals-page. */
+.goal-confirmation-modal .goal-review-list { display:grid; gap:8px; }
+.goal-confirmation-modal .goal-review-row {
+  display:grid;
+  grid-template-columns:minmax(115px,.85fr) minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  padding:11px 12px;
+  border:1px solid var(--line-soft);
+  border-radius:10px;
+  background:#f8faf6;
+  color:var(--graphite);
+  font-size:.8rem;
+  overflow-wrap:anywhere;
+}
+.goal-confirmation-modal .goal-review-row strong { color:var(--graphite); }
+.goal-confirmation-modal .goal-review-row > span:first-of-type { color:var(--muted); }
+.goal-confirmation-modal .goal-review-row > span:last-child { color:var(--forest); font-weight:750; }
+.goal-confirmation-modal .goal-review-row b { color:var(--muted); }
+.goal-confirmation-modal .goal-review-row--single { grid-template-columns:minmax(125px,.75fr) minmax(0,1.25fr); gap:8px 16px; }
+.goal-confirmation-modal .goal-review-note {
+  margin:14px 0 0;
+  padding:12px 14px;
+  border:1px solid #d8e8d2;
+  border-radius:11px;
+  background:#edf5e9;
+  color:#53665a;
+  font-size:.8rem;
+  line-height:1.5;
+}
+.goal-confirmation-modal .modal-actions { margin-top:18px; }
+:root[data-theme="dark"] .goal-confirmation-modal .goal-review-row {
+  background:var(--surface-soft);
+  border-color:var(--line);
+}
+:root[data-theme="dark"] .goal-confirmation-modal .goal-review-row--single > span { color:var(--soft-green); }
+:root[data-theme="dark"] .goal-confirmation-modal .goal-review-note {
+  background:var(--surface-soft);
+  border-color:var(--line);
+  color:var(--muted);
+}
+@media (max-width:600px) {
+  .goal-confirmation-modal .goal-review-row--single { grid-template-columns:minmax(0,1fr); gap:5px; }
+  .goal-confirmation-modal .modal-actions { flex-direction:column-reverse; }
+  .goal-confirmation-modal .modal-actions button { width:100%; }
+}
+
 
 /* Formulario de metas: mismo patrón visual que el resto de formularios Verdia. */
 .goals-page .goal-form-section-heading {
@@ -681,10 +737,19 @@
 
 @media (max-width: 850px) {
   .goals-page .page-header-icon {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    flex-basis: 36px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    flex-basis: 42px;
   }
+}
+
+@media (max-width: 650px) {
+  .goals-page .page-header { flex-wrap: wrap; align-items: center; min-height: 0; row-gap: 10px; }
+  .goals-page .page-header-copy { flex: 1 1 calc(100% - 54px); }
+  .goals-page .page-header-actions { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: nowrap; }
+  .goals-page .goals-page-actions { flex: 1 1 auto; min-width: 0; width: auto; flex-wrap: nowrap; }
+  .goals-page .goals-new-button { min-height: 40px; padding-inline: 12px; white-space: nowrap; }
+  .goals-page .view-switcher { flex: 0 0 auto; }
 }

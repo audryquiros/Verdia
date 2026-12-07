@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Car, Gamepad2, LockKeyhole, Pencil, PiggyBank, Plus, SlidersHorizontal, Trash2, Utensils } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import ProgressBar from '../../components/ProgressBar/ProgressBar.jsx';
@@ -43,7 +43,7 @@ function isCurrentPeriod(period) {
 }
 
 export default function Budgets() {
-  const { data, summary, addBudget, updateBudget, adjustBudget, removeBudget, ensureFixedBudgetsForPeriod } = useFinanceData();
+  const { data, summary, addBudget, updateBudget, adjustBudget, removeBudget, ensureFixedBudgetsForPeriod, getPeriodCalculations, periodCalculationsVersion } = useFinanceData();
   const currentPeriod = getCurrentPeriodKey();
   const availablePeriods = Array.from(new Set([currentPeriod, ...(data.budgets || []).map((item) => item.period).filter(Boolean)])).sort(comparePeriods);
   const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod);
@@ -57,6 +57,21 @@ export default function Budgets() {
   const [comparisonModal, setComparisonModal] = useState(null);
   const feedbackTimer = useRef(null);
 
+  const selectedPeriodDate = new Date(Number(selectedPeriod.slice(0, 4)), Number(selectedPeriod.slice(5, 7)) - 2, 1);
+  const previousPeriod = `${selectedPeriodDate.getFullYear()}-${String(selectedPeriodDate.getMonth() + 1).padStart(2, '0')}`;
+  const comparisonBasePeriod = comparisonModal?.basePeriod || previousPeriod;
+  const comparisonCurrentPeriod = comparisonModal?.currentPeriod || selectedPeriod;
+  const analysisPeriods = useMemo(() => [...new Set([selectedPeriod, previousPeriod, comparisonBasePeriod, comparisonCurrentPeriod])], [selectedPeriod, previousPeriod, comparisonBasePeriod, comparisonCurrentPeriod]);
+  const [remoteAnalysis, setRemoteAnalysis] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getPeriodCalculations(analysisPeriods, { currency: summary.baseCurrency }).then((result) => {
+      if (active) setRemoteAnalysis(result);
+    });
+    return () => { active = false; };
+  }, [analysisPeriods, data, getPeriodCalculations, periodCalculationsVersion, summary.baseCurrency]);
+
   useEffect(() => {
     if (!availablePeriods.includes(selectedPeriod)) setSelectedPeriod(currentPeriod);
   }, [availablePeriods.join('|'), currentPeriod, selectedPeriod]);
@@ -67,7 +82,10 @@ export default function Budgets() {
 
   useEffect(() => () => feedbackTimer.current && clearTimeout(feedbackTimer.current), []);
 
-  const periodSummary = calculateSummary(data, selectedPeriod);
+  const localPeriodSummary = calculateSummary(data, selectedPeriod);
+  const validRemoteAnalysis = remoteAnalysis?.currency === summary.baseCurrency ? remoteAnalysis : null;
+  const selectedServerPeriod = validRemoteAnalysis?.periodSummaries?.[selectedPeriod];
+  const periodSummary = selectedServerPeriod ? { ...localPeriodSummary, spentByCategory: selectedServerPeriod.spentByCategory, periodPlanned: [] } : localPeriodSummary;
   const selectedIsCurrent = isCurrentPeriod(selectedPeriod);
   const selectedIsPast = selectedPeriod < currentPeriod;
   const selectedIsFuture = selectedPeriod > currentPeriod;
@@ -157,27 +175,30 @@ export default function Budgets() {
   const items = (data.budgets || [])
     .filter((item) => item.period === selectedPeriod)
     .map((item) => {
+      const serverBudget = selectedServerPeriod?.budgetRows?.find((row) => row.id === item.id);
       const spent = periodSummary.spentByCategory[item.name] || 0;
-      const planned = periodSummary.periodPlanned
-        .filter((movement) => movement.type === 'expense' && movement.category === item.name)
-        .reduce((sum, movement) => sum + Number(movement.amount || 0), 0);
+      const planned = selectedServerPeriod
+        ? selectedServerPeriod.plannedByCategory[item.name] || 0
+        : periodSummary.periodPlanned
+          .filter((movement) => movement.type === 'expense' && movement.category === item.name)
+          .reduce((sum, movement) => sum + Number(movement.amount || 0), 0);
       return {
         ...item,
-        spent,
-        planned,
-        value: item.limit ? Math.min(100, Math.round((spent / item.limit) * 100)) : 0,
-        availableAfterPlanned: item.limit - spent - planned,
+        spent: serverBudget?.spent ?? spent,
+        planned: serverBudget?.planned ?? planned,
+        value: serverBudget?.progress ?? (item.limit ? Math.min(100, Math.round((spent / item.limit) * 100)) : 0),
+        availableAfterPlanned: serverBudget?.availableAfterPlanned ?? (item.limit - spent - planned),
       };
     });
 
-  const previousPeriodDate = new Date(Number(selectedPeriod.slice(0, 4)), Number(selectedPeriod.slice(5, 7)) - 2, 1);
-  const previousPeriod = `${previousPeriodDate.getFullYear()}-${String(previousPeriodDate.getMonth() + 1).padStart(2, '0')}`;
-  const previousSummary = calculateSummary(data, previousPeriod);
+  const previousServerPeriod = validRemoteAnalysis?.periodSummaries?.[previousPeriod];
+  const previousSummary = previousServerPeriod ? { spentByCategory: previousServerPeriod.spentByCategory } : calculateSummary(data, previousPeriod);
   const comparisonItems = items.map((item) => {
     const previousBudget = (data.budgets || []).find((budget) => budget.period === previousPeriod && budget.name === item.name);
-    const previousSpent = previousSummary.spentByCategory[item.name] || 0;
-    const previousLimit = previousBudget ? Number(previousBudget.limit) : null;
-    const previousSurplus = previousLimit !== null ? previousLimit - previousSpent : null;
+    const previousServerBudget = previousServerPeriod?.budgetRows?.find((row) => row.name === item.name);
+    const previousSpent = previousServerBudget?.spent ?? previousSummary.spentByCategory[item.name] ?? 0;
+    const previousLimit = previousServerBudget?.limit ?? (previousBudget ? Number(previousBudget.limit) : null);
+    const previousSurplus = previousServerBudget?.surplus ?? (previousLimit !== null ? previousLimit - previousSpent : null);
     return { ...item, previousBudget, previousSpent, previousLimit, previousSurplus };
   });
   const fixedSuggestions = comparisonItems.filter((item) => item.type === 'FIJO' && item.previousSurplus !== null && item.previousSurplus > 0 && !(item.adjustments || []).length);
@@ -192,10 +213,8 @@ export default function Budgets() {
     label: formatPeriod(period),
   }));
 
-  const comparisonBasePeriod = comparisonModal?.basePeriod || previousPeriod;
-  const comparisonCurrentPeriod = comparisonModal?.currentPeriod || selectedPeriod;
-  const comparisonBaseSummary = calculateSummary(data, comparisonBasePeriod);
-  const comparisonCurrentSummary = calculateSummary(data, comparisonCurrentPeriod);
+  const comparisonBaseSummary = validRemoteAnalysis?.periodSummaries?.[comparisonBasePeriod] || calculateSummary(data, comparisonBasePeriod);
+  const comparisonCurrentSummary = validRemoteAnalysis?.periodSummaries?.[comparisonCurrentPeriod] || calculateSummary(data, comparisonCurrentPeriod);
   const comparisonBudgetNames = Array.from(new Set([
     ...(data.budgets || []).filter((budget) => budget.period === comparisonBasePeriod).map((budget) => budget.name),
     ...(data.budgets || []).filter((budget) => budget.period === comparisonCurrentPeriod).map((budget) => budget.name),
@@ -203,12 +222,14 @@ export default function Budgets() {
   const modalComparisonItems = comparisonBudgetNames.map((name) => {
     const baseBudget = (data.budgets || []).find((budget) => budget.period === comparisonBasePeriod && budget.name === name);
     const currentBudget = (data.budgets || []).find((budget) => budget.period === comparisonCurrentPeriod && budget.name === name);
-    const baseSpent = comparisonBaseSummary.spentByCategory[name] || 0;
-    const currentSpent = comparisonCurrentSummary.spentByCategory[name] || 0;
-    const baseLimit = baseBudget ? Number(baseBudget.limit) : null;
-    const currentLimit = currentBudget ? Number(currentBudget.limit) : null;
-    const baseDifference = baseLimit === null ? null : baseLimit - baseSpent;
-    const currentDifference = currentLimit === null ? null : currentLimit - currentSpent;
+    const baseServerBudget = validRemoteAnalysis?.periodSummaries?.[comparisonBasePeriod]?.budgetRows?.find((row) => row.name === name);
+    const currentServerBudget = validRemoteAnalysis?.periodSummaries?.[comparisonCurrentPeriod]?.budgetRows?.find((row) => row.name === name);
+    const baseSpent = baseServerBudget?.spent ?? comparisonBaseSummary.spentByCategory[name] ?? 0;
+    const currentSpent = currentServerBudget?.spent ?? comparisonCurrentSummary.spentByCategory[name] ?? 0;
+    const baseLimit = baseServerBudget?.limit ?? (baseBudget ? Number(baseBudget.limit) : null);
+    const currentLimit = currentServerBudget?.limit ?? (currentBudget ? Number(currentBudget.limit) : null);
+    const baseDifference = baseServerBudget?.surplus ?? (baseLimit === null ? null : baseLimit - baseSpent);
+    const currentDifference = currentServerBudget?.surplus ?? (currentLimit === null ? null : currentLimit - currentSpent);
     return { name, baseBudget, currentBudget, baseSpent, currentSpent, baseLimit, currentLimit, baseDifference, currentDifference };
   });
 

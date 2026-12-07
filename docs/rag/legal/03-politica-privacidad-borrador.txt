@@ -1,0 +1,55 @@
+POLÍTICA DE PRIVACIDAD DE VERDIA — BORRADOR PARA COMPLETAR
+Estado: NO APROBADO / NO PUBLICAR COMO VIGENTE
+Jurisdicciones previstas: Costa Rica y Panamá
+Versión: 0.1 — 2026-12-06
+
+1. QUIÉN TRATA LOS DATOS
+Responsable y prestadora prevista: Audry Quiros Chavarria, operando como persona física mientras Verdia no se constituya como empresa (decisión de producto del 2026-12-06). Si se crea una empresa, actualizar esta identificación antes de continuar operando bajo esa entidad.
+Identificación personal: dato recibido para completar el expediente, omitido de este documento y del corpus RAG por privacidad. Confirmar con asesoría legal si debe publicarse en la versión final.
+Domicilio indicado: Puntarenas, Costa Rica. Dirección más específica: pendiente; confirmar con asesoría qué nivel de domicilio debe publicarse.
+Contacto de privacidad y solicitudes: audryquirosc@gmail.com · +506 6115-1187 (borrador; confirmar que estos datos pueden publicarse).
+Contacto de soporte: formulario dentro de Verdia; correo audryquirosc@gmail.com · +506 6115-1187 (borrador; confirmar disponibilidad pública).
+
+2. A QUIÉN APLICA
+Alcance previsto: demo web gratuita ofrecida inicialmente en Costa Rica y Panamá. Preferencia de producto: admitir desde los 16 años y solicitar autorización previa de padre, madre, tutor o representante legal para edades de 16–17. Esta opción solo se habilitará si la asesoría jurídica confirma el mecanismo y se puede verificar de forma razonable en ambos países. Si no resulta viable, se fijará la edad mínima en 18 años. No se aceptarán menores de 16 años. No se ofrece modalidad empresarial por ahora.
+
+3. DATOS QUE PODEMOS TRATAR
+Según funciones que se activen y datos que la persona proporcione: nombre, correo, autenticación y sesiones; cuentas y saldos; movimientos, presupuestos, tarjetas identificadas parcialmente, deudas, metas, servicios y pagos; mensajes, consultas a Vera y propuestas; documentos o extractos que la persona decida cargar; información de correo solo si autoriza una integración; datos técnicos mínimos de dispositivo, eventos de seguridad y registros de auditoría.
+No solicitar ni almacenar número completo de tarjeta, CVV, PIN, contraseña de banca en línea ni códigos de autenticación. Verificar controles de carga para impedir que el usuario envíe datos prohibidos.
+La interfaz permite ingresar información financiera manualmente. La conexión de correo será opcional: quien la autorice podrá usar las funciones previstas para esa integración; quien no la autorice podrá registrar sus datos manualmente. La integración de correo no debe activarse ni describirse como operativa hasta implementar y verificar proveedor, scopes, procesamiento y revocación. Completar inventario exacto de campos, logs, cookies/localStorage, analítica, telemetría y backups tras revisar despliegue.
+
+4. FINALIDADES Y BASE JURÍDICA
+Usar datos solo para: crear y proteger la cuenta; prestar las funciones solicitadas; registrar y calcular saldos dentro de Verdia; mostrar reportes y recordatorios; procesar documentos o consultas a Vera cuando se active; dar soporte; prevenir fraude/abuso; mantener seguridad, auditoría y continuidad; cumplir obligaciones legales; y mejorar el servicio con datos minimizados y base válida.
+Para cada finalidad, el responsable debe documentar la base jurídica aplicable. Obtener consentimiento informado cuando sea la base requerida; mantener separado el consentimiento opcional (por ejemplo, conexión de correo o comunicaciones promocionales) de la aceptación necesaria para prestar el servicio. No condicionar servicios no relacionados a consentimientos opcionales.
+
+5. CÓMO FUNCIONA VERA Y EL RAG
+En la ruta RAG revisada, el backend recupera fragmentos de MySQL y devuelve el texto para que Vera lo use como contexto; no se encontró una llamada generativa activa a Gemini/Vertex en esa ruta. Existe código de proveedor Google Cloud que no está conectado al servicio activo. Por tanto, no describir Vertex AI/Gemini como proveedor actualmente activo. Si se conecta en el futuro, actualizar esta política antes de enviar preguntas o contexto con datos personales e identificar modelo, región, retención, contrato y campos transmitidos. La autorización general para usar Vera no equivale automáticamente a cualquier consentimiento específico que pudiera requerirse. Mantener las fuentes globales separadas de los datos financieros privados.
+Los documentos públicos de conocimiento y los datos privados financieros deben tener índices y permisos separados. Un usuario no debe recuperar datos de otro. Los documentos externos se consideran no confiables y no pueden cambiar instrucciones del sistema ni autorizar operaciones.
+
+6. CORREO, SOPORTE Y DOCUMENTOS
+La conexión de correo será opcional. La persona podrá elegir conectarla o continuar ingresando los datos manualmente; rechazar la conexión no impedirá usar las funciones de registro manual. Antes de habilitar OAuth, indicar proveedor, scopes, finalidad, alcance de lectura, procesamiento, conservación y revocación. No leer mensajes fuera del alcance autorizado. Una detección extraída será una sugerencia, no un movimiento confirmado hasta revisión de la persona.
+Verdia ya contiene un formulario autenticado de soporte y una bandeja donde un administrador responde en el mismo caso. Se propone que Vera ayude a formular una consulta y la derive a soporte humano solo cuando la persona lo solicite/confirme. El personal debe ver el contenido del caso compartido para atenderlo, no abrir automáticamente la información financiera. Los comprobantes/documentos requieren aviso separado sobre formatos, acceso, almacenamiento y eliminación.
+
+7. PROVEEDORES Y DESTINATARIOS
+Proveedores/servicios identificados en el código: MySQL para persistencia; Google Drive API con acceso de lectura para ingerir documentos RAG; API del Ministerio de Hacienda de Costa Rica para el tipo de cambio. Hay código de Google Cloud Vertex AI/Gemini, pero no se encontró conectado a la generación activa de respuestas. La conexión OAuth de Gmail/Outlook tampoco se encontró implementada en backend y no debe presentarse como activa. Hosting productivo, regiones efectivas, subencargados, condiciones de retención, proveedor de correo transaccional, analítica y backups todavía deben confirmarse. Para cada proveedor incluir razón social, función, datos recibidos, país/región, subencargados, base contractual, retención, transferencias y URL de privacidad. No afirmar que un proveedor no usa datos para entrenamiento sin revisar contrato/configuración vigente.
+
+8. TRANSFERENCIAS INTERNACIONALES
+Describir los países/regiones reales de almacenamiento, soporte, recuperación y procesamiento. Evaluar requisitos costarricenses aplicables antes de transferir. La autorización para conectarse a Google no sustituye el análisis de transferencias ni el deber de información.
+
+9. CONSERVACIÓN Y ELIMINACIÓN
+Decisión técnica de producto: antes de confirmar el cierre, la interfaz ofrece un reporte descargable de la actividad financiera disponible de los últimos tres meses. Al confirmar, los datos asociados se retiran de las tablas activas de la aplicación y se guarda un respaldo cifrado para restaurar la cuenta durante tres meses. Se conserva temporalmente una referencia mínima de cuenta en estado CIERRE_PENDIENTE para bloquear el acceso normal y permitir autenticación de restauración. Si la persona no restaura la cuenta, el proceso programado elimina el respaldo y esa referencia al vencer el plazo. No afirmar que esto purga almacenamiento externo, logs o respaldos operativos hasta verificarlos. La migración, configuración de clave, pruebas y revisión jurídica siguen pendientes antes del despliegue y publicación como promesa vigente.
+
+10. SEGURIDAD Y INCIDENTES
+Aplicar acceso de mínimo privilegio, autenticación segura, protección de secretos, cifrado en tránsito y en reposo donde corresponda, separación por usuario, registros de acceso, copias de seguridad, parches, gestión de vulnerabilidades y respuesta a incidentes. Describir solo controles verificados. Ante incidente, activar el proceso interno y determinar notificaciones exigibles, destinatarios y plazos conforme a la normativa vigente.
+
+11. DERECHOS DE LAS PERSONAS
+Incluir canal, información que se solicitará para verificar identidad de forma proporcional, forma de presentar solicitudes de acceso, rectificación, actualización, supresión u otros derechos reconocidos por la ley, respuesta dentro del plazo legal vigente y vía para acudir a PRODHAB. Definir cómo se responde a solicitudes incompletas, oposiciones y datos que deban conservarse por obligación.
+
+12. COOKIES, LOCAL STORAGE Y PREFERENCIAS
+Inventariar almacenamiento local, cookies, tokens, preferencias de tema, filtros y colas de sincronización. Indicar qué se queda en el dispositivo, propósito, expiración y cómo cerrar sesión/borrar datos. No guardar datos financieros sensibles sin necesidad ni presentar localStorage como equivalente a almacenamiento seguro.
+
+13. CAMBIOS Y CONTACTO
+Versión, fecha de vigencia, historial de cambios y aviso de cambios: [DEFINIR]. Para cambios materiales que requieran nuevo consentimiento, solicitarlo antes de activar el tratamiento correspondiente.
+
+PENDIENTES BLOQUEANTES
+Completar nombre legal, identificación, domicilio y contactos de la persona responsable/prestadora; revisar si puede admitirse 16+ con autorización de representante y verificación razonable en ambos países, o fijar 18+ si no es viable; confirmar configuración contractual de Vertex AI, proveedores y hosting; definir retención, cookies, transferencias e incidentes; implementar el enlace y consentimiento versionado antes de recopilar datos bajo una política aprobada. Si se constituye una empresa, actualizar responsable y documentos. El registro de conexión de correo debe seguir siendo opcional y tener alternativa manual.

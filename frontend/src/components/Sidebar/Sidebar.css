@@ -1,1 +1,84 @@
 .sidebar{width:240px;background:var(--forest-dark);color:#DCEBE1;min-height:100vh;position:fixed;left:0;top:0;bottom:0;padding:24px 14px 18px;display:flex;flex-direction:column;z-index:30;overflow:hidden}.sidebar-vine{position:absolute;left:-38px;bottom:-100px;width:225px;height:475px;background-image:url('../../assets/brand/botanical/enredadera.svg');background-repeat:no-repeat;background-position:center bottom;background-size:contain;opacity:.20;transform:rotate(-3deg);pointer-events:none;z-index:0}.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:0 9px;position:relative;z-index:2}.sidebar-logo{display:block;width:155px;height:auto;object-fit:contain}.mobile-close{display:none;background:transparent;border:0;color:#fff}.sidebar-nav{display:flex;flex-direction:column;gap:5px;margin-top:40px;position:relative;z-index:2}.sidebar-active-frame{position:absolute;left:0;top:0;border-radius:11px;pointer-events:none;background:var(--soft-green);box-shadow:0 0 0 1px rgba(169,210,154,.55) inset;z-index:0;transition:transform .2s cubic-bezier(.45,0,.2,1),width .2s cubic-bezier(.45,0,.2,1),height .2s cubic-bezier(.45,0,.2,1),opacity .16s ease}.sidebar-active-frame--initial{transition:none}.side-link{display:flex;align-items:center;gap:13px;padding:11px 13px;min-height:42px;border-radius:11px;font-size:.8667rem;line-height:1.2;font-weight:650;color:#C5D8CC;transition:background .16s ease,color .16s ease,transform .16s ease}.side-link.active{background:transparent;color:#173C2B;position:relative;z-index:1}.side-link:hover{background:rgba(169,210,154,.13);color:#fff;transform:translateX(1px);position:relative;z-index:1}.side-link.active:hover{background:transparent;color:#173C2B}@media (prefers-reduced-motion:reduce){.sidebar-active-frame{transition:none}.side-link{transition:none}}@media(max-width:850px){.sidebar{transform:translateX(-100%);transition:.2s ease;width:280px}.sidebar.open{transform:translateX(0)}.mobile-close{display:block}}
+
+/* Tipo de cambio oficial visible al pie de la navegación. */
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 216, 204, .34) transparent;
+}
+
+.sidebar-rate-card {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 11px 12px 10px;
+  border: 1px solid rgba(220, 235, 225, .15);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, .12);
+  color: #e8f2eb;
+}
+
+.sidebar-rate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sidebar-rate-title strong {
+  font-size: .72rem;
+  line-height: 1.2;
+}
+
+.sidebar-rate-title small,
+.sidebar-rate-source {
+  color: #a9c0b2;
+  font-size: .58rem;
+  line-height: 1.25;
+}
+
+.sidebar-rate-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 10px 0 8px;
+}
+
+.sidebar-rate-values > div + div {
+  padding-left: 9px;
+  border-left: 1px solid rgba(220, 235, 225, .18);
+}
+
+.sidebar-rate-values span {
+  display: block;
+  margin-bottom: 3px;
+  color: #b5c9bc;
+  font-size: .58rem;
+}
+
+.sidebar-rate-values strong {
+  display: block;
+  color: #f2f7f3;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+.sidebar-rate-source { display: block; }
+.sidebar-rate-status,.sidebar-rate-error { margin: 10px 0 8px; color: #d4e2d9; font-size: .62rem; }
+.sidebar-rate-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sidebar-rate-error button { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid rgba(220,235,225,.22); border-radius: 8px; color: #e8f2eb; background: rgba(255,255,255,.07); }
+.sidebar-rate-error button:hover { background: rgba(255,255,255,.14); }
+
+@media (max-height: 760px) {
+  .sidebar { padding-top: 18px; padding-bottom: 12px; }
+  .sidebar-nav { margin-top: 24px; }
+  .side-link { min-height: 38px; padding-top: 9px; padding-bottom: 9px; }
+  .sidebar-rate-card { padding-top: 8px; padding-bottom: 8px; }
+  .sidebar-rate-values { margin: 7px 0 5px; }
+}
+
+.side-link-label { flex: 1; min-width: 0; }
+.sidebar-proposal-count { display: grid; flex: 0 0 auto; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #d96845; color: #fff; font-size: .62rem; font-weight: 850; line-height: 1; }

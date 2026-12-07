@@ -1989,6 +1989,18 @@
   }
 }
 
+@media (max-width: 650px) {
+  .cards-page.cards-modal.modal-large { width: calc(100vw - 20px); max-width: calc(100vw - 20px); }
+  .cards-page.cards-modal.modal-large .modal-body { padding: 16px; }
+  .cards-page.cards-modal .card-modal-form,
+  .cards-page.cards-modal .card-form-layout,
+  .cards-page.cards-modal .card-preview-column { width: 100%; min-width: 0; }
+  .cards-page.cards-modal .card-preview-column > .credit-card { display: flex; width: 100%; max-width: 100%; min-width: 0; min-height: 0; height: auto; aspect-ratio: 1.78 / 1; box-sizing: border-box; padding: clamp(14px, 4vw, 22px); }
+  .cards-page.cards-modal .credit-card__alias { max-width: 100%; overflow-wrap: anywhere; }
+  .cards-page.cards-modal .credit-card__number { font-size: clamp(1rem, 5vw, 1.45rem); }
+  .cards-page.cards-modal .card-form-layout .modal-actions { padding-right: 0; flex-wrap: wrap; }
+}
+
 
 .card-confirm-content > p { margin: 0; color: var(--graphite, #26342b); line-height: 1.6; }
 .card-confirm-content .modal-actions { margin-top: 22px; }
@@ -2392,12 +2404,12 @@
   font-weight: 700;
 }
 .card-movement-row__status.status-confirmed {
-  background: #eaf3e9;
-  color: #285e45;
+  background: var(--semantic-success-soft);
+  color: var(--semantic-success);
 }
 .card-movement-row__status.status-planned {
-  background: #fff5df;
-  color: #91691c;
+  background: var(--semantic-warning-soft);
+  color: var(--semantic-warning);
 }
 .card-movement-row > b {
   color: var(--graphite);
@@ -2536,6 +2548,60 @@
   .modal-shell.card-statement-modal .card-statement-form .modal-actions button {
     flex: 1 1 auto;
   }
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal :is(
+  .card-register-payment-bank,
+  .card-payment-panel__notice,
+  .card-statement-aside__note,
+  .card-statement-upload
+) {
+  background: var(--surface-soft) !important;
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal :is(
+  .card-register-payment-bank strong,
+  .card-statement-aside__note strong,
+  .card-statement-upload__copy strong
+) {
+  color: var(--soft-green);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal :is(
+  .card-register-payment-bank p,
+  .card-statement-aside__note p,
+  .card-payment-proof__note,
+  .card-statement-upload__copy small
+) {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-register-payment-fields :is(input, select) {
+  background: var(--surface-soft) !important;
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-register-payment-fields select option {
+  background: var(--surface);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-statement-upload__icon {
+  background: #344b3a;
+  color: var(--soft-green);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-statement-upload__action {
+  color: var(--soft-green);
+}
+
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-statement-upload:hover,
+:root[data-theme="dark"] .modal-shell.card-register-payment-modal .card-statement-upload.has-file {
+  background: var(--selected-surface) !important;
+  border-color: var(--soft-green);
 }
 
 
@@ -3142,6 +3208,40 @@
   top: 50%;
   left: 8px;
   transform: translateY(-50%);
+}
+
+/* Mantiene completa y centrada la tarjeta activa en el wallet de tablet. */
+@media (min-width: 651px) and (max-width: 900px) {
+  .cards-page .wallet-card-shell {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 12px;
+  }
+  .cards-page .wallet-carousel {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+  }
+  .cards-page .wallet-carousel__stack {
+    height: auto;
+    min-height: 0;
+    padding: 24px clamp(18px, 7vw, 58px);
+  }
+  .cards-page .wallet-carousel__stage {
+    height: clamp(280px, 46vw, 360px);
+    min-height: 0;
+  }
+  .cards-page .wallet-carousel__card-slot--active {
+    width: min(100%, 460px);
+  }
+  .cards-page .wallet-card-shell .wallet-carousel__card-slot--active > .credit-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 1.78 / 1;
+  }
 }
 
 
@@ -3822,4 +3922,28 @@
   .cards-page .credit-card__liquid::after {
     transition: none;
   }
+}
+
+@media(max-width:650px){
+  .card-design-menu--portal{max-width:calc(100vw - 24px)!important;border-radius:13px}
+  .card-design-menu--portal .card-design-menu__head{padding:10px 11px 8px;gap:8px}
+  .card-design-menu--portal .card-design-menu__body{grid-template-columns:82px minmax(0,1fr);height:calc(100% - 62px)!important;max-height:none!important}
+  .card-design-menu--portal .card-design-categories{padding:7px 6px;gap:2px}
+  .card-design-menu--portal .card-design-categories button{padding:7px 6px;font-size:.6rem;line-height:1.2}
+  .card-design-menu--portal .card-design-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+  .card-design-menu--portal .card-design-option{padding:5px;border-radius:10px}
+  .card-design-menu--portal .card-design-option__visual{aspect-ratio:1.65 / 1}
+  .card-design-menu--portal .card-design-option__name{font-size:.6rem;line-height:1.2}
+}
+
+@media (max-width: 650px) {
+  .cards-page.cards-modal.modal-large { width: calc(100vw - 20px); max-width: calc(100vw - 20px); }
+  .cards-page.cards-modal.modal-large .modal-body { padding: 16px; }
+  .cards-page.cards-modal .card-modal-form,
+  .cards-page.cards-modal .card-form-layout,
+  .cards-page.cards-modal .card-preview-column { width: 100%; min-width: 0; }
+  .cards-page.cards-modal .card-preview-column > .credit-card { display: flex; width: 100%; max-width: 100%; min-width: 0; min-height: 0; height: auto; aspect-ratio: 1.78 / 1; box-sizing: border-box; padding: clamp(14px, 4vw, 22px); }
+  .cards-page.cards-modal .credit-card__alias { max-width: 100%; overflow-wrap: anywhere; }
+  .cards-page.cards-modal .credit-card__number { font-size: clamp(1rem, 5vw, 1.45rem); }
+  .cards-page.cards-modal .card-form-layout .modal-actions { padding-right: 0; flex-wrap: wrap; }
 }

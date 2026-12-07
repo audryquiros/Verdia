@@ -1,7 +1,8 @@
+import { env } from '../../config/env.js';
 import { LlmProvider } from './llmProvider.js';
+import { GroqLlmProvider } from './groqProvider.js';
 
 export function createLlmProvider() {
-  // Provider-neutral por ahora. Cuando definamos el proveedor,
-  // se agrega su adaptador sin cambiar el servicio RAG.
-  return new LlmProvider();
+  if (!env.GROQ_API_KEY) return new LlmProvider();
+  return new GroqLlmProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL });
 }

@@ -26,7 +26,7 @@ export default function AdminTopbar({ onMenu }) {
   const user = getSession()?.user;
   const displayName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Administrador';
   const initials = displayName.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase();
-  const avatarUrl = user?.foto_url || null;
+  const avatarUrl = typeof user?.foto_url === 'string' ? user.foto_url.trim() || null : null;
   const [title, subtitle] = sectionInfo[location.pathname] || ['Administración', 'Centro de control de Verdia.'];
   const currentDate = new Intl.DateTimeFormat('es-CR', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
 

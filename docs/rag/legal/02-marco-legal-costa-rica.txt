@@ -1,0 +1,48 @@
+MAPA LEGAL INICIAL — VERDIA EN COSTA RICA Y PANAMÁ
+Clasificación: FUENTE_OFICIAL + RESUMEN_DE_TRABAJO
+Fecha de consulta: 2026-12-06
+Importante: verificar texto consolidado, reformas y aplicabilidad con asesoría jurídica costarricense antes de operar o publicar documentos.
+
+1. CONSTITUCIÓN POLÍTICA, ARTÍCULO 24
+La Constitución protege la intimidad, la libertad y el secreto de las comunicaciones, con las excepciones y procedimientos definidos por ley. Es un marco superior relevante para tratamiento de información financiera y comunicaciones de correo.
+Texto oficial de referencia (SINALEVI/PGR): https://pgrweb.go.cr/scij/Busqueda/Normativa/Normas/nrm_texto_completo.aspx?nValor1=1&nValor2=871&nValor3=141450&param1=NRTC&strTipM=TC
+El artículo 24 protege intimidad, libertad y secreto de comunicaciones. Verificar siempre texto consolidado si cambia el catálogo de SINALEVI.
+
+2. LEY 8968 — PROTECCIÓN DE LA PERSONA FRENTE AL TRATAMIENTO DE SUS DATOS PERSONALES
+Texto oficial: https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/L/2010-2019/2010-2014/2011/1153F/DCEF7.HTML
+La ley protege la autodeterminación informativa frente al tratamiento automatizado o manual de datos relativos a una persona o sus bienes. Para Verdia son centrales: informar de manera comprensible sobre existencia y finalidad de la base, responsables, destinatarios, carácter obligatorio/facultativo, consecuencias y derechos; tratar datos con consentimiento informado cuando corresponda o con otra base legal válida; mantener calidad, exactitud, actualidad y pertinencia; limitar acceso y proteger confidencialidad; atender derechos del titular; y regular transferencias/comunicaciones conforme al texto vigente.
+Consultar directamente, como mínimo, artículos sobre ámbito y excepciones; definiciones; calidad de datos; derechos del titular; consentimiento informado; excepciones; seguridad/confidencialidad; transferencias; PRODHAB; y procedimiento. No asumir que la excepción doméstica aplica a un servicio comercial ofrecido a usuarios.
+No copiar una lista de bases jurídicas sin validar el caso concreto. El dato financiero personal no debe calificarse automáticamente como “dato sensible” en el sentido técnico de la ley; su sensibilidad práctica exige controles reforzados aunque la categoría legal aplicable requiera análisis.
+
+3. DECRETO EJECUTIVO 37554-JP
+Reglamento a la Ley 8968. Texto oficial: https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/D/2010-2019/2010-2014/2012/12270/ECA5D.HTML
+Complementa definiciones y procedimientos de protección de datos. Revisar junto con reformas vigentes y los criterios de PRODHAB, no aisladamente.
+
+4. PANAMÁ — LEY 81 DE 2019 Y DECRETO EJECUTIVO 285 DE 2021
+Ley 81 de 26 de marzo de 2019, régimen general de protección de datos personales. Texto oficial en Gaceta Oficial Digital: https://www.gacetaoficial.gob.pa/documento/55484. Copia publicada por ANTAI: https://www.antai.gob.pa/wp-content/uploads/2019/04/Ley-81-de-2019-Proteccion-de-Datos-Personales.pdf
+Reglamento, Decreto Ejecutivo 285 de 28 de mayo de 2021, Gaceta Oficial Digital: https://www.gacetaoficial.gob.pa/documento/68617
+El artículo 18 del reglamento establece autorización previa del acudiente, tutor o quien ejerza guarda y crianza/tutela para tratar datos de menores, y exige que el responsable pueda demostrar esfuerzos razonables para verificarla. Por tanto, la propuesta de Verdia de admitir a personas de 16–17 años con autorización debe concretar quién puede autorizar, cómo se verifica sin recolectar documentos excesivos y cómo se preserva el interés superior de la persona menor. Validar con asesoría panameña antes de habilitar registro.
+
+5. EDAD Y PERSONAS MENORES — COSTA RICA
+La Ley 8968 vigente y su Reglamento deben leerse con la normativa de niñez/adolescencia y la protección de datos de menores. El expediente legislativo 23.097 “Ley de Protección de Datos Personales” incluye una propuesta de consentimiento de menores por encima de 15 años, pero el texto localizado está identificado como proyecto legislativo; no debe citarse como ley vigente. Fuente del expediente: https://proyectos.conare.ac.cr/asamblea/23097%20TEXTO%20ACTUALIZADO%2029%20de%20agosto.pdf
+La preferencia de producto es admitir desde 16 años y pedir autorización de representante legal para 16–17. La viabilidad jurídica y la forma de verificación deben revisarse para Costa Rica y Panamá antes de activarlo. Si el proceso no resulta viable, la alternativa de producto será elevar el mínimo a 18 años. Usar “representante legal” (padre, madre, tutor o persona con autoridad legal), no “cualquier adulto”.
+
+6. LEY 7472 Y REGLAMENTO DE PROTECCIÓN AL CONSUMIDOR / COMERCIO ELECTRÓNICO
+Ley 7472, fuente oficial SINALEVI: https://www.pgrweb.go.cr/scij/Busqueda/Normativa/Normas/nrm_texto_completo.aspx?nValor1=1&nValor2=26481
+Reglamento y reglas de información en comercio electrónico (Decreto 37899-MEIC y reformas, incluyendo Decreto 44400-MEIC): https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/C/2010-2019/2010-2014/2013/127B0/168377.HTML
+El reglamento contempla información clara y completa de términos de transacción, contacto/reclamaciones y condiciones cuando resulte aplicable. Definir si Verdia ofrece servicio gratuito, pagado, de prueba o suscripción; mostrar precio, renovación, cancelación, características y soporte según la modalidad real. No inventar política de retracto ni garantías sin determinar aplicabilidad.
+
+7. DATOS DE TERCEROS/PROVEEDORES Y TRANSFERENCIAS
+Los proveedores de nube, correo, IA, hosting, analítica, soporte y pagos pueden recibir o tratar datos. Antes de integrarlos, identificar el papel contractual de Verdia y del proveedor, finalidades, ubicación, transferencias internacionales, subencargados, medidas, retención y mecanismo de eliminación. La ubicación del proveedor no basta para concluir licitud o ilicitud: analizar el flujo y requisitos vigentes.
+
+8. DERECHOS Y AUTORIDADES DE CONTROL
+La persona titular puede ejercer los derechos reconocidos por la Ley 8968 y su reglamento mediante los procedimientos aplicables. Diseñar un canal que permita acreditar identidad proporcionalmente, localizar datos, corregirlos o suprimirlos cuando proceda, informar resultado y registrar gestión. No prometer plazos concretos o supresión absoluta hasta comprobar la regla vigente y el comportamiento de backups, logs, proveedores y obligaciones de conservación.
+Costa Rica — PRODHAB: https://www.prodhab.go.cr/ (consultar procedimientos y formularios vigentes).
+Panamá — ANTAI, Dirección de Protección de Datos Personales: https://antai.gob.pa/ (consultar procedimientos y plazos vigentes de derechos).
+
+9. REGLAS DE INTERPRETACIÓN PARA EL RAG
+- Este archivo es un mapa introductorio, no reproduce íntegramente las normas.
+- Si la pregunta exige un artículo, plazo, excepción o sanción, consultar la fuente oficial y su texto vigente; si no está disponible, decir que no se verificó.
+- Distinguir una obligación legal de una buena práctica recomendada y de una decisión aún pendiente de Verdia.
+- No dar asesoría jurídica individual ni asegurar cumplimiento.
+- Registrar fecha de revisión y mantener este mapa actualizado después de reformas.

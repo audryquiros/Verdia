@@ -1,5 +1,9 @@
 import { Op, fn, col } from 'sequelize';
 
+export async function listAuditEvents(db) {
+  return db.Auditoria.findAll({ order: [['created_at', 'DESC']], limit: 100 });
+}
+
 export async function getRagOverview(db) {
   const [
     totalDocuments,
@@ -68,12 +72,40 @@ export async function listUsers(db, { search = '', limit = 50, offset = 0 } = {}
     : {};
   const { rows, count } = await db.Usuario.findAndCountAll({
     where,
-    attributes: ['id', 'email', 'nombre', 'apellido', 'rol', 'estado', 'createdAt', 'updatedAt'],
+    attributes: ['id', 'email', 'nombre', 'apellido', 'rol_id', 'estado', 'createdAt', 'updatedAt'],
+    include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'], required: true }],
     order: [['id', 'DESC']],
     limit: Math.min(Number(limit) || 50, 100),
     offset: Math.max(Number(offset) || 0, 0),
   });
-  return { users: rows, total: count };
+  return { users: rows.map((row) => ({ ...row.toJSON(), rol: row.role?.nombre || 'USUARIO' })), total: count };
+}
+
+export async function getUserCrmProfile(db, userId) {
+  const user = await db.Usuario.findByPk(userId, {
+    attributes: ['id', 'email', 'nombre', 'apellido', 'rol_id', 'estado', 'createdAt', 'updatedAt'],
+    include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'], required: true }],
+  });
+  if (!user) return null;
+
+  const [cases, totalCases] = await Promise.all([
+    db.CasoSoporte.findAll({
+      where: { usuario_id: userId },
+      attributes: ['id', 'asunto', 'estado', 'prioridad', 'origen', 'createdAt', 'updatedAt', 'resuelto_at'],
+      order: [['updated_at', 'DESC']],
+      limit: 20,
+    }),
+    db.CasoSoporte.count({ where: { usuario_id: userId } }),
+  ]);
+  return {
+    user: { ...user.toJSON(), rol: user.role?.nombre || 'USUARIO' },
+    support: {
+      totalCases,
+      openCases: cases.filter((item) => !['RESUELTO', 'CERRADO'].includes(item.estado)).length,
+      latestActivityAt: cases[0]?.updatedAt || null,
+      cases,
+    },
+  };
 }
 
 export async function listKnowledge(db) {
@@ -121,7 +153,7 @@ export async function getSupportCase(db, id) {
     include: [
       { model: db.Usuario, as: 'usuario', attributes: ['id', 'email', 'nombre', 'apellido'] },
       { model: db.Usuario, as: 'asignadoA', attributes: ['id', 'nombre', 'apellido'] },
-      { model: db.MensajeSoporte, include: [{ model: db.Usuario, as: 'autor', attributes: ['id', 'nombre', 'apellido', 'rol'] }], order: [['created_at', 'ASC']] },
+      { model: db.MensajeSoporte, include: [{ model: db.Usuario, as: 'autor', attributes: ['id', 'nombre', 'apellido'], include: [{ model: db.Rol, as: 'role', attributes: ['nombre'] }] }], order: [['created_at', 'ASC']] },
     ],
   });
 }

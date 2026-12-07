@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, LogOut, Menu, Settings, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Settings, UserRound } from 'lucide-react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { getSession, logout } from '../../services/auth.js';
+import NotificationCenter from '../NotificationCenter/NotificationCenter.jsx';
 import './PageHeader.css';
 
 const sectionInfo = {
@@ -26,11 +27,10 @@ export default function PageHeader({ action = null }) {
   const { onMenu } = useOutletContext() || {};
   const menuRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const session = getSession();
-  const user = session?.user;
+  const [user, setUser] = useState(() => getSession()?.user);
   const displayName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Usuario Verdia';
   const initials = displayName.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
-  const avatarUrl = user?.foto_url || null;
+  const avatarUrl = typeof user?.foto_url === 'string' ? user.foto_url.trim() || null : null;
   const [title, subtitle] = sectionInfo[location.pathname] || ['Verdia', 'Tu espacio financiero.'];
   const currentDate = new Intl.DateTimeFormat('es-CR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 
@@ -49,6 +49,12 @@ export default function PageHeader({ action = null }) {
     };
   }, []);
 
+  useEffect(() => {
+    const syncUser = () => setUser(getSession()?.user);
+    window.addEventListener('verdia:session-updated', syncUser);
+    return () => window.removeEventListener('verdia:session-updated', syncUser);
+  }, []);
+
   async function handleLogout() {
     await logout();
     navigate('/login', { replace: true });
@@ -65,12 +71,11 @@ export default function PageHeader({ action = null }) {
         <p>{subtitle}</p>
       </div>
 
-      <div className="page-header-actions">
-        {action}
+      <div className="page-header-end">
+        {action && <div className="page-header-action-row">{action}</div>}
+        <div className="page-header-actions">
         <span className="page-header-date">{currentDate}</span>
-        <button className="page-header-icon" aria-label="Notificaciones">
-          <Bell size={18} />
-        </button>
+        <NotificationCenter className="page-header-notifications" triggerClassName="page-header-icon" />
 
         <div className="page-header-user" ref={menuRef}>
           <button
@@ -116,6 +121,7 @@ export default function PageHeader({ action = null }) {
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   );

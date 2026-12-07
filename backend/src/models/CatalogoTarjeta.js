@@ -2,7 +2,7 @@ import { defineModel, DataTypes } from './_factory.js';
 
 export function initCatalogoTarjeta(sequelize) {
   return defineModel(sequelize, 'CatalogoTarjeta', 'catalogo_tarjetas', {
-    id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     codigo: { type: DataTypes.STRING(120), allowNull: false, unique: true },
     banco: { type: DataTypes.STRING(120), allowNull: false },
     marca: { type: DataTypes.STRING(30), allowNull: false },

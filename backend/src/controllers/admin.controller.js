@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { extractText } from '../rag/textExtractor.js';
 import { chunkText, normalizeText } from '../rag/chunker.js';
 import { retrieveFragments } from '../rag/retriever.js';
-import { getAdminDashboard, getRagOverview, listUsers, listKnowledge, listSupportCases, getSupportCase, addSupportMessage, updateSupportCase, createSupportCase } from '../services/admin/admin.service.js';
+import { getAdminDashboard, getRagOverview, listUsers, getUserCrmProfile, listKnowledge, listSupportCases, getSupportCase, addSupportMessage, updateSupportCase, createSupportCase, listAuditEvents } from '../services/admin/admin.service.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORAGE_DIR = path.resolve(__dirname, '../../storage/rag');
@@ -17,6 +17,7 @@ async function audit(req, action, entity, entityId, detail = {}) {
 }
 
 export async function dashboard(req, res, next) { try { res.json(await getAdminDashboard(req.app.locals.db)); } catch (e) { next(e); } }
+export async function auditEvents(req, res, next) { try { res.json({ items: await listAuditEvents(req.app.locals.db) }); } catch (e) { next(e); } }
 export async function ragOverview(req, res, next) { try { res.json(await getRagOverview(req.app.locals.db)); } catch (e) { next(e); } }
 export async function ragQuery(req, res, next) {
   try {
@@ -27,6 +28,7 @@ export async function ragQuery(req, res, next) {
   } catch (e) { next(e); }
 }
 export async function users(req, res, next) { try { res.json(await listUsers(req.app.locals.db, req.query)); } catch (e) { next(e); } }
+export async function userCrmProfile(req, res, next) { try { const profile = await getUserCrmProfile(req.app.locals.db, req.params.id); if (!profile) return res.status(404).json({ message: 'Usuario no encontrado.' }); res.json(profile); } catch (e) { next(e); } }
 
 export async function knowledge(req, res, next) { try { res.json({ documents: await listKnowledge(req.app.locals.db) }); } catch (e) { next(e); } }
 

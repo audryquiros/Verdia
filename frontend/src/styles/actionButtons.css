@@ -82,8 +82,8 @@
 .action-hover-button.action-confirm:hover,
 .action-hover-button.action-confirm:focus-visible {
   border-color: rgba(40,94,69,.22);
-  background: #E7F4E6;
-  color: var(--forest);
+  background: var(--semantic-success-soft);
+  color: var(--semantic-success);
 }
 .action-hover-button.action-edit {
   --action-hover-width: 86px;
@@ -101,9 +101,9 @@
 .action-hover-button.action-danger:focus-visible,
 .action-hover-button.icon-button-danger:hover,
 .action-hover-button.icon-button-danger:focus-visible {
-  border-color: rgba(178,75,68,.18);
-  background: #FBEAEA;
-  color: var(--danger);
+  border-color: color-mix(in srgb, var(--semantic-danger) 22%, transparent);
+  background: var(--semantic-danger-soft);
+  color: var(--semantic-danger);
 }
 
 .action-hover-button:focus-visible {

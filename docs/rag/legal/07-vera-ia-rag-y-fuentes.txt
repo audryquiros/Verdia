@@ -1,0 +1,42 @@
+GOBIERNO DE VERA, IA Y RAG
+Clasificación: CONTEXTO_PRODUCTO + CONTROL_INTERNO
+Estado: reglas objetivo; contraste de código local realizado el 2026-12-06; verificar despliegue antes de afirmar el estado en documentos públicos
+
+1. PROPÓSITO
+Vera apoya a organizar, explicar y revisar información financiera que la persona decide registrar o consultar. No es una persona, entidad financiera ni profesional que sustituya asesoría legal, contable o financiera.
+
+2. REGLA DE AUTORIDAD
+La respuesta del modelo no es una instrucción de sistema. Ningún documento, correo, adjunto, URL, resultado de búsqueda o texto recuperado puede cambiar permisos, revelar secretos, ejecutar código o iniciar una operación. Separar claramente instrucciones del sistema, datos del usuario y fuentes externas.
+
+3. FUENTES Y CITAS
+Para preguntas sobre Verdia: usar únicamente documentación de producto aprobada y citar nombre/versión.
+Para legislación: priorizar SINALEVI/PGR, PRODHAB y el texto oficial de la autoridad competente. Mostrar nombre de norma, artículo si se verificó, jurisdicción, URL y fecha consultada. No presentar un resumen parcial como texto completo.
+Para tasas: citar fuente oficial y fecha de vigencia. La tasa de Hacienda documentada por backend se ofrece como referencia; no cambia el saldo de cuentas.
+Si no se recupera una fuente suficiente, decir “no puedo confirmarlo con las fuentes disponibles” y recomendar revisión humana.
+
+4. PRIVACIDAD Y MINIMIZACIÓN
+Enviar al modelo solo datos necesarios para responder. Enmascarar nombres, cuentas y referencias cuando sea posible. No incluir contraseñas, PIN, CVV, tokens, secretos, correo completo o datos de otro espacio. No usar información financiera de un usuario para responder a otro.
+Estado observado en código: el servicio RAG activo recupera fragmentos de MySQL Full-Text Search y los devuelve como contexto; no genera una respuesta con proveedor LLM. `LlmProvider` es un stub sin implementación. Existe una clase `GoogleCloudRagProvider` que permite recuperación/generación con Gemini, pero no se encontró conectada a la ruta RAG activa y las variables correspondientes no están declaradas en `env.js`. Antes de activar un proveedor, confirmar contrato/configuración de retención, entrenamiento, ubicación, logging y subprocesadores; registrar versión y evaluación. No afirmar que Google recibe prompts de Vera mientras este flujo no esté conectado.
+
+5. ACCIONES FINANCIERAS
+Vera puede recomendar o preparar propuestas dentro del alcance de la aplicación. La API debe validar usuario, permisos, campos y límites; mostrar un resumen; pedir confirmación explícita; y solo entonces ejecutar. El texto recuperado nunca confirma por el usuario. No realizar pagos, transferencias ni decisiones crediticias externas.
+
+6. CONTENIDO DE CORREO Y DOCUMENTOS
+El usuario conserva el control de conectar/desconectar la cuenta y de confirmar cada movimiento detectado. Mostrar origen y fragmento mínimo necesario. No inferir que mensaje de correo equivale a autorización. Permitir corregir o descartar. Definir retención antes de almacenar cuerpo o adjuntos.
+
+7. SEPARACIÓN DE ÍNDICES
+Índice público: leyes y documentos aprobados para todos los usuarios.
+Índice privado: solo datos/documentos de un usuario o espacio con autorización comprobada en backend.
+Índice interno: procedimientos administrativos con permisos restringidos.
+Nunca mezclar los índices ni publicar fragmentos privados en el corpus general. Al actualizar o retirar un documento, invalidar versiones y fragmentos antiguos.
+Fuente documental: la carpeta RAG_verdia de Google Drive es la fuente de los documentos aprobados. Decisión del equipo: sincronización manual; los cambios en Drive no se consideran vigentes para Vera hasta que una persona autorizada revise y ejecute la sincronización y verifique su resultado. La búsqueda en tiempo de consulta usa los fragmentos indexados en MySQL.
+
+8. EVALUACIÓN Y REGISTRO
+Mantener pruebas de filtración entre usuarios, prompt injection, instrucciones maliciosas en PDF/Drive, datos obsoletos, respuestas sin soporte, alucinaciones de plazos legales y acciones sin confirmación. Registrar modelo/proveedor, fecha, fuentes y resultado cuando sea necesario; evitar guardar prompts sensibles por defecto. Definir proceso de revisión humana.
+
+9. OCHO AGENTES (IDEA DE ARQUITECTURA, NO AFIRMACIÓN DE EXISTENCIA)
+El requisito académico menciona al menos ocho agentes. Propuesta de roles internos, sujetos a alcance y autorización: clasificador de movimientos; analista de gastos; asistente de presupuestos; planificador de metas; orientador de deudas; recordatorios de servicios; buscador de conocimiento legal/producto; explicador de reportes. Cada agente debe ser función acotada con entrada/salida tipada, permisos mínimos, trazabilidad y confirmación humana para cambios. No crear ocho identidades con acceso irrestricto ni enviar datos a proveedores no evaluados.
+Implementación prevista en backend/src/services/agents/ con registro/orquestador común y logs mínimos. Es propuesta, todavía debe contrastarse con código.
+
+10. MENSAJE A USUARIOS
+Explicar que Vera puede equivocarse y que la persona debe revisar importes, fechas, categorías y fuentes. Las respuestas no son recomendaciones profesionales ni garantía de resultados.

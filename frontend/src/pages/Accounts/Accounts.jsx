@@ -255,7 +255,10 @@ export default function Accounts() {
         </div>
       </SectionCard>
 
-      <Toast message={feedback?.message} type={feedback?.type || 'success'} onClose={() => setFeedback(null)} />
+      {feedback && createPortal(
+        <Toast message={feedback.message} type={feedback.type || 'success'} onClose={() => setFeedback(null)} />,
+        document.body,
+      )}
 
       {modal?.mode === 'create' || modal?.mode === 'edit' ? createPortal(
         <Modal title={modal.mode === 'create' ? 'Nueva cuenta' : 'Editar cuenta'} description="El saldo real se calcula con el saldo inicial y los movimientos confirmados." onClose={() => setModal(null)}>

@@ -82,6 +82,7 @@ export function calculatePlanExecution(data, period, currency = 'CRC') {
     confirmed,
     remaining: planned - confirmed,
     executionRate: planned > 0 ? (confirmed / planned) * 100 : 0,
+    progressPercent: planned > 0 ? Math.min(100, Math.round((confirmed / planned) * 100)) : 0,
     hasPlan: planned > 0,
     plannedBudget,
     plannedServices: plannedServicesTotal,

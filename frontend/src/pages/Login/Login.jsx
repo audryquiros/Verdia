@@ -1,28 +1,48 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { login } from '../../services/auth.js';
+import { login, restoreClosedAccount } from '../../services/auth.js';
 import Logo from '../../components/Logo/Logo.jsx';
+import SocialAuthButtons from '../../components/SocialAuthButtons/SocialAuthButtons.jsx';
 import vine from '../../assets/landing/botanical/enredadera-corner.svg';
 import './Auth.css';
 
 export default function Login() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [show, setShow] = useState(false);
-  const [email, setEmail] = useState('demo@verdia.test');
+  const [email, setEmail] = useState(location.state?.closureEmail || 'demo@verdia.test');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [closurePending, setClosurePending] = useState(false);
+  const registrationSuccess = Boolean(location.state?.registrationSuccess);
+  const closureRequested = Boolean(location.state?.closureRequested);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
+    setClosurePending(false);
     setLoading(true);
     try {
       const data = await login(email, password);
       navigate(data?.user?.rol === 'ADMIN' ? '/admin' : '/inicio');
     } catch (submitError) {
       setError(submitError.message || 'No se pudo iniciar sesión.');
+      setClosurePending(submitError.status === 423);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRestore() {
+    setError('');
+    setLoading(true);
+    try {
+      await restoreClosedAccount(email, password);
+      navigate('/inicio');
+    } catch (restoreError) {
+      setError(restoreError.message || 'No se pudo restaurar la cuenta.');
     } finally {
       setLoading(false);
     }
@@ -77,20 +97,17 @@ export default function Login() {
           <a href="#">¿Olvidaste tu contraseña?</a>
         </div>
 
+        {registrationSuccess && <p className="auth-success" role="status">Registro exitoso. Ya puedes iniciar sesión con tu correo y contraseña.</p>}
+        {closureRequested && <p className="auth-success auth-closure-success" role="status">El cierre quedó pendiente. Para restaurar tu cuenta durante los próximos tres meses, inicia sesión con el mismo correo y contraseña que usabas. Verdia te mostrará la opción <strong>Restaurar cuenta y datos</strong>.</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
+        {closurePending && <p className="auth-restore-note">Tu cuenta está en cierre pendiente. Pulsa “Restaurar cuenta y datos” para recuperar tu cuenta y su información. Esta opción estará disponible durante tres meses desde el cierre.</p>}
+        {closurePending && <button className="btn btn-secondary auth-submit" type="button" disabled={loading} onClick={handleRestore}>Restaurar cuenta y datos</button>}
 
         <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
           {loading ? 'Ingresando…' : 'Ingresar'}
         </button>
 
-        <div className="or">
-          <span>o continúa con</span>
-        </div>
-
-        <div className="socials">
-          <button className="btn btn-outline" type="button">Google</button>
-          <button className="btn btn-outline" type="button">Microsoft</button>
-        </div>
+        <SocialAuthButtons />
 
         <p className="auth-footer">
           ¿Aún no tienes cuenta? <Link to="/registro">Regístrate</Link>

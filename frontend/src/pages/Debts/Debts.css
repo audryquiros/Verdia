@@ -232,6 +232,10 @@
     min-height: 124px;
   }
 
+  .debts-page .page-header { margin-bottom: 12px; }
+  .debts-page .debt-cards-grid,
+  .debts-page .debt-list-card { margin-top: 4px; }
+
   .debts-page .debts-new-button {
     top: 88px;
   }
@@ -717,4 +721,16 @@
   .debt-create-review-row strong {
     text-align: left;
   }
+}
+
+@media (max-width: 650px) {
+  .debts-page .page-header { margin-bottom: 12px; }
+  .debts-page .debt-cards-grid,
+  .debts-page .debt-list-card { margin-top: 4px; }
+}
+
+@media (max-width: 650px) {
+  .debts-page .page-header { margin-bottom: 12px; }
+  .debts-page .debt-cards-grid,
+  .debts-page .debt-list-card { margin-top: 4px; }
 }

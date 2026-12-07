@@ -14,7 +14,7 @@ export async function queryRag(req, res, next) {
   try {
     const { query, spaceId, limit } = req.body;
     const safeSpaceId = await resolveSpaceId(req, spaceId);
-    const result = await answerWithRag({ query, spaceId: safeSpaceId, limit });
+    const result = await answerWithRag({ query, spaceId: safeSpaceId, limit, database: req.app.locals.db });
     res.json(result);
   } catch (error) {
     next(error);

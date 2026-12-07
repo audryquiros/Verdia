@@ -1031,3 +1031,16 @@
 :root[data-theme="dark"] .content .accounts-page .account-stat--yellow .account-stat-icon {
   color: #ebc978 !important;
 }
+
+:root[data-theme="dark"] .accounts-page .accounts-archive-toggle:hover,
+:root[data-theme="dark"] .accounts-page .accounts-archive-toggle:focus-visible {
+  background: var(--selected-surface);
+  border-color: var(--soft-green);
+  color: var(--graphite);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+}
+
+:root[data-theme="dark"] .accounts-page .accounts-archive-toggle:focus-visible {
+  outline: 2px solid var(--soft-green);
+  outline-offset: 2px;
+}

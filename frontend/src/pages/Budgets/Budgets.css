@@ -451,14 +451,14 @@
 }
 
 .budget-confirmation-actions .btn-danger {
-  border: 1px solid #B24B44;
-  background: #B24B44;
+  border: 1px solid var(--semantic-danger);
+  background: var(--semantic-danger);
   color: #fff;
 }
 
 .budget-confirmation-actions .btn-danger:hover {
-  background: #A5413B;
-  border-color: #A5413B;
+  background: color-mix(in srgb, var(--semantic-danger) 88%, #000);
+  border-color: color-mix(in srgb, var(--semantic-danger) 88%, #000);
 }
 
 .budget-feedback {
@@ -489,8 +489,8 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  background: #E7F4E6;
-  color: var(--forest);
+  background: var(--semantic-success-soft);
+  color: var(--semantic-success);
   font-weight: 900;
 }
 
@@ -1008,6 +1008,20 @@
   }
 }
 
+@media (max-width: 650px) {
+  .budgets-page .page-header { min-height: 152px; }
+  .budgets-page .budgets-page-actions { width: 100%; align-items: center; gap: 8px; }
+  .budgets-page .budgets-primary-actions { position: static; max-width: none; gap: 7px; }
+  .budgets-page .budgets-primary-actions > .btn { position: static; min-height: 42px; height: auto; padding: 7px 10px; line-height: 1.2; white-space: normal; }
+  .budgets-page .budget-compare-trigger { min-height: 42px; }
+  .budgets-page .view-switcher { position: static; flex: 0 0 auto; }
+  .budgets-page .budget-period-copy small { line-height: 1.4; }
+  .budgets-page .budget-card { gap: 12px; padding: 18px 16px; }
+  .budgets-page .budget-card-top { gap: 10px; }
+  .budgets-page .budget-card-title { min-width: 0; }
+  .budgets-page .budget-derived { flex-wrap: wrap; }
+}
+
 /* Sobrantes del periodo anterior: distribución compacta y acentos por categoría. */
 .budget-suggestion {
   padding: 18px 20px 20px;
@@ -1133,4 +1147,18 @@
     justify-items: start;
     padding-left: 45px;
   }
+}
+
+@media (max-width: 650px) {
+  .budgets-page .page-header { min-height: 152px; }
+  .budgets-page .budgets-page-actions { width: 100%; align-items: center; gap: 8px; }
+  .budgets-page .budgets-primary-actions { position: static; max-width: none; gap: 7px; }
+  .budgets-page .budgets-primary-actions > .btn { position: static; min-height: 42px; height: auto; padding: 7px 10px; line-height: 1.2; white-space: normal; }
+  .budgets-page .budget-compare-trigger { min-height: 42px; }
+  .budgets-page .view-switcher { position: static; flex: 0 0 auto; }
+  .budgets-page .budget-period-copy small { line-height: 1.4; }
+  .budgets-page .budget-card { gap: 12px; padding: 18px 16px; }
+  .budgets-page .budget-card-top { gap: 10px; }
+  .budgets-page .budget-card-title { min-width: 0; }
+  .budgets-page .budget-derived { flex-wrap: wrap; }
 }

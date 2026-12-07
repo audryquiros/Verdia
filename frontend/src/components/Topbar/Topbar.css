@@ -4,12 +4,12 @@
 
 /* Controles superiores del dashboard — escala coherente con el encabezado ampliado. */
 .topbar-dashboard .icon-btn{
-  width:44px;
-  height:44px;
+  width:48px;
+  height:48px;
 }
 .topbar-dashboard .icon-btn svg{
-  width:20px;
-  height:20px;
+  width:18px;
+  height:18px;
 }
 .topbar-dashboard .avatar{
   width:48px;
@@ -21,7 +21,7 @@
   height:17px;
 }
 
-@media(max-width:850px){.topbar-dashboard{padding:20px 16px 0;height:64px}.topbar-dashboard .icon-btn{width:42px;height:42px}.topbar-dashboard .avatar{width:44px;height:44px}}
+@media(max-width:850px){.topbar-dashboard{padding:20px 16px 0;height:64px}.topbar-dashboard .menu-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--graphite)}.topbar-dashboard .icon-btn{width:42px;height:42px;flex:0 0 42px}.topbar-dashboard .avatar{width:42px;height:42px}}
 
 
 /* Dashboard: los controles del encabezado siguen la paleta del tema activo. */
@@ -29,6 +29,11 @@
   background: var(--surface) !important;
   color: var(--graphite) !important;
   border-color: var(--line) !important;
+}
+:root[data-theme="dark"] .topbar-dashboard .avatar {
+  background: var(--surface) !important;
+  color: var(--graphite) !important;
+  border: 1px solid var(--line);
 }
 :root[data-theme="dark"] .topbar-dashboard .user-trigger,
 :root[data-theme="dark"] .topbar-dashboard .user-trigger:hover,
@@ -50,4 +55,96 @@
 }
 :root[data-theme="dark"] .topbar-dashboard .dropdown-divider {
   background: var(--line);
+}
+
+/* Campana y avatar del Dashboard comparten el tratamiento circular de las demás páginas. */
+.topbar-dashboard .icon-btn {
+  border-radius: 50%;
+}
+.topbar-dashboard .user-menu-wrap,
+.topbar-dashboard .user-trigger,
+.topbar-dashboard .avatar-wrap {
+  border-radius: 50%;
+}
+.topbar-dashboard .user-trigger,
+.topbar-dashboard .user-trigger:hover,
+.topbar-dashboard .user-trigger.open {
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+}
+:root[data-theme="dark"] .topbar-dashboard .user-trigger,
+:root[data-theme="dark"] .topbar-dashboard .user-trigger:hover,
+:root[data-theme="dark"] .topbar-dashboard .user-trigger.open {
+  background: transparent;
+}
+@media (max-width: 850px) {
+  .topbar-dashboard .icon-btn {
+    border-radius: 50%;
+  }
+  .topbar-dashboard .user-menu-wrap,
+  .topbar-dashboard .user-trigger,
+  .topbar-dashboard .avatar-wrap {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+  }
+}
+
+/* El periodo comparte la fila del topbar para acompañar la expansión del perfil. */
+.topbar-dashboard .dashboard-topbar-period {
+  display: grid;
+  flex: 0 0 205px;
+  width: 205px;
+  gap: 4px;
+  margin-top: 0;
+  pointer-events: auto;
+}
+.topbar-dashboard .dashboard-topbar-period .custom-select,
+.topbar-dashboard .dashboard-topbar-period .custom-select-trigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+  box-sizing: border-box;
+}
+.topbar-dashboard .dashboard-topbar-period time {
+  color: var(--muted);
+  font-size: .6rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Solo el avatar es circular; el área que revela el nombre queda libre y no se deforma. */
+.topbar-dashboard .user-menu-wrap,
+.topbar-dashboard .user-trigger,
+.topbar-dashboard .avatar-wrap {
+  border-radius: 0;
+}
+.topbar-dashboard .avatar-wrap {
+  overflow: visible;
+  min-width: 48px;
+}
+.topbar-dashboard .avatar {
+  flex: 0 0 48px;
+  border-radius: 50%;
+}
+.topbar-dashboard .user-trigger:hover,
+.topbar-dashboard .user-trigger.open {
+  background: transparent;
+}
+
+@media (max-width: 850px) {
+  .topbar-dashboard .dashboard-topbar-period { display: none; }
+  .topbar-dashboard .user-menu-wrap,
+  .topbar-dashboard .user-trigger,
+  .topbar-dashboard .avatar-wrap {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+  }
+  .topbar-dashboard .avatar-wrap { overflow: hidden; }
+  .topbar-dashboard .avatar { width: 42px; height: 42px; flex: 0 0 42px; }
 }

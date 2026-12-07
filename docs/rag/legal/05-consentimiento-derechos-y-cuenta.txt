@@ -1,0 +1,44 @@
+CONSENTIMIENTO, DERECHOS DE TITULARES Y CIERRE DE CUENTA
+Clasificación: CONTROL_INTERNO / DISEÑO PROPUESTO
+Estado: propuesta técnica pendiente de implementación y revisión legal
+Decisiones de producto (2026-12-06): demo gratuita, disponible inicialmente en Costa Rica y Panamá; preferencia por edad mínima de 16 años con autorización de representante legal para 16–17, si es viable legal y operativamente en ambos países. Si no, el umbral de producto será 18 años. No admitir menores de 16. La decisión final depende de revisión jurídica y del mecanismo de verificación.
+
+A. CONSENTIMIENTO Y AVISO
+Antes de recoger datos, presentar aviso claro en español con responsable, datos, finalidad, destinatarios/proveedores, carácter obligatorio u opcional, consecuencias, derechos y canal. Separar:
+1) aceptación/aviso necesarios para crear cuenta y prestar el servicio;
+2) permiso opcional para conectar correo; si se rechaza, se mantiene el ingreso manual y no se bloquea el resto de la demo;
+3) permiso opcional para comunicaciones no esenciales;
+4) información clara antes de enviar preguntas y contexto a Google Cloud Vertex AI/Gemini; definir si hace falta consentimiento específico según la finalidad y las condiciones efectivas;
+5) autorizaciones específicas que el análisis legal determine necesarias para transferencias u otros tratamientos.
+No usar casillas premarcadas. No agrupar consentimientos incompatibles. Retirar un permiso debe detener el tratamiento futuro que dependa de él, sin invalidar automáticamente tratamientos anteriores lícitos.
+
+B. REGISTRO DE EVIDENCIA
+Guardar como mínimo: user_id; tipo y finalidad; versión/hash del texto; estado; fecha/hora UTC; canal; idioma; referencia de sesión/solicitud; cambios y revocación. No guardar contraseña, token de sesión completo ni datos financieros en evidencia. Restringir acceso y auditar lectura/cambio. Definir una política de retención para la evidencia.
+El repositorio actual contiene tablas politicas y politica_versiones, pero debe verificarse si guardan aceptación individual con todos estos datos; no asumirlo.
+
+C. CANAL PARA SOLICITUDES
+Verdia ya tiene un formulario autenticado de soporte y casos con mensajes de ida y vuelta con el administrador. Falta definir si se reutilizará ese canal para derechos o se separará en una categoría/formulario de privacidad. Abrir un caso con número, fecha de recepción, identidad verificada de forma proporcional, país, derecho solicitado, sistemas consultados, responsable, fundamento de respuesta y fecha de cierre. Aplicar el plazo de la jurisdicción correspondiente y no prometer uno común a Costa Rica y Panamá sin revisar la solicitud concreta.
+
+D. VERIFICACIÓN DE IDENTIDAD
+Usar autenticación de cuenta o un mecanismo proporcional. Solicitar prueba adicional solo si hay motivo para dudar de identidad; no pedir documentos excesivos. Evitar enviar datos financieros por correo sin protección.
+
+E. ACCESO, RECTIFICACIÓN Y ACTUALIZACIÓN
+Localizar datos en base principal, logs, soporte, Drive, versiones, fragmentos, backups y proveedores relevantes. Entregar copia comprensible sin revelar datos de otra persona ni secretos de seguridad. Corregir donde corresponda y propagar corrección a derivados/índices. Registrar resultado y excepciones legales.
+
+F. OPOSICIÓN, REVOCACIÓN Y SUPRESIÓN
+Confirmar alcance del derecho y fundamento para conservar datos antes de actuar. Desactivar integración/revocación OAuth; detener finalidades opcionales; eliminar o anonimizar datos personales de producción cuando proceda; retirar del RAG documentos/fragmentos y cachés; instruir a proveedores; invalidar sesiones y tokens; procesar backups conforme a ciclo documentado; conservar solo lo exigido y aislarlo. Notificar qué se eliminó, qué se conserva y por qué, y cómo reclamar ante PRODHAB si aplica.
+
+G. ELIMINACIÓN DE CUENTA — IMPLEMENTACIÓN LOCAL Y PENDIENTES DE VALIDACIÓN
+1. Usuario autenticado solicita cierre desde Perfil/Privacidad.
+2. Antes de confirmar, ofrecer un reporte descargable de los últimos tres meses de actividad financiera disponible.
+3. En el código local, al confirmar se invalidan las sesiones y se retiran los datos asociados de las tablas activas en una transacción; se conserva un respaldo AES-256-GCM durante tres meses.
+4. Se conserva una referencia mínima de la cuenta en estado CIERRE_PENDIENTE para bloquear el acceso normal y permitir autenticación de restauración con correo y contraseña. Restaurar recupera los datos y crea una sesión nueva.
+5. Al vencer el plazo, el proceso horario elimina el respaldo y la referencia de cuenta.
+6. Antes de desplegar, aplicar la migración y configurar la clave secreta; verificar retención real de BD, logs, almacenamiento externo, Drive/RAG y backups operativos. No prometer borrado integral hasta cubrir esos sistemas.
+7. Revisar el texto con asesoría y definir excepciones legales, evidencia mínima, canal de derechos y notificaciones antes de publicarlo como política vigente.
+
+H. IMPLEMENTACIÓN MÍNIMA PENDIENTE
+El código del cierre descrito arriba existe localmente, pero falta migración, clave, pruebas de restauración/expiración y validación de todos los sistemas. Siguen pendientes el sistema general de solicitudes de derechos y su ciclo de estados, evidencia de consentimiento por versión/finalidad, revisión de almacenamiento externo/proveedores, auditoría mínima y manual operativo. No borrar usuarios/roles del proyecto por defecto.
+
+I. SOPORTE CON VERA — PROPUESTA
+El formulario de soporte y la bandeja/chat del administrador ya existen. Falta conectar Vera al flujo: Vera puede ayudar a redactar o clasificar la consulta, mostrar al usuario el texto que enviará y pedir confirmación antes de crear un caso con origen `VERA`. El administrador responde en la bandeja existente y el usuario consulta/responde desde el mismo caso. Compartir con soporte únicamente el mensaje que el usuario confirma; no adjuntar automáticamente movimientos, saldos, conversaciones privadas ni documentos financieros.

@@ -1,6 +1,6 @@
 .movement-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #EDF1ED}.movement-row:last-child{border-bottom:0}
-.movement-icon{width:42px;height:42px;border-radius:11px;background:#F3E9E4;color:#9C6252;display:grid;place-items:center;flex:0 0 auto}.movement-icon.income{background:#E7F4E6;color:#267F4B}
-.movement-info{display:flex;flex-direction:column;min-width:0}.movement-info strong{font-size:.9333rem}.movement-info span{font-size:.6667rem;color:var(--muted);margin-top:2px}.movement-amount{font-size:.9333rem;color:#B24B44}.movement-amount.income{color:#278149}
+.movement-icon{width:42px;height:42px;border-radius:11px;background:var(--semantic-expense-soft);color:var(--semantic-expense);display:grid;place-items:center;flex:0 0 auto}.movement-icon.income{background:var(--semantic-income-soft);color:var(--semantic-income)}
+.movement-info{display:flex;flex-direction:column;min-width:0}.movement-info strong{font-size:.9333rem}.movement-info span{font-size:.6667rem;color:var(--muted);margin-top:2px}.movement-amount{font-size:.9333rem;color:var(--semantic-expense)}.movement-amount.income{color:var(--semantic-income)}
 
 .movement-table-row{
   display:grid;
@@ -19,9 +19,9 @@
 .movement-description .movement-info span{font-size:.6667rem;line-height:1.2;margin-top:4px}
 .movement-category{display:flex;align-items:center;gap:9px;color:var(--graphite);font-size:.8rem}
 .category-badge{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
-.category-badge--expense{background:#F3E9E4;color:#9C6252}
+.category-badge--expense{background:var(--semantic-expense-soft);color:var(--semantic-expense)}
 .category-badge--services{background:#FFF2D9;color:#C28A28}
-.category-badge--income{background:#E3F3EA;color:#2B9460}
+.category-badge--income{background:var(--semantic-income-soft);color:var(--semantic-income)}
 .category-badge--transport{background:#FBE7E9;color:#C95A62}
 .movement-table-row > .movement-amount{text-align:right;font-size:.9333rem;font-weight:800}
 .movement-table-row > .movement-amount--category{color:var(--graphite)}

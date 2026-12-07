@@ -79,7 +79,9 @@ export async function syncGoogleDrive({
   folderId,
   source = new GoogleDriveSource({ folderId }),
 }) {
-  if (!spaceId) throw new Error('spaceId is required');
+  const globalCorpus = String(spaceId || '').trim().toLowerCase() === 'global';
+  const targetSpaceId = globalCorpus ? null : spaceId;
+  if (!globalCorpus && !targetSpaceId) throw new Error('spaceId is required (or use "global" for shared RAG documents)');
 
   const files = await source.listAuthorizedFiles();
   const processed = [];
@@ -96,13 +98,13 @@ export async function syncGoogleDrive({
       const hash = hashText(normalizedText);
       let document = await findDocument({
         Documento: db.Documento,
-        spaceId,
+        spaceId: targetSpaceId,
         externalId: file.id,
       });
 
       if (!document) {
         document = await db.Documento.create({
-          espacio_financiero_id: spaceId,
+          espacio_financiero_id: targetSpaceId,
           fuente_externa_id: file.id,
           fuente_externa_modificada_at: toDate(file.modifiedTime),
           tipo: file.mimeType || 'DESCONOCIDO',
@@ -111,7 +113,7 @@ export async function syncGoogleDrive({
           ruta_url: file.webViewLink || null,
           mime_type: content.mimeType || file.mimeType || null,
           fecha_documento: toDate(file.modifiedTime),
-          estado: 'ACTIVO',
+          estado: globalCorpus ? 'PUBLICADO' : 'ACTIVO',
         });
       } else {
         await document.update({
@@ -119,7 +121,7 @@ export async function syncGoogleDrive({
           nombre: file.name,
           ruta_url: file.webViewLink || document.ruta_url,
           mime_type: content.mimeType || file.mimeType || document.mime_type,
-          estado: 'ACTIVO',
+          estado: globalCorpus ? 'PUBLICADO' : 'ACTIVO',
         });
       }
 
@@ -163,9 +165,9 @@ export async function syncGoogleDrive({
       { estado: 'INACTIVO' },
       {
         where: {
-          espacio_financiero_id: spaceId,
+          espacio_financiero_id: targetSpaceId,
           origen: 'GOOGLE_DRIVE',
-          estado: 'ACTIVO',
+          estado: globalCorpus ? 'PUBLICADO' : 'ACTIVO',
           fuente_externa_id: { [Op.notIn]: [...seenExternalIds] },
         },
       }

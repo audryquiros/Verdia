@@ -3,6 +3,6 @@ export function errorHandler(error, _req, res, _next) {
 
   const status = error.statusCode || error.status || 500;
   res.status(status).json({
-    message: error.message || 'Error interno del servidor.',
+    message: error.expose || status < 500 ? (error.message || 'Solicitud inválida.') : 'Error interno del servidor.',
   });
 }

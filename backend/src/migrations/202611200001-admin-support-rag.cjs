@@ -6,7 +6,9 @@ module.exports = {
     const normalized = tables.map((table) => String(table).toLowerCase());
 
     const users = await queryInterface.describeTable('usuarios');
-    if (!users.rol) {
+    // New installs already use a foreign key to roles. Keep the legacy enum
+    // only for databases that still need the later role-normalization step.
+    if (!users.rol && !users.rol_id) {
       await queryInterface.addColumn('usuarios', 'rol', {
         type: Sequelize.ENUM('USUARIO', 'ADMIN'),
         allowNull: false,

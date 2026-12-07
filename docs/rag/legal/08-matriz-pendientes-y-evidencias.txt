@@ -1,0 +1,45 @@
+MATRIZ DE DECISIONES, IMPLEMENTACIÓN Y EVIDENCIA LEGAL
+Estado: seguimiento interno
+Fecha: 2026-12-06
+
+DECISIONES DE NEGOCIO / RESPONSABLE
+[~] Decidido: Audry Quiros Chavarria será responsable y prestadora prevista, operando como persona física mientras Verdia no se constituya como empresa. Se recibieron correo y teléfono para contacto; confirmar su publicación. Domicilio general indicado: Puntarenas, Costa Rica; confirmar si se requiere detalle adicional. El identificador personal se conserva fuera del corpus RAG y debe verificarse con asesoría antes de decidir si se publica. Actualizar si se constituye una empresa.
+[x] Países iniciales elegidos: Costa Rica y Panamá. Preferencia: permitir 16+ con autorización de representante legal para 16–17, si es jurídicamente viable y se puede verificar razonablemente en ambos países. Si no, fijar la edad mínima en 18. [~] Revisión jurídica y decisión final pendientes; no habilitar 16–17 antes de resolverlas.
+[x] Demo gratuita por ahora, sin cobros ni suscripción.
+[~] Formulario y conversación usuario-administrador para soporte ya existen. Falta decidir canal formal de privacidad/derechos y contacto. Vera podrá ayudar y derivar una consulta a ese chat solo tras mostrar el texto y recibir confirmación; integración propuesta, aún no implementada.
+[ ] Finalidades y bases jurídicas por campo y finalidad.
+[~] Política de conservación: recuperación de cuenta cerrada por tres meses ya decidida; faltan plazos por otras categorías, ciclo de backups y excepciones legales documentadas.
+[x] Conexión de correo opcional con alternativa de ingreso manual si se rechaza. [~] OAuth no está implementado en backend; proveedor, permisos, almacenamiento y revocación deben definirse antes de activarlo.
+[~] Vera usa recuperación contextual con fragmentos de MySQL en la ruta RAG activa. No se observó un proveedor LLM generativo conectado; hay una clase de Google Cloud no integrada. Decidir si se implementa un LLM y, antes de activarlo, definir modelo, región, contrato, retención, datos enviados y aviso. Derivación de Vera a soporte humano también pendiente.
+[x] Drive será la fuente de los documentos del RAG; la sincronización a MySQL será manual y se ejecutará después de revisar los cambios.
+[~] Cierre de cuenta: la implementación local ofrece reporte CSV de los últimos tres meses, conserva un respaldo cifrado restaurable por tres meses y retira datos relacionados de tablas activas al confirmar; conserva referencia mínima de la cuenta en CIERRE_PENDIENTE y la purga al expirar. [ ] Aplicar migración, configurar clave fuera del repositorio, probar todas las relaciones y el vencimiento; revisar legalmente y verificar almacenamiento externo/logs/backups antes de publicar la política.
+[ ] Contratos y lista de subencargados: hosting, DB, Drive, Cloud, email, analytics, exchange rate.
+[ ] Transferencias internacionales y avisos/garantías aplicables.
+[ ] Proceso de incidentes y criterios de comunicación/notificación.
+[ ] Revisión legal profesional de Política, Términos, consentimiento y flujo de supresión.
+
+CAMBIOS DE PRODUCTO/BACKEND A PLANIFICAR
+[ ] Consentimiento versionado por finalidad, no solo botón de aceptación.
+[ ] Links de registro a documentos reales con fecha/versión y español claro.
+[~] Cierre de cuenta desde perfil con descarga de reporte y confirmación explícita; desplegar y verificar. Acceso/rectificación/supresión general todavía no implementados.
+[ ] Modelo/tabla para casos de derechos, estados, responsable, fechas y resultado.
+[ ] Anulación de sesiones/OAuth al cierre y procedimiento de exportación.
+[~] Borrado transaccional de tablas financieras/documentales propias y restauración desde respaldo cifrado implementados en código; verificar documentos compartidos, almacenamiento externo, logs e índices RAG.
+[~] Expiración horaria del respaldo y referencia mínima implementada en código; probar vencimiento y recuperación antes de marcar completo.
+[ ] Inventario de datos y flujo de datos actualizado con esquema desplegado.
+[ ] Controles de aislamiento RAG y pruebas automatizadas contra acceso cruzado.
+[ ] Revisión de logs para excluir secretos y contenido no necesario.
+[ ] Pantallas de registro/consentimiento que expliquen destinatarios y finalidad; conservar una elección explícita y versionada. Rechazar integración de correo debe dejar disponible la entrada manual.
+[ ] Derechos de versión, fecha, aprobación, revisión y retiro para los documentos legales del RAG.
+
+EVIDENCIA A CONSERVAR
+- Versiones aprobadas y texto exacto presentado en registro.
+- Registro de aceptación por usuario, finalidad, fecha/hora y canal.
+- Contratos/configuración de proveedores y evaluación de privacidad.
+- Pruebas de aislamiento, borrado, expiración y restauración de backups.
+- Solicitudes de derechos y trazabilidad de respuesta, con acceso restringido.
+- Incidentes, decisiones y medidas correctivas.
+- Aprobación de asesoría legal y responsable interno.
+
+CRITERIO DE PUBLICACIÓN
+No marcar un requisito como “cumplido” solo porque existe este documento. Exigir: norma/fuente vigente identificada cuando aplique; decisión aprobada; interfaz comprensible; control técnico desplegado; pruebas; responsable; evidencia fechada. Los archivos 03/04 son borradores, nunca corpus público de ayuda hasta su aprobación.

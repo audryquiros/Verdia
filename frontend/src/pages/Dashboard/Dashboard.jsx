@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Wallet, ArrowDown, ArrowUp, Target, BarChart3, Eye, EyeOff, ArrowLeftRight, DollarSign, WalletCards } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getSession } from '../../services/auth.js';
+import { api } from '../../services/api.js';
+import { readFinanceSyncPending } from '../../services/financeSyncQueue.js';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
 import { calculateSummary, getPeriodKey } from '../../utils/financeCalculations.js';
 import StatCard from '../../components/StatCard/StatCard.jsx';
@@ -12,56 +14,110 @@ import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import DonutChart from '../../components/DonutChart/DonutChart.jsx';
 import VeraCard from '../../components/VeraCard/VeraCard.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
-import MobileBottomNav from '../../components/MobileBottomNav/MobileBottomNav.jsx';
 import './Dashboard.css';
-import { getCategoryColor } from '../../utils/categoryColors.js';
+import { getCategoryColor, getGoalColor } from '../../utils/categoryColors.js';
 import { calculatePlanExecution, serviceOccurrencesInPeriod } from '../../utils/planExecution.js';
+import { DashboardPeriodContext } from '../../context/DashboardPeriodContext.jsx';
 
-const periods = ['Noviembre de 2026','Octubre de 2026','Septiembre de 2026','Agosto de 2026','Julio de 2026','Junio de 2026','Mayo de 2026','Abril de 2026','Marzo de 2026','Febrero de 2026','Enero de 2026'];
+const periods = Array.from({ length: 12 }, (_, offset) => {
+  const date = new Date();
+  date.setDate(1);
+  date.setMonth(date.getMonth() - offset);
+  const label = date.toLocaleDateString('es-CR', { month: 'long', year: 'numeric' });
+  return `${label.charAt(0).toLocaleUpperCase('es-CR')}${label.slice(1)}`;
+});
 
-const PERIOD_KEY_BY_LABEL = Object.fromEntries([
-  ['Enero de 2026', '2026-01'], ['Febrero de 2026', '2026-02'], ['Marzo de 2026', '2026-03'],
-  ['Abril de 2026', '2026-04'], ['Mayo de 2026', '2026-05'], ['Junio de 2026', '2026-06'],
-  ['Julio de 2026', '2026-07'], ['Agosto de 2026', '2026-08'], ['Septiembre de 2026', '2026-09'],
-  ['Octubre de 2026', '2026-10'], ['Noviembre de 2026', '2026-11'],
+const MONTH_NUMBER = new Map([
+  ['enero', '01'], ['febrero', '02'], ['marzo', '03'], ['abril', '04'],
+  ['mayo', '05'], ['junio', '06'], ['julio', '07'], ['agosto', '08'],
+  ['septiembre', '09'], ['octubre', '10'], ['noviembre', '11'], ['diciembre', '12'],
 ]);
 
 function getPeriodKeyFromLabel(label) {
-  return PERIOD_KEY_BY_LABEL[label] || null;
+  const [month, year] = String(label).toLocaleLowerCase('es-CR').split(' de ');
+  const monthNumber = MONTH_NUMBER.get(month);
+  return monthNumber && /^\d{4}$/.test(year || '') ? `${year}-${monthNumber}` : null;
 }
 
 export default function Dashboard() {
+  const setDashboardPeriodControl = useContext(DashboardPeriodContext);
   const user = getSession()?.user;
+  const sessionToken = getSession()?.token || null;
   const displayName = user?.nombre || 'Usuario';
   const { data } = useFinanceData();
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [showPlanBreakdown, setShowPlanBreakdown] = useState(false);
   const [summaryCurrency, setSummaryCurrency] = useState(data.settings?.baseCurrency || 'CRC');
+  const [backendDashboard, setBackendDashboard] = useState(null);
+  const [syncRefresh, setSyncRefresh] = useState(0);
   const monthLabel = useMemo(() => new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric' }).format(new Date()), []);
+  const todayLabel = useMemo(() => new Intl.DateTimeFormat('es-CR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()), []);
   const formattedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedPeriod = searchParams.get('period') || formattedMonth;
-  const periodKey = useMemo(() => getPeriodKeyFromLabel(selectedPeriod) || getPeriodKey(new Date()), [selectedPeriod]);
+  const periodKey = useMemo(() => {
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(selectedPeriod)) return selectedPeriod;
+    return getPeriodKeyFromLabel(selectedPeriod) || getPeriodKey(new Date());
+  }, [selectedPeriod]);
+  const localChangesPending = Boolean(user?.id && readFinanceSyncPending(user.id));
+  const dashboardRequestKey = `${periodKey}:${summaryCurrency}`;
 
-  function handlePeriodChange(value) {
+  useEffect(() => {
+    if (!sessionToken || !user?.id) {
+      setBackendDashboard(null);
+      return undefined;
+    }
+    const onFinanceSyncComplete = (event) => {
+      if (String(event.detail?.userId) === String(user.id)) setSyncRefresh((value) => value + 1);
+    };
+    window.addEventListener('verdia:finance-sync-complete', onFinanceSyncComplete);
+    window.addEventListener('verdia:finance-record-updated', onFinanceSyncComplete);
+    return () => {
+      window.removeEventListener('verdia:finance-sync-complete', onFinanceSyncComplete);
+      window.removeEventListener('verdia:finance-record-updated', onFinanceSyncComplete);
+    };
+  }, [sessionToken, user?.id]);
+
+  useEffect(() => {
+    if (!sessionToken || !user?.id || localChangesPending) return undefined;
+    let cancelled = false;
+    const query = new URLSearchParams({ period: periodKey, currency: summaryCurrency });
+    api.get(`/dashboard/summary?${query.toString()}`, { token: sessionToken })
+      .then((result) => {
+        if (!cancelled) setBackendDashboard({ key: dashboardRequestKey, result });
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setBackendDashboard((current) => current?.key === dashboardRequestKey ? null : current);
+          console.error('No se pudo cargar el resumen financiero del backend:', error);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [dashboardRequestKey, localChangesPending, periodKey, sessionToken, syncRefresh, summaryCurrency, user?.id]);
+
+  const handlePeriodChange = useCallback((value) => {
     const next = new URLSearchParams(searchParams);
     next.set('period', value);
     setSearchParams(next);
-  }
-  const summary = useMemo(() => calculateSummary(data, periodKey), [data, periodKey]);
-  const currencySummary = useMemo(() => calculateSummary(data, periodKey, summaryCurrency), [data, periodKey, summaryCurrency]);
-
-  const categoryRows = useMemo(() => {
-    const entries = Object.entries(summary.spentByCategory).sort((a, b) => b[1] - a[1]);
-    const total = entries.reduce((sum, [, value]) => sum + value, 0) || 1;
-    return entries.slice(0, 6).map(([name, value]) => ({ name, value, percent: Math.round((value / total) * 100), color: getCategoryColor(name, summaryCurrency).color }));
-  }, [summary.spentByCategory, summaryCurrency]);
+  }, [searchParams, setSearchParams]);
+  useEffect(() => {
+    setDashboardPeriodControl({ value: selectedPeriod, options: periods, onChange: handlePeriodChange, date: todayLabel });
+  }, [handlePeriodChange, selectedPeriod, setDashboardPeriodControl, todayLabel]);
+  const backendResult = backendDashboard?.key === dashboardRequestKey ? backendDashboard.result : null;
+  const summary = useMemo(() => backendResult?.summary || calculateSummary(data, periodKey), [backendResult, data, periodKey]);
+  const currencySummary = useMemo(() => backendResult?.currencySummary || calculateSummary(data, periodKey, summaryCurrency), [backendResult, data, periodKey, summaryCurrency]);
 
   const currencyCategoryRows = useMemo(() => {
+    if (backendResult?.categoryExpenses) {
+      return backendResult.categoryExpenses.map((item) => ({
+        ...item,
+        color: getCategoryColor(item.name, summaryCurrency).color,
+      }));
+    }
     const entries = Object.entries(currencySummary.spentByCategory).sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((sum, [, value]) => sum + value, 0) || 1;
     return entries.slice(0, 6).map(([name, value]) => ({ name, value, percent: Math.round((value / total) * 100), color: getCategoryColor(name, summaryCurrency).color }));
-  }, [currencySummary.spentByCategory, summaryCurrency]);
+  }, [backendResult, currencySummary.spentByCategory, summaryCurrency]);
 
   const currencyDonutSegments = currencyCategoryRows.length
     ? currencyCategoryRows.reduce((parts, item) => {
@@ -72,26 +128,16 @@ export default function Dashboard() {
     }, []).map((item) => item.segment)
     : ['#E4EDE1 0% 100%'];
 
-  const donutSegments = categoryRows.length
-    ? categoryRows.reduce((parts, item, index) => {
-      const start = parts.length ? parts[parts.length - 1].end : 0;
-      const end = start + (item.value / summary.expenses) * 100;
-      parts.push({ ...item, start, end, segment: `${item.color} ${start}% ${end}%` });
-      return parts;
-    }, []).map((item) => item.segment)
-    : ['#E4EDE1 0% 100%'];
-
   const planExecution = useMemo(
-    () => calculatePlanExecution(data, periodKey, summary.baseCurrency),
-    [data, periodKey, summary.baseCurrency]
+    () => backendResult?.planExecution || calculatePlanExecution(data, periodKey, summary.baseCurrency),
+    [backendResult, data, periodKey, summary.baseCurrency]
   );
   const budgetTotal = planExecution.planned;
   const budgetSpent = planExecution.confirmed;
-  const budgetPercent = budgetTotal > 0
-    ? Math.min(100, Math.round((budgetSpent / budgetTotal) * 100))
-    : 0;
+  const budgetPercent = planExecution.progressPercent;
 
   const planBreakdown = useMemo(() => {
+    if (backendResult?.planBreakdown) return backendResult.planBreakdown;
     const currency = summary.baseCurrency;
     const budgets = (data.budgets || []).filter((item) => item.period === periodKey && (item.currency || 'CRC') === currency);
     const services = (data.services || []).filter((item) => item.active !== false && (item.currency || 'CRC') === currency && serviceOccurrencesInPeriod(item, periodKey) > 0);
@@ -111,9 +157,10 @@ export default function Dashboard() {
       return { name: service.name || service.provider || 'Servicio', provider: service.provider, planned: Number(service.amount || 0) * serviceOccurrencesInPeriod(service, periodKey), confirmed, remaining: Number(service.amount || 0) * serviceOccurrencesInPeriod(service, periodKey) - confirmed };
     });
     return { categories, services: serviceRows };
-  }, [data.budgets, data.movements, data.services, periodKey, summary.baseCurrency]);
+  }, [backendResult, data.budgets, data.movements, data.services, periodKey, summary.baseCurrency]);
 
   const recent = [...(summary.periodConfirmed || [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  const dashboardGoals = backendResult?.goals || data.goals || [];
 
   return (
     <div className="dashboard">
@@ -126,6 +173,7 @@ export default function Dashboard() {
             onChange={handlePeriodChange}
             options={periods}
           />
+          <time className="dashboard-current-date">{todayLabel}</time>
         </div>
       </div>
 
@@ -188,11 +236,12 @@ export default function Dashboard() {
 
             <SectionCard title={<><Target className="goals-title-icon" size={20} strokeWidth={2.3} />Metas</>} action={<Link className="small-link" to="/metas">Ver todas →</Link>} className="goals-dashboard-card">
               <div className="goals-dashboard-list">
-                {(data.goals || []).map((goal) => {
-                  const progress = goal.target ? Math.min(100, Math.round((goal.saved / goal.target) * 100)) : 0;
+                {dashboardGoals.map((goal) => {
+                  const progress = goal.progress ?? (goal.target ? Math.min(100, Math.round((goal.saved / goal.target) * 100)) : 0);
+                  const goalVisual = getGoalColor(goal.category || 'Otros');
                   return (
-                    <Link className="goal-dashboard-item" to="/metas" key={goal.id}>
-                      <div className={`goal-dashboard-icon ${progress >= 50 ? 'goal-dashboard-icon-green' : 'goal-dashboard-icon-purple'}`}><Target size={16} /></div>
+                    <Link className="goal-dashboard-item" to="/metas" key={goal.id} style={{ '--goal-category-color': goalVisual.color, '--goal-category-bg': goalVisual.background, '--goal-category-border': goalVisual.border }}>
+                      <div className="goal-dashboard-icon"><Target size={16} /></div>
                       <div className="goal-dashboard-main">
                         <div className="goal-dashboard-heading"><strong>{goal.title}</strong><span>{progress}%</span></div>
                         <div className="goal-dashboard-track"><div className="goal-dashboard-fill" style={{ width: `${progress}%` }} /></div>
@@ -201,7 +250,7 @@ export default function Dashboard() {
                     </Link>
                   );
                 })}
-                {!(data.goals || []).length && <div className="empty-summary">Todavía no tienes metas creadas.</div>}
+                {!dashboardGoals.length && <div className="empty-summary">Todavía no tienes metas creadas.</div>}
               </div>
             </SectionCard>
           </div>
@@ -273,7 +322,6 @@ export default function Dashboard() {
           <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setShowPlanBreakdown(false)}>Cerrar</button></div>
         </Modal>
       )}
-      <MobileBottomNav />
     </div>
   );
 }

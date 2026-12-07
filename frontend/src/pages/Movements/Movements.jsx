@@ -12,7 +12,7 @@ import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.js
 import '../SimplePage.css';
 import './Movements.css';
 import { getCategoryColor } from '../../utils/categoryColors.js';
-import { calculateAccountBalance } from '../../utils/financeCalculations.js';
+import { calculateAccountBalance, calculateGoalSaved } from '../../utils/financeCalculations.js';
 import MoneyInput from '../../components/MoneyInput/MoneyInput.jsx';
 
 function formatPeriod(year, month) {
@@ -84,6 +84,7 @@ function formatVariation(current, previous) {
   return `${((current - previous) / previous * 100).toFixed(1)}%`;
 }
 const categories = ['Alimentación','Transporte','Servicios','Entretenimiento','Salud','Hogar','Salario','Otros'];
+const incomeCategories = ['Salario', 'Freelance', 'Bonificaciones', 'Comisiones', 'Inversiones', 'Alquileres', 'Ventas', 'Reembolsos', 'Otros ingresos'];
 const typeOptions = [
   { value: 'expense', label: 'Gasto' },
   { value: 'income', label: 'Ingreso' },
@@ -96,6 +97,7 @@ const typeOptions = [
   { value: 'adjustment', label: 'Ajuste de saldo' },
 ];
 const categoryOptions = categories.map((item) => ({ value: item, label: item }));
+const incomeCategoryOptions = incomeCategories.map((item) => ({ value: item, label: item }));
 const currencyOptions = [{ value: 'CRC', label: 'CRC — Colones' }, { value: 'USD', label: 'USD — Dólares' }];
 const statusOptions = [{ value: 'confirmed', label: 'Confirmado · afecta tu balance' }, { value: 'planned', label: 'Planificado · no cambia tu balance' }];
 const iconMap = { Alimentación: ShoppingBag, Servicios: ReceiptText, Transporte: Car, Salario: ArrowDownLeft };
@@ -118,6 +120,23 @@ function requiresOrigin(type, paymentMethod = 'account') {
   if (type === 'expense') return paymentMethod !== 'credit_card';
   return ['transfer','debt_payment','card_payment','adjustment'].includes(type);
 }
+
+function validateLocalGoalMovement(data, movement, excludeMovementId = null) {
+  if (!['goal_contribution', 'goal_withdrawal'].includes(movement?.type) || movement.status !== 'confirmed') return null;
+  const goal = (data.goals || []).find((item) => item.id === movement.goalId);
+  if (!goal?.accountId) return 'La meta debe estar asociada a una cuenta.';
+  const movements = (data.movements || []).filter((item) => item.id !== excludeMovementId);
+  const amount = Number(movement.amount);
+  if (movement.type === 'goal_contribution') {
+    const account = (data.accounts || []).find((item) => item.id === goal.accountId && !item.archived);
+    if (!account || movement.originAccountId !== goal.accountId) return 'La cuenta asociada a la meta no está disponible.';
+    const available = calculateAccountBalance(account, movements, null, data.goals || []);
+    return amount > available + 0.000001 ? `El aporte supera el saldo disponible de la cuenta (${formatMoney(available, account.currency)}).` : null;
+  }
+  const saved = calculateGoalSaved(goal, movements);
+  if (movement.destinationAccountId !== goal.accountId) return 'El retiro debe regresar a la cuenta asociada a la meta.';
+  return amount > saved + 0.000001 ? `El retiro supera el saldo guardado de la meta (${formatMoney(saved, goal.currency)}).` : null;
+}
 function requiresDestination(type) { return ['income','transfer','goal_withdrawal','debt_collection','adjustment'].includes(type); }
 function requiresCard(type, paymentMethod = '') { return type === 'card_payment' || (type === 'expense' && paymentMethod === 'credit_card'); }
 function requiresGoal(type) { return ['goal_contribution', 'goal_withdrawal'].includes(type); }
@@ -125,7 +144,7 @@ function requiresDebt(type) { return ['debt_collection', 'debt_payment'].include
 
 
 export default function Movements() {
-  const { data, addMovement, updateMovement, confirmMovement, cancelMovement } = useFinanceData();
+  const { data, addMovement, updateMovement, confirmMovement, cancelMovement, validateMovement, applyFinanceCommand } = useFinanceData();
   const location = useLocation();
   const navigationRequest = location.state || {};
   const [cardFilterId, setCardFilterId] = useState(navigationRequest.cardId || '');
@@ -166,12 +185,13 @@ export default function Movements() {
   const [form, setForm] = useState(emptyForm);
   const [feedback, setFeedback] = useState(null);
   const [pendingAction, setPendingAction] = useState(null);
+  const [validatingMovement, setValidatingMovement] = useState(false);
   const [comparisonOpen, setComparisonOpen] = useState(false);
   const feedbackTimer = useRef(null);
 
   const accountBalances = useMemo(() => (data.accounts || [])
     .filter((account) => !account.archived)
-    .map((account) => ({ ...account, balance: calculateAccountBalance(account, data.movements || [], null, data.goals || []) })),
+    .map((account) => ({ ...account, balance: account.balance ?? calculateAccountBalance(account, data.movements || [], null, data.goals || []) })),
   [data.accounts, data.movements, data.goals]);
 
   // Las cuentas de origen representan dinero que se va a retirar: solo se
@@ -228,25 +248,54 @@ export default function Movements() {
     setPendingAction({ type: item.status === 'confirmed' ? 'void' : 'cancel', item });
   };
 
-  const executePendingAction = () => {
-    if (!pendingAction) return;
+  const executePendingAction = async () => {
+    if (!pendingAction || validatingMovement) return;
     const { type, item } = pendingAction;
+    setValidatingMovement(true);
 
-    if (type === 'confirm') {
-      confirmMovement(item.id);
-      showFeedback(`"${item.name}" fue confirmado correctamente.`);
-    } else {
-      cancelMovement(item.id);
-      showFeedback(
-        `"${item.name}" fue ${type === 'void' ? 'anulado' : 'cancelado'}.`,
-        type === 'void' ? 'warning' : 'success'
-      );
+    try {
+      const remote = await applyFinanceCommand({ action: type === 'confirm' ? 'confirm' : 'cancel', id: item.id, date: getLocalDateISO() });
+      if (remote.available) {
+        if (!remote.success) {
+          showFeedback(remote.message || 'No se pudo aplicar el cambio.', 'error');
+          setPendingAction(null);
+          return;
+        }
+        showFeedback(type === 'confirm' ? `"${item.name}" fue confirmado correctamente.` : `"${item.name}" fue ${type === 'void' ? 'anulado' : 'cancelado'}.`, type === 'void' ? 'warning' : 'success');
+        setPendingAction(null);
+        return;
+      }
+
+      if (type === 'confirm' && ['goal_contribution', 'goal_withdrawal'].includes(item.type)) {
+        const candidate = { ...item, status: 'confirmed', date: item.date || getLocalDateISO() };
+        const serverValidation = await validateMovement(candidate, item.id);
+        const validationError = serverValidation.available
+          ? (serverValidation.valid ? null : serverValidation.message)
+          : validateLocalGoalMovement(data, candidate, item.id);
+        if (validationError) {
+          showFeedback(validationError, 'error');
+          setPendingAction(null);
+          return;
+        }
+      }
+
+      if (type === 'confirm') {
+        confirmMovement(item.id);
+        showFeedback(`"${item.name}" fue confirmado correctamente.`);
+      } else {
+        cancelMovement(item.id);
+        showFeedback(
+          `"${item.name}" fue ${type === 'void' ? 'anulado' : 'cancelado'}.`,
+          type === 'void' ? 'warning' : 'success'
+        );
+      }
+      setPendingAction(null);
+    } finally {
+      setValidatingMovement(false);
     }
-
-    setPendingAction(null);
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const payload = { ...form, amount: Number(form.amount), date: form.date || getLocalDateISO() };
 
@@ -277,14 +326,22 @@ export default function Movements() {
       if (!goal?.accountId) return;
       if (payload.type === 'goal_contribution') {
         payload.originAccountId = goal.accountId;
-        const account = data.accounts.find((item) => item.id === goal.accountId);
-        const available = account ? calculateAccountBalance(account, data.movements || [], null, data.goals || []) : 0;
-        if (payload.status === 'confirmed' && payload.amount > available + 0.000001) return;
       }
       if (payload.type === 'goal_withdrawal') {
         payload.destinationAccountId = goal.accountId;
-        const saved = Number(goal.saved || 0);
-        if (payload.status === 'confirmed' && payload.amount > saved + 0.000001) return;
+      }
+    }
+
+    if (payload.status === 'confirmed' && ['goal_contribution', 'goal_withdrawal'].includes(payload.type)) {
+      setValidatingMovement(true);
+      const serverValidation = await validateMovement(payload, modal.mode === 'edit' ? modal.id : null);
+      setValidatingMovement(false);
+      const validationError = serverValidation.available
+        ? (serverValidation.valid ? null : serverValidation.message)
+        : validateLocalGoalMovement(data, payload, modal.mode === 'edit' ? modal.id : null);
+      if (validationError) {
+        showFeedback(validationError, 'error');
+        return;
       }
     }
 
@@ -293,6 +350,21 @@ export default function Movements() {
       .map((accountId) => data.accounts.find((account) => account.id === accountId))
       .filter((account) => account?.openingDate && payload.date < account.openingDate);
     if (openingWarnings.length && !window.confirm(`La fecha del movimiento (${payload.date}) es anterior a la fecha de apertura de ${openingWarnings.map((account) => account.name).join(', ')}. Esto puede distorsionar el saldo. ¿Deseas continuar?`)) return;
+
+    setValidatingMovement(true);
+    const remote = await applyFinanceCommand({ action: modal.mode === 'create' ? 'create' : 'update', id: modal.id, movement: payload });
+    setValidatingMovement(false);
+    if (remote.available) {
+      if (!remote.success) {
+        showFeedback(remote.message || 'No se pudo guardar el movimiento.', 'error');
+        return;
+      }
+      showFeedback(modal.mode === 'create'
+        ? (payload.status === 'confirmed' ? `"${payload.name}" fue registrado correctamente.` : `"${payload.name}" fue guardado como planificado.`)
+        : `"${payload.name}" fue actualizado correctamente.`);
+      setModal(null);
+      return;
+    }
 
     if (modal.mode === 'create') {
       addMovement(payload);
@@ -424,13 +496,14 @@ export default function Movements() {
                   : '¿Deseas marcarlo como confirmado?'}
             </p>
             <div className="modal-actions movement-confirmation-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setPendingAction(null)}>Volver</button>
+              <button type="button" className="btn btn-outline" onClick={() => setPendingAction(null)} disabled={validatingMovement}>Volver</button>
               <button
                 type="button"
                 className={`btn ${pendingAction.type === 'void' ? 'btn-danger' : 'btn-primary'}`}
                 onClick={executePendingAction}
+                disabled={validatingMovement}
               >
-                {pendingAction.type === 'void' ? 'Anular' : pendingAction.type === 'cancel' ? 'Cancelar movimiento' : 'Confirmar'}
+                {validatingMovement ? 'Validando…' : pendingAction.type === 'void' ? 'Anular' : pendingAction.type === 'cancel' ? 'Cancelar movimiento' : 'Confirmar'}
               </button>
             </div>
           </div>
@@ -454,7 +527,7 @@ export default function Movements() {
               ) : ['transfer', 'adjustment', 'card_payment'].includes(form.type) ? (
                 <div className="movement-derived-field movement-derived-field--muted">No aplica</div>
               ) : (
-                <CustomSelect ariaLabel="Categoría del movimiento" value={form.category} onChange={(value) => setForm({...form,category:value})} options={categoryOptions} className="modal-select" />
+                <CustomSelect ariaLabel="Categoría del movimiento" value={form.category} onChange={(value) => setForm({...form,category:value})} options={form.type === 'income' ? incomeCategoryOptions : categoryOptions} className="modal-select" />
               )}
             </div>
             <div className="form-field"><label>Fecha</label><div className="movement-date-readonly" aria-label="Fecha del movimiento">{new Date(`${form.date}T12:00:00`).toLocaleDateString('es-CR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div></div>
@@ -469,7 +542,7 @@ export default function Movements() {
               <p className="movement-status-help">{form.status === 'confirmed' ? 'Se registra como ocurrido y sí se refleja en tu balance.' : 'Se guarda como esperado y no modifica tu balance hasta que lo confirmes.'}</p>
             </div>
           </div>
-          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="btn btn-primary">{modal.mode === 'create' ? 'Guardar movimiento' : 'Guardar cambios'}</button></div>
+          <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setModal(null)} disabled={validatingMovement}>Cancelar</button><button type="submit" className="btn btn-primary" disabled={validatingMovement}>{validatingMovement ? 'Validando…' : modal.mode === 'create' ? 'Guardar movimiento' : 'Guardar cambios'}</button></div>
         </form>
       </Modal>}
     </div>

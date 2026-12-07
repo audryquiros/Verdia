@@ -24,6 +24,40 @@
 
 .vera-layout{width:100%;max-width:none;display:flex;flex-direction:column;flex:1;min-height:0}
 
+.vera-section-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.vera-section-tabs{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.vera-section-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-weight:750;cursor:pointer}
+.vera-section-tabs button:hover{background:var(--cream);color:var(--graphite)}
+.vera-section-tabs button.active{background:var(--forest);color:#fff}
+.vera-section-tabs button span{display:grid;min-width:20px;height:20px;place-items:center;padding:0 5px;border-radius:999px;background:#d96845;color:#fff;font-size:.7rem;line-height:1}
+.vera-proposals-section{display:flex;flex:1;min-height:0;flex-direction:column;overflow:auto;padding:4px 4px 10px;scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
+.vera-proposals-section>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 4px 18px}
+.vera-proposals-section>header h2{margin:0;color:var(--graphite);font-family:var(--font-heading);font-size:1.35rem}
+.vera-proposals-section>header p{max-width:760px;margin:6px 0 0;color:var(--muted);line-height:1.5}
+.vera-proposals-tools>strong{flex:0 0 auto;padding:8px 12px;border-radius:999px;background:var(--cream);color:var(--forest);font-size:.82rem}
+.vera-proposals-tools{display:flex;flex:0 0 auto;align-items:center;gap:10px}
+.vera-proposals-tools .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.vera-proposals-feedback{margin:0 4px 12px;padding:12px 14px;border:1px solid #cfe3c9;border-radius:12px;background:#eef6e9;color:var(--forest)}
+.vera-proposals-feedback.is-error{border-color:#f0c6c1;background:#fff0ee;color:#a34a42}
+.vera-proposals-tools .is-spinning{animation:vera-spin .9s linear infinite}
+@keyframes vera-spin{to{transform:rotate(360deg)}}
+.vera-proposals-state{margin:20px 4px;color:var(--muted)}
+.vera-proposals-state.is-error{color:#a34a42}
+.vera-proposals-empty{display:flex;flex:1;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;color:var(--muted)}
+.vera-proposals-empty svg{color:var(--forest)}
+.vera-proposals-empty strong{color:var(--graphite);font-size:1.08rem}
+.vera-proposals-empty p{max-width:520px;margin:0;line-height:1.5}
+.vera-proposals-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:14px}
+.vera-pending-proposal{min-width:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff)}
+.vera-pending-proposal-heading{margin:0 0 12px}
+.vera-pending-proposal-heading>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vera-pending-proposal-heading strong{overflow:hidden;color:var(--graphite);text-overflow:ellipsis}
+.vera-pending-proposal-heading span{color:var(--muted);font-size:.78rem}
+.vera-pending-proposal .vera-proposal{padding:14px;background:var(--cream);border-color:var(--line)}
+
+.vera-new-conversation-row{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.vera-new-conversation-row .btn{display:inline-flex;align-items:center;gap:8px}
+
 .vera-chat-card{width:100%;height:100%;min-height:0;box-sizing:border-box;padding:20px 30px 24px;display:flex;flex-direction:column}
 
 .vera-conversation{
@@ -60,16 +94,33 @@
 .vera-message-row{display:flex;align-items:flex-end;gap:12px;width:100%}
 .vera-message-row.user{justify-content:flex-end}
 .vera-message-row.vera{justify-content:flex-start}
+.vera-message-row.system{justify-content:center}
+.vera-message-stack{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:min(760px,78%);min-width:0}
 
 .vera-user-message{max-width:62%;padding:14px 18px;border-radius:18px 18px 5px 18px;background:#dff1d8;color:var(--graphite);font-size:1rem;line-height:1.5}
 .vera-user-message p,.vera-answer p{margin:0}
+.vera-system-message{max-width:82%;padding:13px 17px;border:1px solid var(--line);border-radius:14px;background:var(--cream);color:var(--muted);font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.vera-system-message p{margin:0;white-space:pre-wrap}
 
-.vera-mini-avatar{width:48px;height:48px;border-radius:14px;background:#e4f1df;overflow:hidden;flex:0 0 auto}
-.vera-mini-avatar img{width:54px;height:54px;object-fit:contain}
+.vera-mini-avatar{width:58px;height:58px;border-radius:17px;background:#e4f1df;overflow:hidden;flex:0 0 auto}
+.vera-mini-avatar img{width:68px;height:68px;object-fit:contain;transform:translate(-5px,2px)}
 
 .vera-answer{max-width:70%;background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 5px;padding:14px 18px}
 .vera-answer strong{display:block;color:var(--forest);font-size:.9333rem;margin-bottom:5px}
-.vera-answer p{font-size:1rem;line-height:1.55;white-space:pre-wrap}
+.vera-answer .vera-response-content{font-size:1rem;line-height:1.55}
+.vera-response-content p{margin:0;white-space:pre-wrap}
+.vera-response-content p+p{margin-top:12px}
+.vera-response-content ul{margin:8px 0;padding-left:22px}
+.vera-response-content li{padding-left:2px}
+.vera-response-content li+li{margin-top:4px}
+  .vera-capabilities-intro{color:var(--graphite);font-weight:700}
+  .vera-response-content ul.vera-capabilities-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;padding:0;list-style:none}
+  .vera-capabilities-list li{position:relative;padding:9px 11px 9px 28px;border:1px solid var(--line);border-radius:11px;background:var(--cream);line-height:1.35}
+  .vera-capabilities-list li+li{margin-top:0}
+  .vera-capabilities-list li::before{position:absolute;top:16px;left:12px;width:7px;height:7px;border-radius:50%;background:var(--soft-green);content:""}
+  .vera-capabilities-followup{padding-top:9px;border-top:1px solid var(--line);color:var(--muted)}
+.vera-response-content strong{font-weight:800}
+.vera-response-content em{font-style:italic}
 
 .vera-loading{background:#fff;border:1px solid var(--line);border-radius:17px 17px 17px 5px;padding:12px 16px}
 .vera-loading span{display:block;font-size:.8667rem;color:var(--muted)}
@@ -78,8 +129,22 @@
 .vera-dots i:nth-child(2){animation-delay:.15s}.vera-dots i:nth-child(3){animation-delay:.3s}
 @keyframes veraPulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
 
-.vera-proposal{align-self:flex-start;width:min(650px,78%);margin-left:60px;background:#eef1f0;border:1px solid #e1e6e3;border-radius:18px;padding:17px 19px}
+.vera-proposal{align-self:flex-start;width:100%;box-sizing:border-box;background:#eef1f0;border:1px solid #e1e6e3;border-radius:18px;padding:17px 19px}
 .vera-proposal-label{display:block;font-size:.8667rem;font-weight:800;color:var(--graphite);margin-bottom:8px}
+.vera-proposal-amount{margin:0 0 4px;font-weight:800;color:var(--graphite)}
+.vera-proposal-detail,.vera-proposal-status{margin:0 0 12px;color:var(--muted);font-size:.82rem}
+.vera-proposal-origin{margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--muted);font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+.vera-proposal-origin strong{color:var(--graphite)}
+.vera-proposal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
+.vera-proposal-fields label{display:flex;flex-direction:column;gap:6px;color:var(--graphite);font-size:.78rem;font-weight:700}
+.vera-proposal-fields label small{color:var(--muted);font-size:.72rem;font-weight:500}
+.vera-proposal-fields label:last-child{grid-column:1/-1;max-width:220px}
+.vera-proposal-fields .custom-select-trigger,.vera-proposal-fields input{width:100%;min-height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--graphite);padding:0 11px;font:inherit}
+.vera-proposal-fields .custom-select{width:100%;min-width:0}
+.vera-proposal-account{display:flex;flex-direction:column;gap:6px;max-width:360px;margin:12px 0;color:var(--graphite);font-size:.8rem;font-weight:700}
+.vera-proposal-account .custom-select{width:100%;min-width:0}
+.vera-proposal-error{margin:0 0 10px;color:#a34a42;font-size:.8rem}
+:root[data-theme="dark"] .vera-proposal-fields input{background:var(--surface);color:var(--graphite);border-color:var(--line)}
 .vera-proposal ul{margin:0;padding-left:19px;font-size:.8667rem;line-height:1.75;color:var(--graphite)}
 .vera-proposal ul b{font-weight:800}
 .vera-question{font-size:.8667rem;font-weight:700;margin:9px 0 13px}
@@ -103,16 +168,32 @@
 .vera-input input::placeholder{color:#87938d}
 .vera-input button{width:44px;height:44px;border:0;border-radius:12px;background:var(--forest);color:#fff;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
 .vera-input button:disabled{opacity:.45;cursor:not-allowed}
+.vera-input .vera-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.vera-input .vera-attach-button{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:12px;background:var(--cream);color:var(--forest)}
+.vera-input .vera-attach-button:hover{background:var(--sage)}
+.vera-attachment-chip{display:flex;align-items:center;gap:9px;max-width:min(100%,460px);margin:9px 0 0 auto;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--graphite);font-size:.8rem}
+.vera-attachment-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vera-attachment-chip button{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.vera-attachment-chip button:hover{background:var(--sage);color:var(--forest)}
+:root[data-theme="dark"] .vera-attachment-chip{background:var(--surface-soft);border-color:var(--line);color:var(--graphite)}
 
 @media(max-width:760px){
   .vera-chat-card{padding:14px 14px 16px}
+  .vera-section-bar{align-items:flex-start;flex-wrap:wrap}
+  .vera-new-conversation-row{width:100%;justify-content:flex-start}
   .vera-conversation{padding:22px 18px}
   .vera-welcome{gap:20px;flex-direction:column;align-items:flex-start;text-align:left}
   .vera-welcome-visual{width:160px;height:160px;border-radius:32px}
   .vera-welcome-visual img{width:195px;height:195px}
+  .vera-mini-avatar{width:52px;height:52px}
+  .vera-mini-avatar img{width:62px;height:62px}
   .vera-welcome-copy{max-width:100%}
   .vera-welcome strong{font-size:1.6667rem}
   .vera-welcome p{font-size:1rem}
-  .vera-user-message,.vera-answer,.vera-error-message{max-width:88%}
-  .vera-proposal{width:88%;margin-left:0}
+  .vera-user-message,.vera-answer,.vera-error-message,.vera-message-stack{max-width:92%}
+  .vera-proposal-fields{grid-template-columns:1fr}
+  .vera-proposal-fields label:last-child{grid-column:auto;max-width:none}
+  .vera-proposals-list{grid-template-columns:1fr}
+  .vera-proposals-section>header{flex-direction:column}
+  .vera-proposals-tools{width:100%;justify-content:space-between;flex-wrap:wrap}
 }

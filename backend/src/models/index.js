@@ -27,7 +27,10 @@ import { initAuditoria } from './Auditoria.js';
 import { initEvento } from './Evento.js';
 import { initCasoSoporte } from './CasoSoporte.js';
 import { initMensajeSoporte } from './MensajeSoporte.js';
-import { initEstadoFinanciero } from './EstadoFinanciero.js';
+import { initServicio } from './Servicio.js';
+import { initPagoServicio } from './PagoServicio.js';
+import { initRespaldoCierreCuenta } from './RespaldoCierreCuenta.js';
+import { initIntegracionCorreo } from './IntegracionCorreo.js';
 
 const db = {
   Usuario: initUsuario(sequelize),
@@ -58,7 +61,10 @@ const db = {
   Evento: initEvento(sequelize),
   CasoSoporte: initCasoSoporte(sequelize),
   MensajeSoporte: initMensajeSoporte(sequelize),
-  EstadoFinanciero: initEstadoFinanciero(sequelize),
+  Servicio: initServicio(sequelize),
+  PagoServicio: initPagoServicio(sequelize),
+  RespaldoCierreCuenta: initRespaldoCierreCuenta(sequelize),
+  IntegracionCorreo: initIntegracionCorreo(sequelize),
   sequelize,
 };
 
@@ -67,21 +73,33 @@ const {
   TipoCambio, Deuda, Meta, Movimiento, Presupuesto, Conversacion,
   Mensaje, FuenteMensaje, PropuestaVera, Documento, DocumentoVersion,
   Fragmento, Organizacion, Rol, Membresia, Politica, PoliticaVersion,
-  Auditoria, CasoSoporte, MensajeSoporte, EstadoFinanciero,
+  Auditoria, CasoSoporte, MensajeSoporte, Servicio, PagoServicio, RespaldoCierreCuenta,
 } = db;
 
 Usuario.hasMany(Sesion, { foreignKey: 'usuario_id' });
 Sesion.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+Usuario.hasOne(RespaldoCierreCuenta, { foreignKey: 'usuario_id' });
+RespaldoCierreCuenta.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+Usuario.hasMany(db.IntegracionCorreo, { foreignKey: 'usuario_id' });
+db.IntegracionCorreo.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Usuario.hasMany(EspacioFinanciero, { foreignKey: 'usuario_id' });
 EspacioFinanciero.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 EspacioFinanciero.hasMany(Cuenta, { foreignKey: 'espacio_financiero_id' });
 Cuenta.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
 EspacioFinanciero.hasMany(Tarjeta, { foreignKey: 'espacio_financiero_id' });
 Tarjeta.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
-EspacioFinanciero.hasOne(EstadoFinanciero, { foreignKey: 'espacio_financiero_id' });
-EstadoFinanciero.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
+EspacioFinanciero.hasMany(Servicio, { foreignKey: 'espacio_financiero_id' });
+Servicio.belongsTo(EspacioFinanciero, { foreignKey: 'espacio_financiero_id' });
+Servicio.hasMany(PagoServicio, { foreignKey: 'servicio_id' });
+PagoServicio.belongsTo(Servicio, { foreignKey: 'servicio_id' });
+PagoServicio.belongsTo(Movimiento, { foreignKey: 'movimiento_id' });
+Usuario.belongsTo(Rol, { as: 'role', foreignKey: 'rol_id' });
 Cuenta.hasMany(Tarjeta, { foreignKey: 'cuenta_id' });
 Tarjeta.belongsTo(Cuenta, { foreignKey: 'cuenta_id' });
+Cuenta.hasMany(Meta, { foreignKey: 'cuenta_id' });
+Meta.belongsTo(Cuenta, { foreignKey: 'cuenta_id' });
+Cuenta.hasMany(Deuda, { foreignKey: 'cuenta_id' });
+Deuda.belongsTo(Cuenta, { foreignKey: 'cuenta_id' });
 CatalogoTarjeta.hasMany(Tarjeta, { foreignKey: 'catalogo_tarjeta_id' });
 Tarjeta.belongsTo(CatalogoTarjeta, { as: 'catalogo', foreignKey: 'catalogo_tarjeta_id' });
 EspacioFinanciero.hasMany(Categoria, { foreignKey: 'espacio_financiero_id' });
@@ -102,6 +120,10 @@ Tarjeta.hasMany(Movimiento, { foreignKey: 'tarjeta_id' });
 Movimiento.belongsTo(Tarjeta, { foreignKey: 'tarjeta_id' });
 Deuda.hasMany(Movimiento, { foreignKey: 'deuda_id' });
 Movimiento.belongsTo(Deuda, { foreignKey: 'deuda_id' });
+Meta.hasMany(Movimiento, { foreignKey: 'meta_id' });
+Movimiento.belongsTo(Meta, { foreignKey: 'meta_id' });
+Servicio.hasMany(Movimiento, { foreignKey: 'servicio_id' });
+Movimiento.belongsTo(Servicio, { foreignKey: 'servicio_id' });
 Categoria.hasMany(Movimiento, { foreignKey: 'categoria_id' });
 Movimiento.belongsTo(Categoria, { foreignKey: 'categoria_id' });
 TipoCambio.hasMany(Movimiento, { foreignKey: 'tipo_cambio_id' });

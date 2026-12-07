@@ -481,11 +481,11 @@
 .services-record { width:100%;min-height:76px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;align-items:center;gap:11px;text-align:left;color:var(--graphite);cursor:pointer;font-family:var(--font-body);transition:border-color .16s,background .16s,box-shadow .16s; }
 .services-record:hover,.services-record.selected { border-color:#83b38a;background:#fbfdf9;box-shadow:0 5px 15px rgba(40,94,69,.06); }
 .services-record-icon,.services-detail-icon { display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px; }
-.services-tone-electricity { --service-category-color:#d99519; color:#d99519;background:#fff4dc; }
-.services-tone-water { --service-category-color:#3f82c7; color:#3f82c7;background:#e8f3ff; }
-.services-tone-internet { --service-category-color:#4e9a6d; color:#4e9a6d;background:#eaf6ec; }
-.services-tone-phone,.services-tone-tv { --service-category-color:#8064ce; color:#8064ce;background:#f1eaff; }
-.services-tone-other { --service-category-color:#285e45; color:var(--forest);background:#eef5ec; }
+.services-tone-electricity { --service-category-color:var(--service-tone-electricity); color:var(--service-category-color);background:#fff4dc; }
+.services-tone-water { --service-category-color:var(--service-tone-water); color:var(--service-category-color);background:#e8f3ff; }
+.services-tone-internet { --service-category-color:var(--service-tone-internet); color:var(--service-category-color);background:#eaf6ec; }
+.services-tone-phone,.services-tone-tv { --service-category-color:var(--service-tone-phone); color:var(--service-category-color);background:#f1eaff; }
+.services-tone-other { --service-category-color:var(--service-tone-other); color:var(--service-category-color);background:#eef5ec; }
 .services-record-copy { min-width:105px;flex:1; }
 .services-record-copy strong,.services-record-copy small { display:block; }
 .services-record-copy strong { font-size:.8667rem;font-weight:800; }
@@ -493,9 +493,9 @@
 .services-record-due { display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.7333rem;white-space:nowrap; }
 .services-record-amount { min-width:80px;text-align:right;font:800 .9333rem var(--font-heading);white-space:nowrap; }
 .services-status { padding:6px 9px;border-radius:999px;font-size:.6667rem;font-weight:800;white-space:nowrap; }
-.status-due { color:#a33b32;background:#fbe8e6; }
-.status-upcoming { color:#94630c;background:#fff2d8; }
-.status-pending { color:#426b9c;background:#e7f1fc; }
+.status-due { color:var(--semantic-danger);background:var(--semantic-danger-soft); }
+.status-upcoming { color:var(--semantic-warning);background:var(--semantic-warning-soft); }
+.status-pending { color:var(--semantic-info);background:var(--semantic-info-soft); }
 .services-record-arrow { color:#74857a;flex:0 0 auto; }
 .services-detail-panel { min-height:520px; }
 .services-detail-header { display:flex;align-items:center;gap:12px;margin-bottom:18px; }
@@ -508,9 +508,9 @@
 .services-alert>div strong,.services-alert>div span { display:block; }
 .services-alert>div strong { font-size:.8667rem; }
 .services-alert>div span { margin-top:4px;font-size:.7333rem;line-height:1.4; }
-.services-alert-due { color:#9b3730;background:#fff0ee; }
-.services-alert-info { color:#355e4b;background:#eff6ed; }
-.services-alert-review { color:#84631e;background:#fff8e6; }
+.services-alert-due { color:var(--semantic-danger);background:var(--semantic-danger-soft); }
+.services-alert-info { color:var(--semantic-info);background:var(--semantic-info-soft); }
+.services-alert-review { color:var(--semantic-warning);background:var(--semantic-warning-soft); }
 .services-detail-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 18px; }
 .services-detail-stats>div { min-width:0;padding:0 12px;border-right:1px solid var(--line); }
 .services-detail-stats>div:first-child { padding-left:0; }
@@ -531,8 +531,8 @@
 .services-history-header button { display:flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--forest);font:800 .7333rem var(--font-body);cursor:pointer; }
 .services-latest-list { display:grid;gap:7px; }
 .services-latest-row,.services-history-row { display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:#fbfcf9; }
-.services-latest-check { width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff2d8;color:#a5761e; }
-.services-latest-check.confirmed { background:#e5f3e7;color:#2b8050; }
+.services-latest-check { width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--semantic-warning-soft);color:#a5761e; }
+.services-latest-check.confirmed { background:var(--semantic-success-soft);color:var(--semantic-success); }
 .services-latest-copy { flex:1;min-width:0; }
 .services-latest-copy strong,.services-latest-copy small,.services-history-row span strong,.services-history-row span small { display:block; }
 .services-latest-copy strong,.services-history-row span strong { font-size:.8rem; }
@@ -773,9 +773,11 @@
     grid-column: auto;
   }
   .services-modal .services-form-footer {
-    margin: 0 -19px -22px;
-    padding: 13px 19px 17px;
+    margin: 0;
+    padding: 14px 0 0;
+    flex-wrap: wrap;
   }
+  .services-modal .services-form-footer button { flex: 1 1 135px; }
 }
 
 .services-modal .services-provider-link-note {
@@ -884,4 +886,68 @@
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+
+@media (max-width: 760px) {
+  .services-modal.modal-large { max-height: 94dvh; }
+  .services-modal .modal-body { min-height: 0; padding-bottom: 18px; }
+  .services-modal .services-form { gap: 15px; }
+  .services-modal .services-form-footer { position: static; margin: 0; padding: 14px 0 0; background: transparent; box-shadow: none; }
+}
+
+:root[data-theme="dark"] .services-modal .services-form-grid input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--forest);
+  color: #173326;
+  font: 700 .7333rem var(--font-body);
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .services-modal .services-form-grid input[type="file"]::file-selector-button:hover {
+  background: var(--forest-deep);
+}
+
+:root[data-theme="dark"] .services-modal .services-form-footer .secondary-button {
+  background: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .services-modal .services-form-footer .primary-button:disabled {
+  opacity: .62;
+}
+
+/* El campo de comprobante comparte alineación y jerarquía con el resto del formulario. */
+.services-modal .services-form-grid label:has(input[type="file"]) {
+  min-width: 0;
+  align-items: stretch;
+  text-align: left;
+}
+.services-modal .services-form-grid input[type="file"] {
+  width: 100%;
+  min-height: 46px;
+  height: auto;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--graphite);
+  font: 400 .8rem var(--font-body);
+  text-align: left;
+}
+.services-modal .services-form-grid input[type="file"]::file-selector-button {
+  margin: 0 10px 0 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--forest);
+  color: #fff;
+  font: 700 .8rem var(--font-body);
+  cursor: pointer;
+}
+.services-modal .services-form-grid input[type="file"]::file-selector-button:hover {
+  background: var(--forest-deep);
 }

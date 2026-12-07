@@ -1,0 +1,44 @@
+GOBIERNO DE DATOS, SEGURIDAD Y CONSERVACIÓN — VERDIA
+Clasificación: CONTROL_INTERNO
+Estado: política objetivo; no equivale a controles ya implementados
+
+1. PRINCIPIOS
+Finalidad definida; minimización; calidad; acceso según necesidad; separación entre usuarios; transparencia; trazabilidad; conservación limitada; seguridad proporcional; revisión de proveedores; respuesta a derechos; privacidad desde diseño.
+
+2. CLASIFICACIÓN
+PÚBLICO: documentos legales oficiales y contenido aprobado de ayuda.
+INTERNO: configuraciones, procedimientos, catálogo y conocimiento administrativo no publicado.
+PERSONAL: nombre, correo, identificadores, solicitudes de soporte, trazas identificables.
+FINANCIERO PERSONAL: cuentas, movimientos, saldos, límites, deuda, presupuesto, metas y hábitos.
+SECRETO: contraseñas, tokens, claves de servicio, claves privadas, secretos JWT/OAuth, credenciales de base de datos. No indexar ni registrar en logs.
+PROHIBIDO EN VERDIA: CVV, PIN y credenciales de banca en línea; el número completo de tarjeta tampoco debe almacenarse según el diseño del producto.
+
+3. ACCESO Y AISLAMIENTO
+Aplicar mínimo privilegio a personas, servicios y agentes. Cada consulta financiera debe derivar del usuario/espacio autorizado en backend; no confiar en user_id enviado libremente desde cliente. Rechazar retrieval global sobre datos personales. Separar conocimiento legal global de datos privados por espacio. Las cuentas administrativas no deben implicar acceso general al contenido financiero.
+
+4. CIFRADO Y SECRETOS
+Definir TLS para tráfico; cifrado en almacenamiento y backups según infraestructura real; rotación de secretos; almacenamiento fuera del repositorio; permisos mínimos en cuenta de servicio; rotación/revocación OAuth; redacción de logs. Verificar proveedor/versión/configuración antes de declarar controles o algoritmos específicos.
+
+5. AUDITORÍA Y MONITOREO
+Registrar eventos de autenticación, cambios de permisos, exportación, publicación RAG, acceso administrativo y solicitudes de derechos. No registrar contraseñas, tokens, contenido completo de correo o mensajes financieros salvo necesidad justificada. Definir quién consulta auditoría, retención y protección contra modificación.
+
+6. PROVEEDORES Y TRANSFERENCIAS
+Inventariar encargado, servicio, región, datos, finalidad, subencargados, conservación, uso para entrenamiento, soporte y mecanismo de eliminación. Revisar contrato, términos del producto y configuración. Bloquear el envío de datos personales a proveedor no aprobado. Mantener evaluación de cambios.
+
+7. INCIDENTES
+Procedimiento: detectar y contener; preservar evidencia; evaluar categorías y personas afectadas; involucrar responsable; identificar obligaciones de notificación a titulares/autoridad y sus plazos en fuentes oficiales vigentes; comunicar sin especular; remediar y documentar. Contactos y suplentes: [PENDIENTE]. Nunca afirmar que hubo “cero impacto” antes de investigar.
+
+8. RETENCIÓN — TABLA POR DEFINIR
+Estado observado en repositorio: datos financieros persistidos en MySQL y parte del estado/preferencias también puede permanecer en localStorage del navegador. Los documentos RAG sincronizados se guardan como documentos/versiones/fragmentos en MySQL. No se identificó un plazo de expiración o eliminación automática aplicable a estas clases; confirmar respaldos, logs, hosting y retención operativa antes de definir tiempos públicos.
+Datos de cuenta y financieros: el código local ofrece antes de confirmar un reporte descargable de la actividad financiera disponible de los últimos tres meses; al confirmar retira datos relacionados de tablas activas y guarda un respaldo cifrado AES-256-GCM por tres meses. Una referencia mínima en estado CIERRE_PENDIENTE permite restauración con credenciales; al expirar, el proceso horario elimina respaldo y referencia. La migración y clave secreta aún deben configurarse, y faltan pruebas y revisión legal antes de despliegue. Esto no cubre por sí solo archivos externos, logs, Drive/RAG ni backups operativos.
+Mensajes, consultas y contexto de Vera: [plazo y borrado pendientes]. La ruta RAG activa usa búsqueda de texto completo en MySQL; no se encontró una llamada activa al proveedor Gemini/Vertex. Revalidar si se conecta un LLM externo.
+Correo conectado: [si se almacena, contenido/campos, periodo y revocación pendientes].
+Comprobantes/documentos: [plazo y ubicación pendientes].
+Sesiones y registros de seguridad: [plazo pendiente].
+Auditoría/consentimiento y solicitudes legales: [plazo legal y operativo pendiente].
+Backups de cierre: plazo de tres meses implementado en código local; aplicar y verificar. Backups operativos de la base: [ciclo y borrado pendiente].
+Documentos RAG globales: control de versión, estado de publicación, derecho de uso y retiro definidos por el equipo.
+No sustituir estos campos por plazos arbitrarios. Definir y automatizar eliminación o anonimización y medir si se cumple.
+
+9. REVISIÓN PERIÓDICA
+Revisar este documento ante nueva integración, nuevo proveedor IA, cambio de región, nueva categoría de dato, uso de agentes, incidente, reforma legal o cambio de finalidad. Asignar propietario, fecha y evidencia de aprobación: [PENDIENTE].

@@ -60,6 +60,18 @@
   font: 750 .8rem var(--font-body); cursor: pointer;
   box-shadow: 0 5px 14px #285e4520; transition: transform .18s ease, background .18s ease;
 }
+.report-download-wrap { position: relative; flex: 0 0 auto; }
+.report-download-menu {
+  position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; min-width: 245px;
+  display: grid; gap: 4px; padding: 7px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface, #fff); box-shadow: 0 14px 34px rgba(25, 49, 36, .16);
+}
+.report-download-menu button {
+  min-height: 40px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--graphite); text-align: left; font: 700 .76rem var(--font-body); cursor: pointer;
+}
+.report-download-menu button:hover,.report-download-menu button:focus-visible { background: var(--sage); outline: none; }
+:root[data-theme="dark"] .report-download-menu { background: var(--surface, #1d2d24); }
 .report-download:hover { background: #1f4d39; transform: translateY(-1px); }
 .report-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
 .report-stat {
@@ -71,7 +83,8 @@
   width: 54px; height: 54px; flex: 0 0 54px; display: grid; place-items: center;
   border-radius: 16px; background: #e8f3e8; color: var(--forest);
 }
-.report-stat.expense .report-stat-icon { background: #faeae8; color: #bd6759; }
+.report-stat.income .report-stat-icon { background: var(--semantic-income-soft); color: var(--semantic-income); }
+.report-stat.expense .report-stat-icon { background: var(--semantic-expense-soft); color: var(--semantic-expense); }
 .report-stat.difference .report-stat-icon { background: #f0ebf8; color: #7962b5; }
 .report-stat.savings .report-stat-icon { background: #edf4df; color: #658a42; }
 .report-stat > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -117,8 +130,8 @@
 .evolution-legend { display: flex; justify-content: center; gap: 22px; margin: 4px 0 10px; color: var(--muted); font: 650 .7333rem var(--font-body); }
 .evolution-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .evolution-legend i { width: 9px; height: 9px; border-radius: 50%; }
-.income-dot { background: #176548; }
-.expense-dot { background: #86bd7c; }
+.income-dot { background: var(--semantic-chart-income); }
+.expense-dot { background: var(--semantic-chart-expense); }
 .dual-chart { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 8px; height: 226px; }
 .dual-chart-y { display: flex; flex-direction: column; justify-content: space-between; padding: 8px 0 27px; color: var(--muted); font: 600 .6667rem var(--font-body); text-align: right; }
 .dual-chart-main { position: relative; min-width: 0; height: 100%; }
@@ -126,17 +139,17 @@
 .dual-chart-grid i { height: 1px; background: #e8eee6; }
 .dual-chart svg { position: absolute; inset: 8px 0 30px; width: 100%; height: calc(100% - 38px); overflow: visible; }
 .dual-chart svg path { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.dual-income-path { stroke: #176548; }
-.dual-expense-path { stroke: #86bd7c; }
+.dual-income-path { stroke: var(--semantic-chart-income); }
+.dual-expense-path { stroke: var(--semantic-chart-expense); }
 .dual-chart svg circle { fill: #fff; stroke-width: 2.5; }
-.dual-income-point { stroke: #176548; }
-.dual-expense-point { stroke: #86bd7c; }
+.dual-income-point { stroke: var(--semantic-chart-income); }
+.dual-expense-point { stroke: var(--semantic-chart-expense); }
 .dual-chart-labels { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5,1fr); color: var(--graphite); font: 700 .6667rem var(--font-body); text-align: center; }
 .report-insights { margin-top: 16px; }
 .insight-card { min-width: 0; min-height: 190px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
 .comparison-content { display: flex; align-items: center; gap: 13px; margin-top: 18px; }
 .comparison-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 13px; background: #e8f3e8; color: var(--forest); }
-.comparison-icon.negative { background: #faeae8; color: #bd6759; }
+.comparison-icon.negative { background: var(--semantic-expense-soft); color: var(--semantic-expense); }
 .comparison-message strong { color: var(--graphite); font: 800 1rem var(--font-heading); }
 .comparison-message p { margin: 4px 0 0; color: var(--muted); font: 500 .6667rem/1.5 var(--font-body); }
 .plan-confirmed-summary { display: grid; grid-template-columns: 120px minmax(0,1fr); align-items: center; gap: 18px; margin-top: 18px; }
@@ -191,6 +204,11 @@
   .reports-period-wrap,.report-download { width: 100%; }
   .report-currency-toggle { width: 100%; }
   .report-currency-toggle button { flex: 1; padding: 0 8px; }
+}
+
+@media(max-width:700px) {
+  .reports-page .report-download { min-height: 46px; height: 46px; flex: 0 0 auto; width: 100%; padding: 0 14px; font-size: .8rem; white-space: nowrap; }
+  .reports-page .reports-toolbar-actions { gap: 9px; }
 }
 
 
@@ -271,14 +289,14 @@
 .dual-chart-labels { font-size: .6rem; }
 .single-line-path {
   fill: none;
-  stroke: #86bd7c;
+  stroke: var(--semantic-chart-expense);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.single-chart.income .single-line-path { stroke: #176548; }
-.single-line-point { fill: #fff; stroke: #86bd7c; stroke-width: 2.5; }
-.single-chart.income .single-line-point { stroke: #176548; }
+.single-chart.income .single-line-path { stroke: var(--semantic-chart-income); }
+.single-line-point { fill: #fff; stroke: var(--semantic-chart-expense); stroke-width: 2.5; }
+.single-chart.income .single-line-point { stroke: var(--semantic-chart-income); }
 .report-insights { margin-top: 12px; }
 .insight-card {
   min-height: 145px;
@@ -413,4 +431,15 @@
     height: auto;
     padding-bottom: 0;
   }
+}
+
+:root[data-theme="dark"] .reports-page .dual-chart-grid i {
+  background: rgba(169, 210, 154, .2) !important;
+}
+
+@media(max-width:700px) {
+  .reports-page .report-download { min-height: 46px; height: 46px; flex: 0 0 46px; width: 100%; padding: 0 14px; font-size: .8rem; white-space: nowrap; }
+  .reports-page .reports-toolbar-actions { gap: 9px; }
+  .reports-page .report-currency-toggle { width: min(100%, 360px); align-self: center; justify-content: center; }
+  .reports-page .report-currency-toggle button { min-width: 0; flex: 1 1 0; text-align: center; }
 }

@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getSession } from '../services/auth.js';
-import { api, apiFetch } from '../services/api.js';
+import { api as httpApi, apiFetch } from '../services/api.js';
+import { acknowledgeFinanceSync, markFinanceSyncPending, readFinanceSyncPending } from '../services/financeSyncQueue.js';
 import { accountHasMovements, calculateAccountBalance, calculateCardBalance, calculateDebtRemaining, calculateGoalSaved, calculateSummary, getCurrentPeriodKey, getPeriodKey } from '../utils/financeCalculations.js';
 
 const STORAGE_KEY = 'verdia.frontend.finance.v2';
+const STORAGE_OWNER_KEY = 'verdia.frontend.finance.v2.owner';
 
 const LEGACY_BUDGET_PERIOD = getCurrentPeriodKey();
 
@@ -21,9 +23,9 @@ function inferOpeningDate(account, movements) {
   return account.openingDate || dates[0] || new Date().toISOString().slice(0, 10);
 }
 
-function loadData() {
+function loadData(storageKey = STORAGE_KEY) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('verdia.frontend.finance.v1');
+    const raw = localStorage.getItem(storageKey) || (storageKey === STORAGE_KEY ? localStorage.getItem('verdia.frontend.finance.v1') : null);
     if (!raw) return emptyData;
     const parsed = JSON.parse(raw);
     const { cardStatements: _legacyCardStatements, ...saved } = parsed;
@@ -112,52 +114,153 @@ function loadData() {
   }
 }
 
-function usePersistedState() {
-  const [data, setData] = useState(loadData);
+function getUserStorageKey(userId) {
+  return userId == null ? STORAGE_KEY : `${STORAGE_KEY}.user.${String(userId)}`;
+}
+
+function loadUserData(userId, storageKey) {
+  if (userId == null) return loadData(storageKey);
+  if (localStorage.getItem(storageKey)) return loadData(storageKey);
+
+  const currentOwner = localStorage.getItem(STORAGE_OWNER_KEY);
+  if (currentOwner && currentOwner !== String(userId)) return emptyData;
+
+  const legacyData = loadData(STORAGE_KEY);
+  localStorage.setItem(storageKey, JSON.stringify(legacyData));
+  localStorage.setItem(STORAGE_OWNER_KEY, String(userId));
+  return legacyData;
+}
+
+function usePersistedState(userId) {
+  const storageKey = getUserStorageKey(userId);
+  const [data, setData] = useState(() => loadUserData(userId, storageKey));
+  const [serverCalculations, setServerCalculations] = useState(null);
+  const dataRef = useRef(data);
+  const syncQueueRef = useRef(Promise.resolve());
   const [readyToken, setReadyToken] = useState(null);
   const sessionToken = getSession()?.token || null;
   const update = useCallback((next) => {
+    setServerCalculations(null);
     setData((current) => {
       const value = typeof next === 'function' ? next(current) : next;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      dataRef.current = value;
+      localStorage.setItem(storageKey, JSON.stringify(value));
+      if (userId != null) markFinanceSyncPending(userId);
       return value;
+    });
+  }, [storageKey, userId]);
+
+  const hydrateRemoteData = useCallback((remoteData, calculations = null) => {
+    dataRef.current = remoteData;
+    localStorage.setItem(storageKey, JSON.stringify(remoteData));
+    setServerCalculations(calculations);
+    setData(remoteData);
+  }, [storageKey]);
+
+  const savePendingState = useCallback((token, ownerId, snapshot) => {
+    const pending = readFinanceSyncPending(ownerId);
+    if (!pending) return Promise.resolve();
+
+    const save = syncQueueRef.current.catch(() => undefined)
+      .then(() => apiFetchSave(token, snapshot));
+    syncQueueRef.current = save;
+    return save.then((result) => {
+      if (acknowledgeFinanceSync(ownerId, pending.revision) && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('verdia:finance-sync-complete', { detail: { userId: ownerId } }));
+      }
+      return result;
     });
   }, []);
 
   useEffect(() => {
     let cancelled = false;
+    let loading = false;
+    const readyTokenRef = { current: null };
     setReadyToken(null);
-    if (!sessionToken) return undefined;
+    if (!sessionToken || userId == null) return undefined;
 
-    api.get('/finance/state', { token: sessionToken })
-      .then(async ({ data: remoteData }) => {
-        if (cancelled) return;
-        if (remoteData && typeof remoteData === 'object') {
-          update(remoteData);
-        } else {
-          // La primera copia viene únicamente del estado que ya existía localmente.
-          await apiFetchSave(sessionToken, data);
+    const markReady = () => {
+      if (cancelled) return;
+      readyTokenRef.current = sessionToken;
+      setReadyToken(sessionToken);
+    };
+
+    const loadRemote = async () => {
+      if (loading || cancelled) return;
+      loading = true;
+      try {
+        if (readFinanceSyncPending(userId)) {
+          markReady();
+          return;
         }
-        if (!cancelled) setReadyToken(sessionToken);
-      })
-      .catch((error) => {
-        console.error('No se pudo cargar el estado financiero remoto:', error);
-      });
 
-    return () => { cancelled = true; };
-  }, [sessionToken]);
+        const { data: remoteData, calculations } = await httpApi.get(`/finance/state?period=${getCurrentPeriodKey()}`, { token: sessionToken });
+        if (cancelled) return;
+
+        // A local edit made while the GET was in flight takes priority and is uploaded next.
+        if (readFinanceSyncPending(userId)) {
+          markReady();
+          return;
+        }
+
+        if (remoteData && typeof remoteData === 'object') {
+          hydrateRemoteData(remoteData, calculations || null);
+        } else {
+          setServerCalculations(null);
+          // Queue the first local-to-database copy; the normal save effect performs it.
+          markFinanceSyncPending(userId);
+        }
+        markReady();
+      } catch (error) {
+        if (!cancelled) {
+          console.error('No se pudo cargar el estado financiero remoto:', error);
+          if (readFinanceSyncPending(userId)) markReady();
+        }
+      } finally {
+        loading = false;
+      }
+    };
+
+    const retryWhenOnline = () => {
+      if (readFinanceSyncPending(userId) && readyTokenRef.current === sessionToken) {
+        savePendingState(sessionToken, userId, dataRef.current)
+          .catch((error) => console.error('No se pudo reintentar la sincronización financiera:', error));
+      } else if (readyTokenRef.current !== sessionToken) {
+        loadRemote();
+      }
+    };
+
+    const refreshAfterSync = (event) => {
+      if (String(event.detail?.userId) === String(userId) && !readFinanceSyncPending(userId)) loadRemote();
+    };
+    const refreshAfterVeraRecord = (event) => {
+      if (String(event.detail?.userId) === String(userId) && !readFinanceSyncPending(userId)) loadRemote();
+    };
+
+    loadRemote();
+    window.addEventListener('online', retryWhenOnline);
+    window.addEventListener('verdia:finance-sync-complete', refreshAfterSync);
+    window.addEventListener('verdia:finance-record-updated', refreshAfterVeraRecord);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', retryWhenOnline);
+      window.removeEventListener('verdia:finance-sync-complete', refreshAfterSync);
+      window.removeEventListener('verdia:finance-record-updated', refreshAfterVeraRecord);
+    };
+  }, [hydrateRemoteData, savePendingState, sessionToken, userId]);
 
   useEffect(() => {
-    if (!sessionToken || readyToken !== sessionToken) return undefined;
+    if (!sessionToken || userId == null || readyToken !== sessionToken) return undefined;
+    const pending = readFinanceSyncPending(userId);
+    if (!pending) return undefined;
     const timer = window.setTimeout(() => {
-      apiFetchSave(sessionToken, data).catch((error) => {
-        console.error('No se pudo guardar el estado financiero remoto:', error);
-      });
+      savePendingState(sessionToken, userId, data)
+        .catch((error) => console.error('No se pudo guardar el estado financiero remoto:', error));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [data, readyToken, sessionToken]);
+  }, [data, readyToken, savePendingState, sessionToken, userId]);
 
-  return [data, update];
+  return [data, update, serverCalculations, hydrateRemoteData];
 }
 
 async function apiFetchSave(token, data) {
@@ -168,8 +271,8 @@ const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).sl
 const today = () => new Date().toISOString().slice(0, 10);
 const FinanceDataContext = createContext(null);
 
-export function FinanceDataProvider({ children }) {
-  const [data, setData] = usePersistedState();
+export function FinanceDataProvider({ children, userId = null }) {
+  const [data, setData, serverCalculations, hydrateRemoteData] = usePersistedState(userId);
   const ensureFixedBudgetsForPeriod = useCallback((targetPeriod) => setData((current) => {
     const budgets = [...(current.budgets || [])];
     const [targetYear, targetMonth] = String(targetPeriod).split('-').map(Number);
@@ -208,16 +311,77 @@ export function FinanceDataProvider({ children }) {
 
     return budgets.length === (current.budgets || []).length ? current : { ...current, budgets };
   }), [setData]);
+  const getPeriodCalculations = useCallback(async (periods, options = {}) => {
+    const sessionToken = getSession()?.token || null;
+    if (!sessionToken || userId == null || readFinanceSyncPending(userId)) return null;
+    const params = new URLSearchParams({
+      periods: (Array.isArray(periods) ? periods : [periods]).join(','),
+      currency: options.currency || data.settings?.baseCurrency || 'CRC',
+      evolutionType: options.evolutionType || 'expense',
+      evolutionCategory: options.evolutionCategory || 'all',
+      ...(options.referenceDate ? { referenceDate: options.referenceDate } : {}),
+    });
+    try {
+      return await httpApi.get(`/finance/calculations?${params}`, { token: sessionToken });
+    } catch (error) {
+      console.error('No se pudieron cargar los cálculos financieros del periodo:', error);
+      return null;
+    }
+  }, [data.settings?.baseCurrency, userId]);
+  const validateMovement = useCallback(async (movement, excludeMovementId = null) => {
+    const sessionToken = getSession()?.token || null;
+    if (!sessionToken || userId == null || readFinanceSyncPending(userId)) return { available: false };
+    try {
+      const result = await httpApi.post('/finance/movements/validate', { movement, excludeMovementId }, { token: sessionToken });
+      if (readFinanceSyncPending(userId)) return { available: false };
+      return { available: true, ...result };
+    } catch (error) {
+      console.error('No se pudo validar el movimiento en el servidor:', error);
+      return { available: false };
+    }
+  }, [userId]);
+  const applyFinanceCommand = useCallback(async (command) => {
+    const sessionToken = getSession()?.token || null;
+    if (!sessionToken || userId == null || readFinanceSyncPending(userId)) return { available: false };
+    try {
+      const result = await httpApi.post('/finance/commands', { ...command, changedAt: today() }, { token: sessionToken });
+      if (readFinanceSyncPending(userId)) return { available: false };
+      if (!result.applied) return { available: true, success: false, message: result.message };
+      hydrateRemoteData(result.data, result.calculations || null);
+      return { available: true, success: true };
+    } catch (error) {
+      console.error('No se pudo aplicar el cambio financiero en el servidor:', error);
+      return { available: false };
+    }
+  }, [hydrateRemoteData, userId]);
   const api = useMemo(() => ({
     data: {
       ...data,
-      goals: (data.goals || []).map((goal) => ({ ...goal, saved: calculateGoalSaved(goal, data.movements || []) })),
-      debts: (data.debts || []).map((debt) => ({ ...debt, remaining: calculateDebtRemaining(debt, data.movements || []) })),
-      cards: (data.cards || []).map((card) => ({ ...card, saldoPendiente: calculateCardBalance(card, data.movements || []), balanceOwed: calculateCardBalance(card, data.movements || []) })),
+      accounts: (data.accounts || []).map((account) => ({ ...account, balance: serverCalculations?.accountBalances?.[account.id] ?? calculateAccountBalance(account, data.movements || [], null, data.goals || []) })),
+      goals: (data.goals || []).map((goal) => {
+        const saved = serverCalculations?.goalBalances?.[goal.id] ?? calculateGoalSaved(goal, data.movements || []);
+        const progress = serverCalculations?.goalProgress?.[goal.id] ?? (goal.target > 0 ? Math.min(100, Math.round((saved / goal.target) * 100)) : 0);
+        return { ...goal, saved, progress };
+      }),
+      debts: (data.debts || []).map((debt) => {
+        const remaining = serverCalculations?.debtBalances?.[debt.id] ?? calculateDebtRemaining(debt, data.movements || []);
+        const progress = serverCalculations?.debtProgress?.[debt.id] ?? (debt.total > 0 ? Math.min(100, Math.round((1 - remaining / debt.total) * 100)) : 0);
+        return { ...debt, remaining, progress };
+      }),
+      cards: (data.cards || []).map((card) => {
+        const balance = serverCalculations?.cardBalances?.[card.id] ?? calculateCardBalance(card, data.movements || []);
+        const availableCredit = serverCalculations?.cardAvailableCredit?.[card.id] ?? Math.max(0, Number(card.limiteCredito || card.limit || 0) - balance);
+        return { ...card, saldoPendiente: balance, balanceOwed: balance, availableCredit };
+      }),
     },
-    summary: calculateSummary(data),
+    summary: serverCalculations?.periodKey === getCurrentPeriodKey() ? serverCalculations.summary : calculateSummary(data),
+    periodCalculationsVersion: serverCalculations,
+    getPeriodCalculations,
+    validateMovement,
+    applyFinanceCommand,
     getAccountBalance: (accountId, throughDate = null) => {
       const account = (data.accounts || []).find((item) => item.id === accountId);
+      if (!throughDate && serverCalculations?.accountBalances && Object.hasOwn(serverCalculations.accountBalances, accountId)) return serverCalculations.accountBalances[accountId];
       return account ? calculateAccountBalance(account, data.movements || [], throughDate, data.goals || []) : 0;
     },
     accountHasMovements: (accountId) => accountHasMovements(accountId, data.movements || []),
@@ -377,7 +541,7 @@ export function FinanceDataProvider({ children }) {
     addCard: (card) => setData((current) => ({ ...current, cards: [...current.cards, { ...card, id: uid('c') }] })),
     updateCard: (id, card) => setData((current) => ({ ...current, cards: current.cards.map((item) => item.id === id ? { ...item, ...card } : item) })),
     removeCard: (id) => setData((current) => ({ ...current, cards: current.cards.filter((item) => item.id !== id) })),
-  }), [data, setData]);
+  }), [applyFinanceCommand, data, getPeriodCalculations, serverCalculations, setData, validateMovement]);
   return <FinanceDataContext.Provider value={api}>{children}</FinanceDataContext.Provider>;
 }
 

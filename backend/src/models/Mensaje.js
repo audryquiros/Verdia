@@ -7,5 +7,5 @@ export function initMensaje(sequelize) {
     rol: { type: DataTypes.ENUM('USUARIO','VERA','SISTEMA'), allowNull: false },
     contenido: { type: DataTypes.TEXT('medium'), allowNull: false },
     tokens: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
-  });
+  }, { updatedAt: false });
 }

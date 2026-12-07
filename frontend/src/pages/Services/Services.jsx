@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Zap, Droplets, Wifi, Phone, Monitor, MoreHorizontal, CalendarDays,
   CircleCheck, Plus, ReceiptText, ArrowRight, Clock3, ExternalLink,
@@ -83,8 +83,11 @@ const daysUntil = (date) => Math.ceil((new Date(`${date}T12:00:00`) - new Date(`
 const emptyService = { name: '', provider: '', category: 'electricity', reference: '', amount: '', currency: 'CRC', frequency: 'monthly', dueDate: todayISO(), reminderDays: '3' };
 
 export default function Services() {
-  const { data, addService, updateService, removeService, addMovement, registerServicePayment, confirmServicePayment } = useFinanceData();
+  const { data, addService, updateService, removeService, addMovement, registerServicePayment, confirmServicePayment, applyFinanceCommand, getPeriodCalculations, periodCalculationsVersion } = useFinanceData();
   const services = data.services || [];
+  const referenceDate = todayISO();
+  const currentPeriod = periodKey(referenceDate);
+  const [remoteServiceSummary, setRemoteServiceSummary] = useState(null);
   const [selectedId, setSelectedId] = useState('');
   const [tab, setTab] = useState('services');
   const [modal, setModal] = useState(null);
@@ -95,6 +98,16 @@ export default function Services() {
   const [toast, setToast] = useState(null);
   const [activeInfo, setActiveInfo] = useState(null);
 
+  useEffect(() => {
+    let active = true;
+    getPeriodCalculations([currentPeriod], { referenceDate }).then((result) => {
+      if (active) setRemoteServiceSummary(result?.serviceSummary || null);
+    });
+    return () => { active = false; };
+  }, [currentPeriod, data, getPeriodCalculations, periodCalculationsVersion, referenceDate]);
+
+  const validServiceSummary = remoteServiceSummary?.referenceDate === referenceDate ? remoteServiceSummary : null;
+
   const selected = services.find((item) => item.id === selectedId) || services[0] || null;
   const activeServices = services.filter((item) => item.active !== false);
   const enriched = useMemo(() => activeServices.map((service) => {
@@ -102,15 +115,20 @@ export default function Services() {
     const days = dueDate ? daysUntil(dueDate) : null;
     const currentPeriod = dueDate ? periodKey(dueDate) : periodKey(todayISO());
     const submitted = (service.payments || []).some((payment) => payment.periodKey === currentPeriod && payment.status !== 'rejected');
-    return { ...service, dueDate, days, currentPeriod, submitted };
-  }), [activeServices]);
+    const serverState = validServiceSummary?.serviceStates?.[service.id];
+    return serverState
+      ? { ...service, ...serverState }
+      : { ...service, dueDate, days, currentPeriod: dueDate ? periodKey(dueDate) : currentPeriod, submitted };
+  }), [activeServices, currentPeriod, validServiceSummary]);
   const unpaid = enriched.filter((item) => !item.submitted && item.dueDate);
   const dueSoon = unpaid.filter((item) => item.days >= 0 && item.days <= 7);
-  const totalDueCRC = unpaid.filter((item) => (item.currency || 'CRC') === 'CRC').reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const totalDueUSD = unpaid.filter((item) => item.currency === 'USD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const paidThisMonth = services.flatMap((item) => item.payments || []).filter((payment) => payment.status === 'confirmed' && String(payment.date).slice(0, 7) === periodKey(todayISO()));
-  const paidCRC = paidThisMonth.filter((payment) => payment.currency === 'CRC').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const paidUSD = paidThisMonth.filter((payment) => payment.currency === 'USD').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const unpaidCount = validServiceSummary?.unpaidCount ?? unpaid.length;
+  const dueSoonCount = validServiceSummary?.dueSoonCount ?? dueSoon.length;
+  const totalDueCRC = validServiceSummary?.totalDue?.CRC ?? unpaid.filter((item) => (item.currency || 'CRC') === 'CRC').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const totalDueUSD = validServiceSummary?.totalDue?.USD ?? unpaid.filter((item) => item.currency === 'USD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const paidThisMonth = services.flatMap((item) => item.payments || []).filter((payment) => payment.status === 'confirmed' && String(payment.date).slice(0, 7) === currentPeriod);
+  const paidCRC = validServiceSummary?.paidThisMonth?.CRC ?? paidThisMonth.filter((payment) => payment.currency === 'CRC').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const paidUSD = validServiceSummary?.paidThisMonth?.USD ?? paidThisMonth.filter((payment) => payment.currency === 'USD').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
   const formatCurrencyPair = (crc, usd) => [crc ? formatMoney(crc, 'CRC') : null, usd ? formatMoney(usd, 'USD') : null].filter(Boolean).join(' · ') || formatMoney(0, 'CRC');
   const accounts = (data.accounts || []).filter((account) => !account.archived);
 
@@ -128,7 +146,7 @@ export default function Services() {
     setCustomProvider(isCustom ? service.provider : '');
     setModal({ type: 'service', id: service.id });
   };
-  const saveService = (event) => {
+  const saveService = async (event) => {
     event.preventDefault();
     const provider = providerIsOther ? customProvider.trim() : form.provider.trim();
     if (!provider || !form.dueDate) {
@@ -138,6 +156,17 @@ export default function Services() {
     const categoryLabel = categories.find((item) => item.value === form.category)?.label || 'Servicio';
     const paymentInfo = getProviderPaymentInfo(provider);
     const payload = { ...form, name: form.name.trim() || `${categoryLabel} · ${provider}`, provider, amount: parseMoneyInput(form.amount), reminderDays: Number(form.reminderDays || 3), paymentUrl: paymentInfo?.url || '', active: true };
+    const remote = await applyFinanceCommand({ action: 'save_service', id: modal.id, service: payload });
+    if (remote.available) {
+      if (!remote.success) {
+        setToast({ message: remote.message || 'No se pudo guardar el servicio.', type: 'error' });
+        return;
+      }
+      if (!modal.id) setSelectedId('');
+      setModal(null);
+      setToast({ message: modal.id ? 'El servicio se actualizó correctamente.' : 'El servicio se agregó correctamente.', type: 'success' });
+      return;
+    }
     if (modal.id) updateService(modal.id, payload);
     else {
       addService(payload);
@@ -151,7 +180,7 @@ export default function Services() {
     setPaymentForm({ amount: String(service.amount || ''), date: todayISO(), file: null, accountId: '' });
     setModal({ type: 'payment', serviceId: service.id });
   };
-  const submitPayment = (event) => {
+  const submitPayment = async (event) => {
     event.preventDefault();
     const service = services.find((item) => item.id === modal.serviceId);
     const amount = parseMoneyInput(paymentForm.amount);
@@ -173,16 +202,27 @@ export default function Services() {
       receiptName: paymentForm.file.name,
       note: `Comprobante adjunto: ${paymentForm.file.name}`,
     };
-    registerServicePayment(service.id, {
+    const payment = {
       amount, date: paymentForm.date, currency: service.currency || 'CRC',
       periodKey: periodKey(nextDueDate(service) || todayISO()),
       receiptName: paymentForm.file.name, status: 'pending_confirmation',
-    }, movement);
+    };
+    const remote = await applyFinanceCommand({ action: 'create_service_payment', serviceId: service.id, payment: { ...payment, id: paymentId }, movement });
+    if (remote.available && !remote.success) {
+      setToast({ message: remote.message || 'No se pudo registrar el comprobante.', type: 'error' });
+      return;
+    }
+    if (!remote.available) registerServicePayment(service.id, payment, movement);
     setModal(null);
     setToast({ message: 'Comprobante registrado. El pago queda pendiente de tu confirmación.', type: 'success' });
   };
-  const confirmPayment = (service, payment) => {
-    confirmServicePayment(service.id, payment.id);
+  const confirmPayment = async (service, payment) => {
+    const remote = await applyFinanceCommand({ action: 'confirm_service_payment', serviceId: service.id, paymentId: payment.id, date: todayISO() });
+    if (remote.available && !remote.success) {
+      setToast({ message: remote.message || 'No se pudo confirmar el pago.', type: 'error' });
+      return;
+    }
+    if (!remote.available) confirmServicePayment(service.id, payment.id);
     setToast({ message: 'El pago fue confirmado y agregado a tus movimientos.', type: 'success' });
   };
   const serviceIcon = (category) => categories.find((item) => item.value === category) || categories[5];
@@ -196,11 +236,11 @@ export default function Services() {
         <div className="services-summary-grid">
           <article className="services-summary-card">
             <span className="services-summary-icon services-summary-green"><CalendarDays size={21} /></span>
-            <div><small>Por pagar</small><strong>{formatCurrencyPair(totalDueCRC, totalDueUSD)}</strong><span>{unpaid.length} servicios</span></div>
+            <div><small>Por pagar</small><strong>{formatCurrencyPair(totalDueCRC, totalDueUSD)}</strong><span>{unpaidCount} servicios</span></div>
           </article>
           <article className="services-summary-card">
             <span className="services-summary-icon services-summary-amber"><Clock3 size={21} /></span>
-            <div><small>Próximos vencimientos</small><strong>{dueSoon.length}</strong><span>en los próximos 7 días</span></div>
+            <div><small>Próximos vencimientos</small><strong>{dueSoonCount}</strong><span>en los próximos 7 días</span></div>
           </article>
           <article className="services-summary-card">
             <span className="services-summary-icon services-summary-green"><CircleCheck size={21} /></span>
@@ -216,7 +256,7 @@ export default function Services() {
         <section className="services-list-column">
           <div className="services-tabs" role="tablist" aria-label="Secciones de servicios">
             <button type="button" className={tab === 'services' ? 'active' : ''} onClick={() => setTab('services')}>Mis servicios</button>
-            <button type="button" className={tab === 'upcoming' ? 'active' : ''} onClick={() => setTab('upcoming')}>Próximos pagos <span>{dueSoon.length}</span></button>
+            <button type="button" className={tab === 'upcoming' ? 'active' : ''} onClick={() => setTab('upcoming')}>Próximos pagos <span>{dueSoonCount}</span></button>
             <button type="button" className={tab === 'history' ? 'active' : ''} onClick={() => setTab('history')}>Historial</button>
           </div>
           {pendingReview.length > 0 && (
@@ -229,7 +269,7 @@ export default function Services() {
               return (
                 <button type="button" key={service.id} className={`services-record ${isSelected ? 'selected' : ''}`} onClick={() => setSelectedId(service.id)}>
                   <span className={`services-record-icon services-tone-${service.category}`}><Icon size={21} /></span>
-                  <span className="services-record-copy"><strong>{service.name}</strong><small>{service.provider}</small></span>
+                  <span className="services-record-copy"><strong>{service.name}</strong><small>{service.provider || 'Proveedor por definir'}</small></span>
                   <span className="services-record-due"><CalendarDays size={15} />{service.submitted ? 'Comprobante enviado' : service.days === 0 ? 'Vence hoy' : service.days > 0 ? `Vence en ${service.days} días` : `Venció hace ${Math.abs(service.days)} días`}</span>
                   <strong className="services-record-amount">{service.amount ? formatMoney(service.amount, service.currency) : 'Monto variable'}</strong>
                   <span className={`services-status ${service.submitted ? 'status-pending' : service.days !== null && service.days <= 3 ? 'status-due' : 'status-upcoming'}`}>{service.submitted ? 'En revisión' : service.days !== null && service.days <= 3 ? 'Por pagar' : 'Próximo'}</span>
@@ -253,8 +293,9 @@ export default function Services() {
         <aside className="services-detail-panel">
           {selected ? (() => {
             const { Icon, label } = serviceIcon(selected.category);
-            const dueDate = nextDueDate(selected);
-            const days = dueDate ? daysUntil(dueDate) : null;
+            const selectedDerived = enriched.find((item) => item.id === selected.id) || selected;
+            const dueDate = selectedDerived.dueDate ?? nextDueDate(selected);
+            const days = selectedDerived.days ?? (dueDate ? daysUntil(dueDate) : null);
             const latest = latestPayments(selected);
             const currentPending = (selected.payments || []).find((payment) => payment.status === 'pending_confirmation');
             return <>
@@ -339,7 +380,7 @@ export default function Services() {
 
       {modal?.type === 'delete' && (
         <Modal title="Eliminar servicio" description="Se eliminará de tu lista de servicios. Los movimientos e historial existentes se conservarán." onClose={() => setModal(null)}>
-          <div className="services-delete-confirm"><p>¿Deseas eliminar <strong>{selected?.name}</strong>?</p><div className="services-form-footer"><button type="button" className="secondary-button" onClick={() => setModal(null)}>Cancelar</button><button type="button" className="primary-button" onClick={() => { removeService(modal.serviceId); setSelectedId(''); setModal(null); setToast({ message: 'El servicio fue eliminado.', type: 'success' }); }}>Eliminar servicio</button></div></div>
+        <div className="services-delete-confirm"><p>¿Deseas eliminar <strong>{selected?.name}</strong>?</p><div className="services-form-footer"><button type="button" className="secondary-button" onClick={() => setModal(null)}>Cancelar</button><button type="button" className="primary-button" onClick={async () => { const remote = await applyFinanceCommand({ action: 'delete_service', id: modal.serviceId }); if (remote.available && !remote.success) { setToast({ message: remote.message || 'No se pudo eliminar el servicio.', type: 'error' }); return; } if (!remote.available) removeService(modal.serviceId); setSelectedId(''); setModal(null); setToast({ message: 'El servicio fue eliminado.', type: 'success' }); }}>Eliminar servicio</button></div></div>
         </Modal>
       )}
       <Toast message={toast?.message} type={toast?.type || 'success'} onClose={() => setToast(null)} />

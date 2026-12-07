@@ -9,8 +9,9 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `nombre` VARCHAR(120),
   `apellido` VARCHAR(120),
   `foto_url` VARCHAR(500),
-  `estado` ENUM('ACTIVO','BLOQUEADO','ELIMINADO') NOT NULL DEFAULT 'ACTIVO',
-  `rol` ENUM('USUARIO','ADMIN') NOT NULL DEFAULT 'USUARIO',
+  `preferencias` JSON NULL,
+  `estado` ENUM('ACTIVO','BLOQUEADO','ELIMINADO','CIERRE_PENDIENTE') NOT NULL DEFAULT 'ACTIVO',
+  `rol_id` BIGINT NOT NULL,
   `email_verificado_at` DATETIME,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -26,6 +27,18 @@ CREATE TABLE IF NOT EXISTS `sesiones` (
   `revocada_at` DATETIME,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_sesiones_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `respaldos_cierre_cuenta` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` BIGINT NOT NULL UNIQUE,
+  `backup_cifrado` LONGBLOB NOT NULL,
+  `iv` VARCHAR(24) NOT NULL,
+  `auth_tag` VARCHAR(32) NOT NULL,
+  `expira_at` DATETIME NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_respaldo_cierre_expira` (`expira_at`),
+  CONSTRAINT `fk_respaldo_cierre_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `organizaciones` (
@@ -300,6 +313,8 @@ CREATE TABLE IF NOT EXISTS `mensajes` (
 
 CREATE TABLE IF NOT EXISTS `fuentes_mensaje` (
   `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` BIGINT,
+  `clave_idempotencia` VARCHAR(255) UNIQUE,
   `mensaje_id` BIGINT NOT NULL,
   `documento_version_id` BIGINT,
   `tipo` VARCHAR(40) NOT NULL,
@@ -307,6 +322,7 @@ CREATE TABLE IF NOT EXISTS `fuentes_mensaje` (
   `confianza` DECIMAL(5,2),
   `metadatos` JSON,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_fuente_email_daily_limit` (`usuario_id`, `tipo`, `created_at`),
   CONSTRAINT `fk_fuente_mensaje` FOREIGN KEY (`mensaje_id`) REFERENCES `mensajes`(`id`),
   CONSTRAINT `fk_fuente_docver` FOREIGN KEY (`documento_version_id`) REFERENCES `documento_versiones`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
