@@ -10,6 +10,8 @@ import { purgeExpiredAccountClosures } from './services/accountClosure.service.j
 import { startMailIntegrationScheduler } from './services/mailIntegration.scheduler.js';
 import { purgePermanentTechnicalBans } from './services/technicalTerms.service.js';
 import { purgeExpiredApplicationData } from './services/dataRetention.service.js';
+import { purgeExpiredPasswordResetTokens } from './services/passwordRecovery.service.js';
+import { startMonthlyReportScheduler } from './services/monthlyReport.scheduler.js';
 
 const app = express();
 app.locals.db = db;
@@ -50,7 +52,14 @@ async function startServer() {
     setInterval(purgeClosures, 15 * 60 * 1000).unref();
     await purgeRetention();
     setInterval(purgeRetention, 24 * 60 * 60 * 1000).unref();
+    const purgePasswordResetTokens = async () => {
+      try { await purgeExpiredPasswordResetTokens(db); }
+      catch (error) { console.error('No se pudieron limpiar tokens de recuperación vencidos:', error.message); }
+    };
+    await purgePasswordResetTokens();
+    setInterval(purgePasswordResetTokens, 24 * 60 * 60 * 1000).unref();
     startMailIntegrationScheduler(db);
+    startMonthlyReportScheduler(db);
     app.listen(env.PORT, () => {
       console.log(`Verdia API running on http://localhost:${env.PORT}`);
       console.log(`MySQL conectado a ${env.DB_NAME}`);

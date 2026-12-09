@@ -13,6 +13,22 @@ export function validateLoginPayload(req, res, next) {
   return next();
 }
 
+export function validatePasswordRecoveryRequest(req, res, next) {
+  const email = req.body?.email;
+  if (typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return reject(res, 'Ingresa un correo válido.');
+  }
+  req.body.email = email.trim().toLowerCase();
+  return next();
+}
+
+export function validatePasswordReset(req, res, next) {
+  const { token, newPassword } = req.body || {};
+  if (typeof token !== 'string' || token.length < 32 || token.length > 128) return reject(res, 'El enlace no es válido o venció. Solicita uno nuevo.');
+  if (!isStrongPassword(newPassword)) return reject(res, PASSWORD_POLICY_MESSAGE);
+  return next();
+}
+
 export function validateRegisterPayload(req, res, next) {
   const { email, password, nombre, apellido, termsAccepted, termsVersion } = req.body || {};
   const validEmail = typeof email === 'string'
@@ -288,7 +304,7 @@ export function validateAccountPreferences(req, res, next) {
   if (value.highContrast !== undefined && typeof value.highContrast !== 'boolean') return reject(res, 'La preferencia de contraste no es válida.');
   if (value.colorVision !== undefined && !['normal', 'protanopia', 'deuteranopia', 'tritanopia'].includes(value.colorVision)) return reject(res, 'La adaptación de color seleccionada no es válida.');
   if (value.notifications !== undefined) {
-    const allowedNotifications = ['commitments', 'goals', 'services', 'vera', 'product'];
+    const allowedNotifications = ['commitments', 'goals', 'services', 'vera', 'product', 'monthlyReport'];
     if (!value.notifications || typeof value.notifications !== 'object' || Array.isArray(value.notifications)
       || Object.entries(value.notifications).some(([key, enabled]) => !allowedNotifications.includes(key) || typeof enabled !== 'boolean')) {
       return reject(res, 'Las preferencias de notificación no son válidas.');

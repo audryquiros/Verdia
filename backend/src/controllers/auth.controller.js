@@ -3,6 +3,8 @@ import { completeOAuthLogin, exchangeOAuthSession, getOAuthIdentities, getOAuthS
 import { env } from '../config/env.js';
 import { getPermanentBanReport, getPermanentBanReportForVerifiedUser } from '../services/accountClosure.service.js';
 import { acceptAdminInvitation, getAdminInvitation } from '../services/admin/admin.service.js';
+import { requestPasswordRecovery, resetPassword } from '../services/passwordRecovery.service.js';
+import { dispatchN8nWebhookSafely } from '../services/n8nWebhook.service.js';
 function getBearerToken(req) { const header = req.get('authorization') || ''; return header.startsWith('Bearer ') ? header.slice(7).trim() : null; }
 export async function loginController(req, res, next) { try { res.status(200).json(await login({ email: req.body?.email, password: req.body?.password, ip: req.ip, userAgent: req.get('user-agent') }, req.app.locals.db)); } catch (error) { next(error); } }
 export async function blockedAccountReportController(req, res, next) {
@@ -14,7 +16,27 @@ export async function blockedAccountReportController(req, res, next) {
     return res.status(200).send(report);
   } catch (error) { return next(error); }
 }
-export async function registerController(req, res, next) { try { res.status(201).json(await register({ email: req.body?.email, password: req.body?.password, nombre: req.body?.nombre, apellido: req.body?.apellido, termsVersion: req.body?.termsVersion, privacyNoticeVersion: req.body?.privacyNoticeVersion, adultConfirmed: req.body?.adultConfirmed }, req.app.locals.db)); } catch (error) { next(error); } }
+export async function registerController(req, res, next) {
+  try {
+    const result = await register({ email: req.body?.email, password: req.body?.password, nombre: req.body?.nombre, apellido: req.body?.apellido, termsVersion: req.body?.termsVersion, privacyNoticeVersion: req.body?.privacyNoticeVersion, adultConfirmed: req.body?.adultConfirmed }, req.app.locals.db);
+    void dispatchN8nWebhookSafely('welcome', {
+      email: result.user.email,
+      name: [result.user.nombre, result.user.apellido].filter(Boolean).join(' '),
+      appUrl: frontUrl(),
+    });
+    return res.status(201).json(result);
+  } catch (error) { return next(error); }
+}
+export async function requestPasswordRecoveryController(req, res) {
+  res.status(202).json({ message: 'Si existe una cuenta activa con ese correo, recibirás instrucciones para recuperar el acceso.' });
+  void requestPasswordRecovery(req.body.email, req.app.locals.db).catch((error) => {
+    console.warn(`No se pudo preparar una recuperación de contraseña: ${error.message}`);
+  });
+}
+export async function resetPasswordController(req, res, next) {
+  try { return res.json(await resetPassword({ token: req.body.token, newPassword: req.body.newPassword }, req.app.locals.db)); }
+  catch (error) { return next(error); }
+}
 export async function meController(req, res, next) { try { const auth = await getSessionUser(getBearerToken(req), req.app.locals.db); if (!auth) return res.status(401).json({ message: 'Sesión inválida o expirada.' }); return res.json({ user: auth.user, expiresAt: auth.session.expira_at }); } catch (error) { next(error); } }
 export async function logoutController(req, res, next) { try { await logout(getBearerToken(req), req.app.locals.db); res.status(204).send(); } catch (error) { next(error); } }
 export async function adminInvitationInfoController(req, res, next) { try { const invitation = await getAdminInvitation(req.app.locals.db, req.params.token); if (!invitation) return res.status(410).json({ message: 'La invitación no es válida o venció.' }); return res.json({ invitation }); } catch (error) { return next(error); } }

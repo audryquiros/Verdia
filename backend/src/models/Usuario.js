@@ -10,6 +10,7 @@ export function initUsuario(sequelize) {
     apellido: { type: DataTypes.STRING(120), allowNull: true },
     foto_url: { type: DataTypes.STRING(500), allowNull: true },
     preferencias: { type: DataTypes.JSON, allowNull: true },
+    reporte_mensual_ultimo_periodo: { type: DataTypes.STRING(7), allowNull: true },
     estado: { type: DataTypes.ENUM('ACTIVO','BLOQUEADO','ELIMINADO','CIERRE_PENDIENTE'), allowNull: false },
     email_verificado_at: { type: DataTypes.DATE, allowNull: true },
     terminos_version: { type: DataTypes.STRING(32), allowNull: true },

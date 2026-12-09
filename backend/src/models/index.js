@@ -35,6 +35,7 @@ import { initIdentidadOAuth } from './IdentidadOAuth.js';
 import { initInvitacionAdmin } from './InvitacionAdmin.js';
 import { initBloqueoTerminos } from './BloqueoTerminos.js';
 import { initInfraccionTecnica } from './InfraccionTecnica.js';
+import { initPasswordResetToken } from './PasswordResetToken.js';
 
 const db = {
   Usuario: initUsuario(sequelize),
@@ -73,6 +74,7 @@ const db = {
   InvitacionAdmin: initInvitacionAdmin(sequelize),
   BloqueoTerminos: initBloqueoTerminos(sequelize),
   InfraccionTecnica: initInfraccionTecnica(sequelize),
+  PasswordResetToken: initPasswordResetToken(sequelize),
   sequelize,
 };
 
@@ -86,6 +88,8 @@ const {
 
 Usuario.hasMany(Sesion, { foreignKey: 'usuario_id' });
 Sesion.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+Usuario.hasMany(db.PasswordResetToken, { foreignKey: 'usuario_id' });
+db.PasswordResetToken.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Usuario.hasOne(RespaldoCierreCuenta, { foreignKey: 'usuario_id' });
 RespaldoCierreCuenta.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Usuario.hasMany(db.IntegracionCorreo, { foreignKey: 'usuario_id' });

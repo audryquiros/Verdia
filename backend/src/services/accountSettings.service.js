@@ -15,6 +15,7 @@ export const DEFAULT_ACCOUNT_PREFERENCES = Object.freeze({
     services: true,
     vera: true,
     product: false,
+    monthlyReport: false,
   },
 });
 

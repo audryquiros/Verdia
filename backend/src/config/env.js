@@ -14,6 +14,8 @@ export const env = {
   RAG_SPACE_ID: process.env.RAG_SPACE_ID || '',
   GROQ_API_KEY: process.env.GROQ_API_KEY || '',
   GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
+  N8N_WEBHOOK_BASE_URL: process.env.N8N_WEBHOOK_BASE_URL || '',
+  N8N_WEBHOOK_TOKEN: process.env.N8N_WEBHOOK_TOKEN || '',
   ACCOUNT_CLOSURE_ENCRYPTION_KEY: process.env.ACCOUNT_CLOSURE_ENCRYPTION_KEY || '',
   MAIL_OAUTH_STATE_SECRET: process.env.MAIL_OAUTH_STATE_SECRET || '',
   MAIL_TOKEN_ENCRYPTION_KEY: process.env.MAIL_TOKEN_ENCRYPTION_KEY || '',
@@ -34,12 +36,22 @@ export const env = {
 };
 
 if (env.NODE_ENV === 'production') {
-  const requiredVariables = ['CORS_ORIGIN', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'GROQ_API_KEY'];
+  const requiredVariables = ['CORS_ORIGIN', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'GROQ_API_KEY', 'N8N_WEBHOOK_BASE_URL', 'N8N_WEBHOOK_TOKEN'];
   const missingVariables = requiredVariables.filter((name) => !process.env[name]?.trim());
   const usesLocalOrigin = /^https?:\/\/localhost(?::\d+)?$/i.test(env.CORS_ORIGIN);
 
   if (usesLocalOrigin && !missingVariables.includes('CORS_ORIGIN')) {
     missingVariables.push('CORS_ORIGIN (debe ser el origen público del frontend)');
+  }
+
+  try {
+    const n8nUrl = new URL(env.N8N_WEBHOOK_BASE_URL);
+    if (n8nUrl.protocol !== 'https:') missingVariables.push('N8N_WEBHOOK_BASE_URL (debe usar HTTPS en producción)');
+  } catch {
+    if (!missingVariables.includes('N8N_WEBHOOK_BASE_URL')) missingVariables.push('N8N_WEBHOOK_BASE_URL (URL no válida)');
+  }
+  if (env.N8N_WEBHOOK_TOKEN.length < 32 && !missingVariables.includes('N8N_WEBHOOK_TOKEN')) {
+    missingVariables.push('N8N_WEBHOOK_TOKEN (debe tener al menos 32 caracteres)');
   }
 
   if (missingVariables.length) {

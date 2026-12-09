@@ -118,7 +118,7 @@ export default function Login() {
             <input type="checkbox" defaultChecked />
             <span>Recordarme</span>
           </label>
-          <a href="#">¿Olvidaste tu contraseña?</a>
+          <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
         </div>
 
         {registrationSuccess && <p className="auth-success" role="status">Registro exitoso. Ya puedes iniciar sesión con tu correo y contraseña.</p>}

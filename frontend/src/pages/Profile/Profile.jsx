@@ -22,6 +22,7 @@ const notificationOptions = [
   { id: 'commitments', title: 'Recordatorios de compromisos', description: 'Avisos de vencimiento de deudas registradas.', icon: CalendarDays, defaultValue: true },
   { id: 'goals', title: 'Metas de ahorro', description: 'Avisos al alcanzar 50 %, 75 % o completar una meta.', icon: Wallet, defaultValue: true },
   { id: 'services', title: 'Pagos de servicios', description: 'Avisos antes del vencimiento de servicios registrados.', icon: BellRing, defaultValue: true },
+  { id: 'monthlyReport', title: 'Resumen mensual por correo', description: 'Recibe una vez al mes un enlace privado para consultar tus reportes en Verdia.', icon: Mail, defaultValue: false },
 ];
 
 function readNotificationPreferences() {
@@ -454,7 +455,7 @@ export default function Profile() {
                 ))}
               </div>
               <div className="profile-notification-footer"><span className="profile-save-notice" role="status">{notice}</span><button type="button" className="profile-primary" onClick={saveNotifications}><Check size={16} /> Guardar preferencias</button></div>
-              <p className="profile-feature-note"><Info size={14} /> Los avisos de vencimientos, compromisos y metas aparecen en la campana mientras usas Verdia. Puedes activar los avisos del navegador desde la campana; no se envían cuando Verdia está cerrada.</p>
+              <p className="profile-feature-note"><Info size={14} /> Los avisos de vencimientos, compromisos y metas aparecen en la campana. El resumen mensual es opcional y contiene un enlace a Verdia, no cifras financieras en el correo.</p>
             </div>
           )}
         </section>
