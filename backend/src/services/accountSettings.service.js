@@ -6,6 +6,7 @@ export const DEFAULT_ACCOUNT_PREFERENCES = Object.freeze({
   language: 'es',
   primaryCurrency: 'CRC',
   theme: 'light',
+  fireflies: true,
   textSize: 'medium',
   highContrast: false,
   colorVision: 'normal',

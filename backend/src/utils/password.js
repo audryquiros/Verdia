@@ -61,5 +61,4 @@ export function needsPasswordRehash(storedHash) {
   return !BCRYPT_HASH.test(hash) || bcrypt.getRounds(hash) < BCRYPT_ROUNDS;
 }
 
-export function createSessionToken() { return crypto.randomBytes(32).toString('base64url'); }
 export function hashSessionToken(token) { return crypto.createHash('sha256').update(token).digest('hex'); }

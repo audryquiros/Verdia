@@ -3,7 +3,12 @@ import { saveSettingsPreferences } from '../utils/settingsPreferences.js';
 import { isAdminRole } from '../utils/adminPermissions.js';
 const SESSION_KEY = 'verdia_session';
 const WORKSPACE_MODE_PREFIX = 'verdia_workspace_mode.';
-function saveSession(data) { localStorage.setItem(SESSION_KEY, JSON.stringify(data)); return data; }
+function saveSession(data) {
+  const { token, ...safeData } = data || {};
+  const session = { ...safeData, authenticated: true };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return { ...session, token: 'http-only-cookie' };
+}
 function saveAuthenticatedSession(data) { if (data?.user?.preferencias) saveSettingsPreferences(data.user.preferencias); return saveSession(data); }
 export async function beginOAuth(provider, { termsVersion, adultConfirmed = false, privacyNoticeVersion } = {}) {
   if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
@@ -26,6 +31,12 @@ export async function getOAuthIdentities() {
   const session = getSession();
   if (!session?.token) throw new Error('Inicia sesión para consultar tus accesos vinculados.');
   return api.get('/auth/oauth/identities', { token: session.token });
+}
+export async function unlinkOAuthProvider(provider) {
+  if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
+  const session = getSession();
+  if (!session?.token) throw new Error('Inicia sesión para administrar tus accesos.');
+  return api.delete(`/auth/oauth/identities/${provider}`, { token: session.token });
 }
 export async function completeOAuthSession() {
   return saveAuthenticatedSession(await api.post('/auth/oauth/session', {}, { credentials: 'include' }));
@@ -119,6 +130,19 @@ export function endSession() {
     }
   }
   localStorage.removeItem(SESSION_KEY);
+  globalThis.window?.dispatchEvent(new Event('verdia:session-updated'));
 }
-export function getSession() { try { const value = localStorage.getItem(SESSION_KEY); return value ? JSON.parse(value) : null; } catch { endSession(); return null; } }
-export function isAuthenticated() { return Boolean(getSession()?.token); }
+export function getSession() {
+  try {
+    const stored = localStorage.getItem(SESSION_KEY);
+    if (!stored) return null;
+    const value = JSON.parse(stored);
+    if (!value?.authenticated || value.token) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    // Compatibilidad temporal con llamadas existentes: nunca es un bearer ni se guarda.
+    return { ...value, token: 'http-only-cookie' };
+  } catch { endSession(); return null; }
+}
+export function isAuthenticated() { return Boolean(getSession()?.authenticated); }

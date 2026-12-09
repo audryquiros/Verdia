@@ -13,6 +13,9 @@ export default function AdminShell() {
       <SecurityNotice />
       <AdminSidebar open={open} onClose={() => setOpen(false)} />
       <div className="admin-shell-main">
+        <div className="admin-shell-fireflies" aria-hidden="true">
+          <span/><span/><span/><span/><span/><span/><span/><span/>
+        </div>
         <AdminTopbar onMenu={() => setOpen(true)} />
         <main className="admin-content">
           <Outlet />

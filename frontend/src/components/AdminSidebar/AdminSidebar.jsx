@@ -23,6 +23,9 @@ export default function AdminSidebar({ open, onClose }) {
   return (
     <aside className={`admin-sidebar ${open ? 'open' : ''}`}>
       <div className="admin-sidebar-vine" aria-hidden="true" />
+      <div className="admin-sidebar-fireflies" aria-hidden="true">
+        <span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/>
+      </div>
       <div className="admin-sidebar-head">
         <img className="admin-sidebar-logo" src={sidebarLogo} alt="Verdia" />
         <button className="admin-mobile-close" onClick={onClose} aria-label="Cerrar menú"><X size={19} /></button>

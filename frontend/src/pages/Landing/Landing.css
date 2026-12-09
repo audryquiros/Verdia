@@ -374,6 +374,10 @@ html {
     height: auto;
     min-height: auto;
   }
+  .feature-explorer-card {
+    height: auto;
+    min-height: 0;
+  }
   .landing-vine-layer {
     top: 68px;
     height: 720px;
@@ -412,10 +416,15 @@ html {
     font-size: 0.9333rem;
     max-width: 600px;
   }
+  .hero-actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
   .hero-visual {
-    min-height: 430px;
-    height: 430px;
-    margin-top: 0;
+    min-height: 360px;
+    height: 360px;
+    margin-top: 30px;
   }
   .hero-devices {
     width: min(760px, 108%);
@@ -481,26 +490,58 @@ html {
     font-size: 0.8667rem;
   }
   .hero-actions {
-    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 9px;
+  }
+  .hero-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 0.76rem;
   }
   .hero-visual {
-    min-height: 300px;
-    height: 300px;
+    min-height: 248px;
+    height: 248px;
+    margin-top: 16px;
   }
   .hero-devices {
-    width: 118%;
-    max-width: 620px;
+    width: 105%;
+    max-width: 500px;
   }
   .features {
-    grid-template-columns: 1fr;
-    margin-left: 18px;
-    margin-right: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    margin: 12px 14px 28px;
   }
   .feature:last-child {
-    grid-column: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
   }
   .feature {
     justify-content: flex-start;
-    padding-left: 8px;
+    min-width: 0;
+    min-height: 46px;
+    gap: 6px;
+    padding: 4px 2px;
+  }
+  .feature-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+  .feature-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+  .feature span {
+    min-width: 0;
+    font-size: 0.68rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .hero-visual {
+    margin-top: 24px;
   }
 }

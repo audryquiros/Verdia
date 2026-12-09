@@ -2169,14 +2169,11 @@
   .dashboard .stats-grid .stat-card .stat-copy strong {
     display: block;
     max-width: 100%;
-    font-size: clamp(
-      1rem,
-      calc(4.8vw * var(--verdia-text-scale, 1)),
-      1.3rem
-    ) !important;
+    font-size: clamp(0.76rem, 3.7vw, 0.92rem) !important;
     line-height: 1.08;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
   }
 
   .dashboard .stats-grid .stat-card .stat-value-row {
@@ -2198,6 +2195,39 @@
     margin: 0;
     padding: 5px 7px;
     font-size: 0.55rem;
+  }
+
+  .dashboard .free-amount-card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .dashboard .free-amount-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .dashboard .free-amount-divider {
+    height: 36px;
+  }
+
+  .dashboard .free-amount-values {
+    gap: 8px;
+  }
+
+  .dashboard .free-amount-values strong {
+    font-size: clamp(0.85rem, 3.8vw, 1.05rem);
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 560px) {
+  .dashboard .stats-grid .stat-card .stat-copy strong {
+    font-size: clamp(0.82rem, 3.3vw, 1rem) !important;
+    white-space: nowrap;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -2319,5 +2349,24 @@
   .dashboard .goals-dashboard-list {
     height: auto;
     max-height: none;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 850px) {
+  .dashboard .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .dashboard .bottom-panels {
+    grid-template-columns: minmax(0, 1fr);
+    flex: initial;
+    height: auto;
+  }
+
+  .dashboard .movements-card,
+  .dashboard .goals-dashboard-card {
+    height: auto !important;
+    min-height: 0;
   }
 }

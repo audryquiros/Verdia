@@ -489,6 +489,8 @@
   }
 
   .feature-explorer-card {
+    height: auto;
+    min-height: 0;
     grid-template-columns: 1fr;
   }
 
@@ -532,6 +534,8 @@
   }
 
   .feature-explorer-card {
+    height: auto;
+    min-height: 0;
     border-radius: 22px;
   }
 

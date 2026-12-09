@@ -1,10 +1,6 @@
 import { getClosureReport, requestAccountClosure, restoreAccount } from '../services/accountClosure.service.js';
 import { changeAccountPassword, getAccountPreferences, updateAccountPreferences, updateAccountProfile } from '../services/accountSettings.service.js';
-
-function bearerToken(req) {
-  const header = req.get('authorization') || '';
-  return header.startsWith('Bearer ') ? header.slice(7).trim() : null;
-}
+import { setSessionCookie } from '../utils/authCookies.js';
 
 export async function accountPreferences(req, res, next) {
   try {
@@ -30,7 +26,7 @@ export async function saveAccountPassword(req, res, next) {
       userId: req.auth.user.id,
       currentPassword: req.body.currentPassword,
       newPassword: req.body.newPassword,
-      token: bearerToken(req),
+      token: req.auth.token,
       db: req.app.locals.db,
     });
     return res.json({ message: 'La contraseña se actualizó. Las demás sesiones se cerraron.' });
@@ -76,7 +72,9 @@ export async function restoreClosedAccount(req, res, next) {
       userAgent: req.get('user-agent'),
       db: req.app.locals.db,
     });
-    return res.json(result);
+    const { token, ...body } = result;
+    setSessionCookie(res, token);
+    return res.json(body);
   } catch (error) {
     return next(error);
   }

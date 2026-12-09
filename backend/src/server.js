@@ -12,13 +12,14 @@ import { purgePermanentTechnicalBans } from './services/technicalTerms.service.j
 import { purgeExpiredApplicationData } from './services/dataRetention.service.js';
 import { purgeExpiredPasswordResetTokens } from './services/passwordRecovery.service.js';
 import { startMonthlyReportScheduler } from './services/monthlyReport.scheduler.js';
+import { issueCsrfCookie } from './middlewares/csrf.middleware.js';
 
 const app = express();
 app.locals.db = db;
 app.use(securityHeaders);
 app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '12mb' }));
-app.use('/api', routes);
+app.use('/api', issueCsrfCookie, routes);
 app.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada' }));
 app.use(errorHandler);
 

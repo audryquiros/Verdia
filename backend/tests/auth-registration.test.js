@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { register } from '../src/services/auth.service.js';
+import { CURRENT_TERMS_VERSION } from '../src/config/legalTerms.js';
+import { CURRENT_PRIVACY_NOTICE_VERSION } from '../src/config/legalPrivacy.js';
 
 test('registration stores a hashed password and links the user role without creating a session', async () => {
   let committed = false;
@@ -21,11 +23,13 @@ test('registration stores a hashed password and links the user role without crea
       },
     },
     Rol: { findOne: async () => role },
+    BloqueoTerminos: { findByPk: async () => null },
     Sesion: { create: async () => assert.fail('registration must not create a login session') },
   };
 
   const result = await register({
-    email: 'NEW@EXAMPLE.TEST', password: 'secure-password', nombre: 'Ana', apellido: 'Solís',
+    email: 'NEW@EXAMPLE.TEST', password: 'Secure-password123!', nombre: 'Ana', apellido: 'Solís',
+    termsAccepted: true, termsVersion: CURRENT_TERMS_VERSION, privacyNoticeVersion: CURRENT_PRIVACY_NOTICE_VERSION, adultConfirmed: true,
   }, db);
 
   assert.equal(committed, true);
@@ -44,10 +48,11 @@ test('registration rejects an existing email and rolls back without creating a s
   const db = {
     sequelize: { transaction: async () => ({ commit: async () => {}, rollback: async () => { rolledBack = true; } }) },
     Usuario: { findOne: async () => ({ id: 5 }) },
+    BloqueoTerminos: { findByPk: async () => null },
     Rol: { findOne: async () => assert.fail('role lookup should not run') },
     Sesion: { create: async () => assert.fail('session should not be created') },
   };
 
-  await assert.rejects(register({ email: 'taken@example.test', password: 'secure-password', nombre: 'Ana' }, db), { status: 409 });
+  await assert.rejects(register({ email: 'taken@example.test', password: 'Secure-password123!', nombre: 'Ana', termsAccepted: true, termsVersion: CURRENT_TERMS_VERSION, privacyNoticeVersion: CURRENT_PRIVACY_NOTICE_VERSION, adultConfirmed: true }, db), { status: 409 });
   assert.equal(rolledBack, true);
 });

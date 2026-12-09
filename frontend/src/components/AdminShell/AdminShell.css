@@ -1,6 +1,58 @@
 .admin-shell{min-height:100vh;background:var(--cream)}
-.admin-shell-main{margin-left:252px;min-height:100vh}
-.admin-content{padding:28px 30px 48px;max-width:1540px;margin:0 auto}
+.admin-shell-main{margin-left:252px;min-height:100vh;position:relative;isolation:isolate}
+.admin-content{position:relative;z-index:1;padding:28px 30px 48px;max-width:1540px;margin:0 auto}
 .admin-content:has(.admin-dashboard-page){padding-top:16px}
 @media(max-width:850px){.admin-shell-main{margin-left:0}.admin-content{padding:20px 16px 40px}}
 @media(max-width:850px){.admin-content:has(.admin-dashboard-page){padding-top:12px}}
+
+:root[data-theme="dark"] .admin-shell-main::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -90px;
+  z-index: 0;
+  width: 620px;
+  height: 920px;
+  background: url("../../assets/landing/botanical/enredadera-recorrido-transparente.svg") no-repeat right bottom / contain;
+  opacity: .24;
+  pointer-events: none;
+}
+.admin-shell-fireflies { display: none; }
+:root[data-theme="dark"] .admin-shell-fireflies {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .admin-shell-fireflies span {
+  position: absolute;
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e2ffae;
+  box-shadow: 0 0 7px 2px rgba(190,237,132,.62), 0 0 18px 4px rgba(161,220,119,.3);
+  opacity: 0;
+  animation: admin-verdia-firefly 11s ease-in-out infinite;
+}
+.admin-shell-fireflies span:nth-child(1) { left: 18%; top: 19%; animation-duration: 10s; animation-delay: -3s; }
+.admin-shell-fireflies span:nth-child(2) { left: 72%; top: 30%; animation-duration: 13s; animation-delay: -8s; }
+.admin-shell-fireflies span:nth-child(3) { left: 42%; top: 47%; animation-duration: 12s; animation-delay: -5s; }
+.admin-shell-fireflies span:nth-child(4) { left: 83%; top: 62%; animation-duration: 15s; animation-delay: -11s; }
+.admin-shell-fireflies span:nth-child(5) { left: 24%; top: 77%; animation-duration: 11s; animation-delay: -7s; }
+.admin-shell-fireflies span:nth-child(6) { left: 59%; top: 88%; animation-duration: 14s; animation-delay: -2s; }
+.admin-shell-fireflies span:nth-child(7) { left: 92%; top: 43%; animation-duration: 12s; animation-delay: -6s; }
+.admin-shell-fireflies span:nth-child(8) { left: 35%; top: 68%; animation-duration: 16s; animation-delay: -10s; }
+@keyframes admin-verdia-firefly {
+  0%, 100% { opacity: 0; transform: translate3d(0,0,0) scale(.7); }
+  13%, 26% { opacity: .82; }
+  20% { opacity: .28; }
+  48% { opacity: .14; transform: translate3d(9px,-13px,0) scale(.85); }
+  63% { opacity: .9; }
+  76% { opacity: .22; transform: translate3d(-5px,-23px,0) scale(.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .admin-shell-fireflies span { animation: none; opacity: .42; }
+}

@@ -2,6 +2,7 @@ export const SETTINGS_STORAGE_KEY = 'verdia_settings_preferences';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   theme: 'light',
+  fireflies: true,
   textSize: 'medium',
   highContrast: false,
   colorVision: 'normal',
@@ -22,6 +23,7 @@ export function applySettingsPreferences(preferences, root = globalThis.document
   if (!root) return;
   const safe = { ...DEFAULT_SETTINGS, ...preferences };
   root.dataset.theme = safe.theme === 'dark' ? 'dark' : 'light';
+  root.dataset.fireflies = String(Boolean(safe.fireflies));
   root.dataset.textSize = ['small', 'medium', 'large'].includes(safe.textSize) ? safe.textSize : 'medium';
   root.dataset.highContrast = String(Boolean(safe.highContrast));
   root.dataset.colorVision = ['normal', 'protanopia', 'deuteranopia', 'tritanopia'].includes(safe.colorVision)

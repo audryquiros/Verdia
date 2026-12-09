@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   SlidersHorizontal, Palette, Accessibility, Check, Sun, Moon, Type,
-  Contrast, Eye, Info, Globe2, Wallet,
+  Contrast, Eye, Info, Globe2, Wallet, Sparkles,
 } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
@@ -26,7 +26,7 @@ export default function Settings() {
     let active = true;
     getAccountPreferences().then(async ({ preferences: stored, initialized }) => {
       if (!active) return;
-      const next = initialized ? stored : readSettingsPreferences();
+      const next = initialized ? { ...readSettingsPreferences(), ...stored } : readSettingsPreferences();
       if (!initialized) await updateAccountPreferences(next);
       if (!active) return;
       saveSettingsPreferences(next);
@@ -128,6 +128,11 @@ export default function Settings() {
                   <span className="settings-choice-copy"><strong><Moon size={16}/> Oscuro</strong><small>Superficies oscuras para ambientes con poca luz.</small></span>
                   {preferences.theme === 'dark' && <Check className="settings-choice-check" size={18}/>}
                 </button>
+              </div>
+              <div className="settings-accessibility-row settings-fireflies-row">
+                <span className="settings-preference-icon"><Sparkles size={20}/></span>
+                <span className="settings-accessibility-copy"><strong>Luciérnagas de fondo</strong><small>Activa o apaga la animación del fondo y del sidebar.</small></span>
+                <label className="settings-switch"><input type="checkbox" checked={preferences.fireflies} onChange={(event) => update('fireflies', event.target.checked)} aria-label="Mostrar luciérnagas de fondo" /><span/></label>
               </div>
               <div className="settings-section-title settings-subsection-title">
                 <h3>Tamaño del texto</h3>

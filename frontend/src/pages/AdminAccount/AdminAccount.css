@@ -228,6 +228,105 @@
   gap: 17px;
 }
 
+.admin-account-login-methods {
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-soft);
+}
+
+.admin-account-login-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.admin-account-login-heading > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  background: #e5f1e1;
+  color: var(--forest);
+}
+
+.admin-account-login-heading h3 {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 0.95rem;
+}
+
+.admin-account-login-heading p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.admin-account-login-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.admin-account-login-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 13px;
+}
+
+.admin-account-login-row + .admin-account-login-row { border-top: 1px solid var(--line); }
+
+.admin-account-provider-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  background: var(--surface-soft);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.admin-account-provider-google { color: #e14b3b; }
+.admin-account-provider-microsoft { color: #5e6b63; }
+.admin-account-microsoft-mark { display: grid; grid-template-columns: repeat(2, 7px); gap: 2px; }
+.admin-account-microsoft-mark i { width: 7px; height: 7px; background: #f25022; }
+.admin-account-microsoft-mark i:nth-child(2) { background: #7fba00; }
+.admin-account-microsoft-mark i:nth-child(3) { background: #00a4ef; }
+.admin-account-microsoft-mark i:nth-child(4) { background: #ffb900; }
+
+.admin-account-login-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.admin-account-login-copy strong { color: var(--graphite); font-size: 0.8rem; }
+.admin-account-login-copy small { overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.admin-account-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--forest);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-account-login-button.unlink { color: #a54438; }
+.admin-account-login-button:disabled { opacity: 0.55; cursor: wait; }
+.admin-account-login-help { margin: 10px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+
 .admin-account-security-banner {
   padding: 18px 20px;
   background: linear-gradient(100deg, #eaf4e6, #f2f5ee);
@@ -490,6 +589,10 @@
   .admin-account-security-grid {
     grid-template-columns: 1fr;
   }
+
+  .admin-account-login-row { flex-wrap: wrap; }
+  .admin-account-login-copy { flex-basis: calc(100% - 64px); }
+  .admin-account-login-button { margin-left: 52px; }
 }
 
 @media (max-width: 560px) {

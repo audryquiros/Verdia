@@ -100,6 +100,7 @@ export default function Sidebar({ open, onClose }) {
       <div className="sidebar-vine" aria-hidden="true" />
       <div className="sidebar-fireflies" aria-hidden="true">
         <span /><span /><span /><span /><span /><span />
+        <span /><span /><span /><span /><span /><span />
       </div>
       <div className="sidebar-head">
         <img className="sidebar-logo" src={sidebarLogo} alt="Verdia" />

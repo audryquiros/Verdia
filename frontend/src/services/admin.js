@@ -28,23 +28,12 @@ export const adminApi = {
   supportCases: (status = '') => api.get(`/admin/support/cases${status ? `?status=${encodeURIComponent(status)}` : ''}`, { token: token() }),
   supportCase: (id) => api.get(`/admin/support/cases/${id}`, { token: token() }),
   supportReply: (id, content) => api.post(`/admin/support/cases/${id}/messages`, { content }, { token: token() }),
-  supportUpdate: (id, payload) => apiFetchPatch(`/admin/support/cases/${id}`, payload),
+  supportUpdate: (id, payload) => api.patch(`/admin/support/cases/${id}`, payload, { token: getSession()?.token }),
   ragQuery: (query, limit = 5) => api.post('/admin/rag/query', { query, limit }, { token: token() }),
   syncRagDrive: () => api.post('/admin/rag/drive/sync', {}, { token: token() }),
   previewVeraKnowledge: (message, history = []) => api.post('/admin/rag/vera/preview', { message, history }, { token: token() }),
   submitVeraKnowledgeFeedback: (payload) => api.post('/admin/rag/vera/feedback', payload, { token: token() }),
 };
-
-async function apiFetchPatch(path, body) {
-  return apiFetchRaw(path, { method: 'PATCH', body: JSON.stringify(body), token: token() });
-}
-
-async function apiFetchRaw(path, options = {}) {
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${options.token}` } });
-  if (!response.ok) { let message = `Error en la API (${response.status})`; try { const body = await response.json(); message = body?.message || message; } catch {} throw new Error(message); }
-  return response.status === 204 ? null : response.json();
-}
 
 export const supportApi = {
   create: (asunto, mensaje, origen = 'USUARIO', categoria = 'OTRO') => api.post('/support/cases', { asunto, mensaje, origen, categoria }, { token: token() }),

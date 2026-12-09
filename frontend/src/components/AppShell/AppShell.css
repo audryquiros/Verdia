@@ -39,6 +39,32 @@
   z-index:0;
 }
 
+.app-shell-fireflies{display:none}
+:root[data-theme="dark"] .app-shell-fireflies{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+:root[data-theme="dark"] .app-shell-fireflies span{position:absolute;display:block;width:4px;height:4px;border-radius:50%;background:#e2ffae;box-shadow:0 0 7px 2px rgba(190,237,132,.62),0 0 18px 4px rgba(161,220,119,.3);opacity:0;animation:app-shell-firefly 12s ease-in-out infinite}
+.app-shell-fireflies span:nth-child(1){left:9%;top:12%;animation-duration:10s;animation-delay:-2s}
+.app-shell-fireflies span:nth-child(2){left:29%;top:22%;animation-duration:14s;animation-delay:-8s}
+.app-shell-fireflies span:nth-child(3){left:52%;top:13%;animation-duration:12s;animation-delay:-5s}
+.app-shell-fireflies span:nth-child(4){left:76%;top:28%;animation-duration:16s;animation-delay:-11s}
+.app-shell-fireflies span:nth-child(5){left:91%;top:18%;animation-duration:11s;animation-delay:-6s}
+.app-shell-fireflies span:nth-child(6){left:17%;top:39%;animation-duration:15s;animation-delay:-9s}
+.app-shell-fireflies span:nth-child(7){left:42%;top:47%;animation-duration:13s;animation-delay:-4s}
+.app-shell-fireflies span:nth-child(8){left:67%;top:42%;animation-duration:17s;animation-delay:-13s}
+.app-shell-fireflies span:nth-child(9){left:86%;top:55%;animation-duration:12s;animation-delay:-7s}
+.app-shell-fireflies span:nth-child(10){left:25%;top:68%;animation-duration:16s;animation-delay:-12s}
+.app-shell-fireflies span:nth-child(11){left:55%;top:77%;animation-duration:11s;animation-delay:-3s}
+.app-shell-fireflies span:nth-child(12){left:78%;top:84%;animation-duration:15s;animation-delay:-10s}
+.app-shell-fireflies span:nth-child(13){left:1%;top:18%;animation-duration:14s;animation-delay:-6s}
+.app-shell-fireflies span:nth-child(14){left:99%;top:20%;animation-duration:11s;animation-delay:-2s}
+.app-shell-fireflies span:nth-child(15){left:2%;top:75%;animation-duration:17s;animation-delay:-9s}
+.app-shell-fireflies span:nth-child(16){left:98%;top:73%;animation-duration:13s;animation-delay:-4s}
+.app-shell-fireflies span:nth-child(17){left:1%;top:92%;animation-duration:12s;animation-delay:-11s}
+.app-shell-fireflies span:nth-child(18){left:99%;top:92%;animation-duration:15s;animation-delay:-7s}
+.app-shell-fireflies span:nth-child(19){left:3%;top:45%;animation-duration:16s;animation-delay:-13s}
+.app-shell-fireflies span:nth-child(20){left:97%;top:45%;animation-duration:10s;animation-delay:-5s}
+@keyframes app-shell-firefly{0%,100%{opacity:0;transform:translate3d(0,0,0) scale(.7)}13%,26%{opacity:.82}20%{opacity:.28}48%{opacity:.14;transform:translate3d(9px,-13px,0) scale(.85)}63%{opacity:.9}76%{opacity:.22;transform:translate3d(-5px,-23px,0) scale(.65)}}
+@media(prefers-reduced-motion:reduce){:root[data-theme="dark"] .app-shell-fireflies span{animation:none;opacity:.42}}
+
 @media(max-width:850px){
   .shell-main{margin-left:0;overflow-x:clip}
   .content{padding:0 16px 82px}
@@ -162,6 +188,6 @@
   background-repeat: no-repeat;
   background-position: right bottom;
   background-size: contain;
-  opacity: .12;
-  filter: brightness(.68) saturate(.82) contrast(1.08);
+  opacity: .23;
+  filter: brightness(.92) saturate(.96) contrast(1.08);
 }

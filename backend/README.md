@@ -2,6 +2,12 @@
 
 Node.js + Express + Sequelize + MySQL.
 
+## Sesiones para producción
+
+La API entrega JWT de sesión en la cookie `verdia_session` (`HttpOnly`, `Secure` en producción) y exige protección CSRF en rutas autenticadas que modifican datos. Define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios y `CORS_ORIGIN` como el origen HTTPS exacto del frontend. Usa `AUTH_COOKIE_SAME_SITE=Lax` cuando frontend y API comparten sitio; usa `None` para sitios distintos, siempre con HTTPS. El token JWT también queda asociado a una sesión en MySQL para permitir revocación inmediata.
+
+Al actualizar desde el esquema anterior de bearer token, las sesiones existentes deberán iniciar sesión otra vez. El frontend debe apuntar a la API pública mediante `VITE_API_URL`.
+
 ## Base de datos
 
 La BD se administra desde VS Code mediante:

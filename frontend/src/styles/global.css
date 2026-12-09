@@ -1245,3 +1245,290 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 :root[data-theme="dark"] .goals-form-modal .goal-form .modal-actions {
   box-shadow: none !important;
 }
+
+/* Contraste de las superficies administrativas que conservaban colores claros. */
+:root[data-theme="dark"] .admin-content :is(
+  .admin-kpi, .admin-dashboard-page .section-card, .admin-dashboard-page .admin-vera-strip,
+  .admin-pipeline-row, .admin-recent-user, .admin-recent-case, .admin-ops-metric,
+  .admin-users-directory, .user-row, .crm-profile, .crm-case, .crm-usage,
+  .admin-team-card, .admin-role-card, .admin-invite-form, .admin-invitation-row,
+  .analytics-kpi, .analytics-card, .audit-kpi, .audit-card, .audit-event, .audit-empty-state,
+  .support-inbox-card, .support-detail-card, .case-item, .case-conversation,
+  .security-metric, .security-status-section, .security-detail, .security-privacy-note, .admin-security-section,
+  .admin-account-card, .admin-account-login-methods, .admin-account-login-list,
+  .admin-account-password-form, .admin-account-security-grid article
+) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(
+  .admin-kpi-inner, .admin-kpi.mint .admin-kpi-inner, .admin-kpi.cream .admin-kpi-inner,
+  .admin-kpi.lilac .admin-kpi-inner, .admin-kpi.aqua .admin-kpi-inner,
+  .admin-pipeline-row, .admin-recent-user, .admin-recent-case, .admin-ops-metric,
+  .admin-users-count, .crm-activation, .crm-activation-step, .crm-usage-grid > div,
+  .admin-team-kpi, .admin-team-member, .audit-reason, .audit-total,
+  .support-assignment-filters, .support-assigned-note, .support-closed-note,
+  .admin-account-security-banner, .admin-account-login-heading > span
+) {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(
+  .admin-pipeline-label strong, .admin-pipeline-label b, .admin-recent-user-main strong,
+  .admin-recent-main strong, .admin-user-state, .admin-case-priority, .admin-case-status,
+  .admin-users-count strong, .user-name, .crm-section-heading, .crm-profile-head,
+  .crm-activation-heading, .crm-usage strong, .admin-team-member strong, .admin-role-card h3,
+  .analytics-kpi strong, .analytics-card h2, .audit-kpi strong, .audit-event-title > strong,
+  .audit-event-participants strong, .audit-empty-state strong, .security-metric strong,
+  .security-detail strong, .support-detail-card h2, .case-item strong,
+  .admin-account-card h2, .admin-account-card h3, .admin-account-fields > label > span,
+  .admin-account-password-form label
+) {
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(
+  .admin-users-search, .admin-users-status-select, .audit-search, .support-search,
+  .support-compose textarea, .admin-invite-email, .admin-invite-role,
+  .admin-account-fields input, .admin-account-readonly-field, .admin-account-password-form input
+) {
+  background-color: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(
+  .admin-kpi-icon, .admin-crm-title-icon, .admin-user-initial, .admin-recent-icon,
+  .admin-users-title-icon, .admin-team-avatar, .audit-kpi-icon, .audit-event-icon,
+  .security-icon, .admin-account-heading-icon
+) {
+  background-color: var(--selected-surface) !important;
+  color: var(--soft-green) !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(
+  .admin-user-state, .admin-case-priority, .admin-case-status, .audit-result,
+  .audit-result.success, .crm-stage-badge
+) {
+  background-color: #304638 !important;
+  color: #dcebdc !important;
+}
+
+:root[data-theme="dark"] .admin-content :is(input, textarea, select)::placeholder {
+  color: #aab8ad !important;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .admin-topbar,
+:root[data-theme="dark"] .admin-user-dropdown,
+:root[data-theme="dark"] .admin-notifications-panel,
+:root[data-theme="dark"] .admin-notifications-panel > header {
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] :is(.rag-health, .rag-health-stat, .rag-engine-badge, .rag-chat-message, .rag-file, .rag-result, .rag-document-row, .rag-table-row) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] :is(.rag-health-meta, .rag-health-title strong, .rag-health-stat strong, .rag-chat-message strong) {
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] :is(
+  .rag-file, .rag-vera-chat, .rag-chat-form, .rag-feedback, .rag-feedback > button:not(.rag-feedback-submit),
+  .rag-drive-card, .rag-sync-report, .security-refresh, .security-retry,
+  .vera-proposals-feedback
+) {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .rag-form input,
+:root[data-theme="dark"] .rag-query-input,
+:root[data-theme="dark"] .rag-feedback textarea {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .rag-chat-message.user {
+  background: #304638 !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+
+:root[data-theme="dark"] .vera-proposals-feedback:not(.is-error) {
+  color: #dcebdc !important;
+}
+
+/* Contraste fino de etiquetas, controles e iconos del CRM en tema oscuro. */
+:root[data-theme="dark"] .admin-content :is(
+  .admin-user-state, .admin-case-priority, .admin-case-status, .role, .user-state,
+  .rag-status, .rag-source, .support-priority, .support-category, .support-tag,
+  .crm-access-badge, .crm-stage-badge, .audit-result
+) {
+  background-color: #304638 !important;
+  color: #dcebdc !important;
+  border-color: #49634f !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-user-state.activo, .admin-user-state.activa, .user-state.activo,
+  .role.usuario, .admin-case-status.resuelto, .admin-case-status.cerrado,
+  .rag-status.publicado, .rag-source.drive, .crm-stage-badge.success
+) {
+  background-color: #294b37 !important;
+  color: #c6e6b8 !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-case-priority.alta, .admin-case-status.nuevo, .user-state.cierre_pendiente,
+  .rag-status.borrador, .support-priority.media
+) {
+  background-color: #514322 !important;
+  color: #f4d783 !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-case-priority.urgente, .user-state.bloqueado, .user-state.eliminado
+) {
+  background-color: #512f2c !important;
+  color: #f0b2a7 !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-pipeline-track, .analytics-activation-row > i, .analytics-support-row > i
+) {
+  background: #35483a !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-pipeline-track i.en_progreso, .analytics-support-row > i > b.en_progreso
+) {
+  background: #72ad83 !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-users-title-icon, .user-avatar, .user-row-arrow, .admin-recent-icon,
+  .admin-ops-metric > span, .rag-doc-icon, .rag-card-icon, .rag-health-icon,
+  .rag-chat-empty-avatar, .rag-chat-avatar, .case-icon, .analytics-section-title i,
+  .security-icon, .admin-team-kpi-icon, .audit-event-icon
+) {
+  background-color: #304b37 !important;
+  color: #b7dfa7 !important;
+  border-color: #49634f !important;
+}
+:root[data-theme="dark"] .admin-content .user-row-arrow {
+  background-color: #26372c !important;
+  color: #c6e6b8 !important;
+}
+:root[data-theme="dark"] .admin-content .support-assignment-filters button.active {
+  background-color: #3b5944 !important;
+  color: #f1f7ef !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .admin-content .support-assignment-filters button span {
+  background-color: #304b37 !important;
+  color: #dcebdc !important;
+}
+:root[data-theme="dark"] .admin-content .security-metric :is(b, strong),
+:root[data-theme="dark"] .admin-content .security-detail :is(b, strong) {
+  color: #e7eee7 !important;
+}
+:root[data-theme="dark"] .admin-content .security-status-section {
+  background: var(--surface) !important;
+}
+:root[data-theme="dark"] .admin-content .rag-doc-main small {
+  color: #aab8ad !important;
+}
+:root[data-theme="dark"] .admin-content .rag-chat-empty :is(strong, p),
+:root[data-theme="dark"] .admin-content .rag-chat-empty-avatar + :is(strong, p) {
+  color: #e7eee7 !important;
+}
+:root[data-theme="dark"] .admin-content .admin-kpi-icon {
+  color: #b7dfa7 !important;
+}
+
+:root[data-theme="dark"] .admin-shell:has(.admin-users-page) .admin-shell-main::after,
+:root[data-theme="dark"] .admin-shell:has(.admin-dashboard-page) .admin-shell-main::after {
+  background-image: url("../assets/landing/botanical/enredadera-recorrido-transparente.svg") !important;
+}
+
+/* Deja que el fondo botánico se perciba bajo las tarjetas, como en Usuarios. */
+:root[data-theme="dark"] .admin-content :is(
+  .section-card, .card, .admin-kpi, .admin-users-directory, .analytics-card,
+  .analytics-kpi, .audit-card, .audit-kpi, .audit-event, .support-inbox-card,
+  .support-detail-card, .security-metric, .security-status-section, .security-detail,
+  .admin-team-card, .admin-team-kpi, .admin-invite-form, .admin-invitation-row,
+  .admin-account-card, .admin-account-login-methods, .admin-account-password-form
+) {
+  background: rgba(32, 46, 37, .76) !important;
+}
+:root[data-theme="dark"] .admin-content :is(
+  .admin-kpi-inner, .admin-pipeline-row, .admin-recent-user, .admin-recent-case,
+  .admin-ops-metric, .user-row, .admin-team-member, .admin-team-list,
+  .admin-team-member, .analytics-mini-metric, .analytics-activation-row,
+  .rag-row, .case-item, .case-conversation, .security-privacy-note
+) {
+  background-color: rgba(38, 55, 44, .72) !important;
+}
+:root[data-theme="dark"] .admin-content .security-detail em {
+  background: #294b37 !important;
+  color: #d4edc7 !important;
+  border: 1px solid #4d7657;
+}
+:root[data-theme="dark"] .admin-content .security-detail.warning em {
+  background: #514322 !important;
+  color: #f4d783 !important;
+  border-color: #806b3b;
+}
+:root[data-theme="dark"] .admin-content :is(.admin-team-role, .admin-team-status) {
+  background: #294b37 !important;
+  color: #d4edc7 !important;
+  border: 1px solid #4d7657;
+}
+:root[data-theme="dark"] .admin-content .admin-team-status.pending {
+  background: #514322 !important;
+  color: #f4d783 !important;
+  border-color: #806b3b;
+}
+:root[data-theme="dark"] .admin-content .admin-team-status.bloqueado {
+  background: #512f2c !important;
+  color: #f0b2a7 !important;
+  border-color: #80504a;
+}
+
+/* El contenido de página no debe pintar una capa opaca sobre el fondo del CRM. */
+:root[data-theme="dark"] #root .admin-content,
+:root[data-theme="dark"] #root .admin-content > .admin-page,
+:root[data-theme="dark"] #root .admin-content > .admin-simple-page {
+  background: transparent !important;
+}
+:root[data-theme="dark"] #root .admin-content :is(
+  .section-card, .card, .admin-kpi, .admin-users-directory, .analytics-card,
+  .analytics-kpi, .audit-card, .audit-kpi, .audit-event, .support-inbox-card,
+  .support-detail-card, .security-metric, .security-status-section, .security-detail,
+  .admin-team-card, .admin-team-kpi, .admin-invite-form, .admin-invitation-row,
+  .admin-account-card, .admin-account-login-methods, .admin-account-password-form
+) {
+  background-color: rgba(32, 46, 37, .66) !important;
+  background-image: none !important;
+}
+:root[data-theme="dark"] #root .admin-content :is(
+  .admin-kpi-inner, .admin-pipeline-row, .admin-recent-user, .admin-recent-case,
+  .admin-ops-metric, .user-row, .admin-team-member, .admin-team-list,
+  .analytics-mini-metric, .analytics-activation-row, .rag-row, .case-item,
+  .case-conversation, .security-privacy-note
+) {
+  background-color: rgba(38, 55, 44, .58) !important;
+}
+:root[data-fireflies="false"] .app-shell-fireflies,
+:root[data-fireflies="false"] .sidebar-fireflies,
+:root[data-fireflies="false"] .admin-shell-fireflies,
+:root[data-fireflies="false"] .admin-sidebar-fireflies {
+  display: none !important;
+}

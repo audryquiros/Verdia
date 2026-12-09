@@ -822,6 +822,13 @@
   opacity: 0.55;
   cursor: wait;
 }
+.profile-login-unlink-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #a54438;
+}
 .profile-login-linked {
   display: inline-flex;
   align-items: center;

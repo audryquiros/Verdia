@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CURRENT_TERMS_VERSION } from '../src/config/legalTerms.js';
+import { CURRENT_PRIVACY_NOTICE_VERSION } from '../src/config/legalPrivacy.js';
 import {
   validateFinanceState,
   validateAccountPreferences,
@@ -30,7 +32,7 @@ test('login validation accepts frontend payload and rejects malformed fields', (
 });
 
 test('registration validation normalizes identity fields and rejects weak input', () => {
-  const req = { body: { email: '  New.User@Example.test ', password: 'password-123', nombre: '  Ana  ', apellido: ' Solís ' } };
+  const req = { body: { email: '  New.User@Example.test ', password: 'Password-123!', nombre: '  Ana  ', apellido: ' Solís ', termsAccepted: true, termsVersion: CURRENT_TERMS_VERSION, privacyNoticeVersion: CURRENT_PRIVACY_NOTICE_VERSION, adultConfirmed: true } };
   assert.equal(invoke(validateRegisterPayload, req).nextCalled, true);
   assert.equal(req.body.email, 'new.user@example.test');
   assert.equal(req.body.nombre, 'Ana');
@@ -65,10 +67,10 @@ test('account management validators accept supported profile and preference upda
   assert.equal(profile.body.nombre, 'Ana');
   assert.equal(profile.body.apellido, 'Solís');
   assert.equal(invoke(validateAccountProfile, { body: { nombre: 'Ana', email: 'new@example.test' } }).response.statusCode, 400);
-  assert.equal(invoke(validateAccountPreferences, { body: { theme: 'dark', primaryCurrency: 'USD' } }).nextCalled, true);
+  assert.equal(invoke(validateAccountPreferences, { body: { theme: 'dark', primaryCurrency: 'USD', fireflies: false } }).nextCalled, true);
   assert.equal(invoke(validateAccountPreferences, { body: { theme: 'auto' } }).response.statusCode, 400);
   assert.equal(invoke(validateAccountPreferences, { body: { notifications: { product: true, admin: true } } }).response.statusCode, 400);
-  assert.equal(invoke(validatePasswordChange, { body: { currentPassword: 'current-password', newPassword: 'new-password' } }).nextCalled, true);
+  assert.equal(invoke(validatePasswordChange, { body: { currentPassword: 'Current-pass123!', newPassword: 'New-pass456!' } }).nextCalled, true);
   assert.equal(invoke(validatePasswordChange, { body: { currentPassword: '', newPassword: 'short' } }).response.statusCode, 400);
 });
 

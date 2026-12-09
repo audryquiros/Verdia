@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
+import { Op } from 'sequelize';
 import { env } from '../config/env.js';
-import { createSessionToken, hashSessionToken } from '../utils/password.js';
+import { hashSessionToken } from '../utils/password.js';
+import { createSessionToken } from '../utils/sessionJwt.js';
 import { getSessionUser } from './auth.service.js';
 import { CURRENT_TERMS_VERSION } from '../config/legalTerms.js';
 import { CURRENT_PRIVACY_NOTICE_VERSION } from '../config/legalPrivacy.js';
@@ -76,7 +78,9 @@ export function readOAuthCookie(req, name) {
 }
 
 export function serializeOAuthCookie(name, value, maxAge, path) {
-  return `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Lax${env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+  const sameSite = ['Lax', 'Strict', 'None'].includes(env.AUTH_COOKIE_SAME_SITE) ? env.AUTH_COOKIE_SAME_SITE : 'Lax';
+  const secure = env.NODE_ENV === 'production' || sameSite === 'None';
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=${sameSite}${secure ? '; Secure' : ''}`;
 }
 
 export function getOAuthStart(providerName, linkUserId = null, termsVersion = null, adultConfirmed = false, privacyNoticeVersion = null) {
@@ -179,6 +183,12 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
       transaction, lock: transaction.LOCK.UPDATE,
     });
     let user = identity?.Usuario || null;
+    if (identity && (
+      String(user?.email || '').trim().toLowerCase() !== String(profile.email || '').trim().toLowerCase()
+      || String(identity.correo_proveedor || '').trim().toLowerCase() !== String(profile.email || '').trim().toLowerCase()
+    )) {
+      fail('El correo vinculado ya no coincide con el correo de tu cuenta de Verdia. Inicia sesión con otro método y vuelve a vincularlo.', 403);
+    }
     if (!user) {
       user = await db.Usuario.findOne({
         where: { email: profile.email },
@@ -226,8 +236,8 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
     } else if (user.estado !== 'ACTIVO') {
       fail('Esta cuenta no está disponible para iniciar sesión.', 403);
     }
-    const token = createSessionToken();
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const token = createSessionToken(user.id, expiresAt);
     await db.Sesion.create({ usuario_id: user.id, token_hash: hashSessionToken(token), ip: req.ip || null, user_agent: req.get('user-agent') || null, expira_at: expiresAt }, { transaction });
     return {
       token,
@@ -250,6 +260,9 @@ async function linkOAuthIdentity(db, userId, providerKey, profile) {
   return db.sequelize.transaction(async (transaction) => {
     const user = await db.Usuario.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
     if (!user || user.estado !== 'ACTIVO') fail('Esta cuenta no está disponible para vincular un acceso.', 403);
+    if (String(user.email || '').trim().toLowerCase() !== String(profile.email || '').trim().toLowerCase()) {
+      fail('El correo del proveedor debe ser el mismo que usaste al crear tu cuenta de Verdia.', 409);
+    }
 
     const identity = await db.IdentidadOAuth.findOne({
       where: { proveedor: providerKey, subject: profile.subject },
@@ -271,6 +284,30 @@ async function linkOAuthIdentity(db, userId, providerKey, profile) {
       correo_proveedor: profile.email,
     }, { transaction });
     return { intent: 'link', provider: providerKey.toLowerCase(), email: profile.email, alreadyLinked: false };
+  });
+}
+
+export async function unlinkOAuthIdentity(db, userId, providerName) {
+  const provider = providers[providerName]?.key;
+  if (!provider) fail('Proveedor de acceso no válido.', 400);
+  return db.sequelize.transaction(async (transaction) => {
+    const user = await db.Usuario.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!user || user.estado !== 'ACTIVO') fail('Esta cuenta no está disponible para administrar sus accesos.', 403);
+    const identity = await db.IdentidadOAuth.findOne({
+      where: { usuario_id: userId, proveedor: provider },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!identity) return { disconnected: false };
+    const otherIdentityCount = await db.IdentidadOAuth.count({
+      where: { usuario_id: userId, proveedor: { [Op.ne]: provider } },
+      transaction,
+    });
+    if (!user.password_hash && otherIdentityCount === 0) {
+      fail('No puedes desvincular el único método de acceso. Primero configura una contraseña o vincula otro proveedor.', 409);
+    }
+    await identity.destroy({ transaction });
+    return { disconnected: true };
   });
 }
 

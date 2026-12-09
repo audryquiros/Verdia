@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Bell, Camera, Check, KeyRound, LockKeyhole, Mail, Pencil, Save, X, Download, FileText, FileCode2,
+  Bell, Camera, Check, KeyRound, LockKeyhole, Mail, Pencil, Save, X, Download, FileText, FileCode2, Unlink,
   ShieldCheck, UserRound, CalendarDays, Wallet, Info, SlidersHorizontal, BellRing, ArrowRight, Link2,
 } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import { disconnectMail, getMailAuthorizationUrl, getMailConnections, processBankMessagesNow, saveMailSenders } from '../../services/mail.js';
-import { beginOAuthLink, changeAccountPassword, downloadClosureReport, endSession, getAccountPreferences, getClosureReportData, getOAuthIdentities, getSession, requestAccountClosure, updateAccountPreferences, updateAccountProfile } from '../../services/auth.js';
+import { beginOAuthLink, changeAccountPassword, downloadClosureReport, endSession, getAccountPreferences, getClosureReportData, getOAuthIdentities, getSession, requestAccountClosure, unlinkOAuthProvider, updateAccountPreferences, updateAccountProfile } from '../../services/auth.js';
 import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
 import { renderClosureReportPdf } from './closureReportExport.js';
 import './Profile.css';
@@ -292,6 +292,22 @@ export default function Profile() {
     catch (error) { setOauthLinkError(error.message || 'No se pudo iniciar la vinculación.'); setOauthLinkBusy(''); }
   }
 
+  async function unlinkOAuthLogin(provider) {
+    const label = provider === 'microsoft' ? 'Microsoft' : 'Google';
+    setOauthLinkBusy(provider);
+    setOauthLinkError('');
+    setOauthLinkNotice('');
+    try {
+      await unlinkOAuthProvider(provider);
+      setOauthIdentities((current) => current.filter((identity) => identity.provider !== provider));
+      setOauthLinkNotice(`${label} se desvinculó de tu cuenta.`);
+    } catch (error) {
+      setOauthLinkError(error.message || `No se pudo desvincular ${label}.`);
+    } finally {
+      setOauthLinkBusy('');
+    }
+  }
+
   const emailVerified = Boolean(profileUser.email_verificado_at);
 
   async function handleDownloadClosureReport(format) {
@@ -417,11 +433,11 @@ export default function Profile() {
                     return <div className="profile-login-method" key={provider}>
                       <span className={`profile-login-provider-mark profile-login-provider-${provider}`}>{provider === 'google' ? 'G' : <MicrosoftMark />}</span>
                       <div className="profile-login-method-copy"><strong>{label}</strong><small>{oauthIdentitiesLoading ? 'Consultando estado…' : identity ? identity.email : 'Todavía no vinculado'}</small></div>
-                      {identity ? <span className="profile-login-linked"><Check size={15} /> Vinculado</span> : <button type="button" className="profile-secondary profile-login-link-button" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => linkOAuthProvider(provider)}>{oauthLinkBusy === provider ? 'Abriendo…' : `Vincular ${label}`}</button>}
+                      {identity ? <button type="button" className="profile-secondary profile-login-link-button profile-login-unlink-button" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => unlinkOAuthLogin(provider)}><Unlink size={14} />{oauthLinkBusy === provider ? 'Desvinculando…' : 'Desvincular'}</button> : <button type="button" className="profile-secondary profile-login-link-button" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => linkOAuthProvider(provider)}>{oauthLinkBusy === provider ? 'Abriendo…' : `Vincular ${label}`}</button>}
                     </div>;
                   })}
                 </div>
-                <p className="profile-login-method-help">La vinculación se confirma al iniciar sesión con el proveedor. No cambia tu correo de Verdia ni comparte tu contraseña.</p>
+                <p className="profile-login-method-help">Solo puedes vincular un proveedor que use el mismo correo de tu cuenta Verdia. Desvincularlo no cambia tu correo; debe quedar otro método disponible para iniciar sesión.</p>
                 {oauthLinkError && <p className="profile-login-method-message profile-login-method-error" role="alert">{oauthLinkError}</p>}
                 {oauthLinkNotice && <p className="profile-login-method-message" role="status">{oauthLinkNotice}</p>}
               </section>

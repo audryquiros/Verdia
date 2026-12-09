@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Check, KeyRound, LockKeyhole, Pencil, Save, ShieldCheck, UserRound, X } from 'lucide-react';
-import { changeAccountPassword, getSession, updateAccountProfile } from '../../services/auth.js';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, KeyRound, Link2, LockKeyhole, Pencil, Save, ShieldCheck, Unlink, UserRound, X } from 'lucide-react';
+import { beginOAuthLink, changeAccountPassword, getOAuthIdentities, getSession, unlinkOAuthProvider, updateAccountProfile } from '../../services/auth.js';
 import './AdminAccount.css';
 
 const sections = [
@@ -18,11 +18,53 @@ export default function AdminAccount() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [oauthIdentities, setOauthIdentities] = useState([]);
+  const [oauthIdentitiesLoading, setOauthIdentitiesLoading] = useState(false);
+  const [oauthLinkBusy, setOauthLinkBusy] = useState('');
+  const [oauthLinkError, setOauthLinkError] = useState('');
+  const [oauthLinkNotice, setOauthLinkNotice] = useState('');
   const displayName = [account.nombre, account.apellido].filter(Boolean).join(' ') || 'Equipo Verdia';
   const initials = useMemo(() => displayName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase(), [displayName]);
   const ActiveIcon = sections.find((item) => item.id === section)?.icon || UserRound;
 
+  useEffect(() => {
+    if (section !== 'security') return undefined;
+    let active = true;
+    setOauthIdentitiesLoading(true);
+    setOauthLinkError('');
+    getOAuthIdentities()
+      .then(({ identities = [] }) => { if (active) setOauthIdentities(identities); })
+      .catch((reason) => { if (active) setOauthLinkError(reason.message || 'No se pudieron consultar tus accesos vinculados.'); })
+      .finally(() => { if (active) setOauthIdentitiesLoading(false); });
+    return () => { active = false; };
+  }, [section]);
+
   function clearMessages() { setNotice(''); setError(''); }
+
+  async function linkOAuthLogin(provider) {
+    setOauthLinkBusy(provider);
+    setOauthLinkError('');
+    setOauthLinkNotice('');
+    try { await beginOAuthLink(provider); }
+    catch (reason) {
+      setOauthLinkError(reason.message || 'No se pudo iniciar la vinculación.');
+      setOauthLinkBusy('');
+    }
+  }
+
+  async function unlinkOAuthLogin(provider) {
+    const label = provider === 'microsoft' ? 'Microsoft' : 'Google';
+    setOauthLinkBusy(provider);
+    setOauthLinkError('');
+    setOauthLinkNotice('');
+    try {
+      await unlinkOAuthProvider(provider);
+      setOauthIdentities((current) => current.filter((identity) => identity.provider !== provider));
+      setOauthLinkNotice(`${label} se desvinculó de tu cuenta.`);
+    } catch (reason) {
+      setOauthLinkError(reason.message || `No se pudo desvincular ${label}.`);
+    } finally { setOauthLinkBusy(''); }
+  }
 
   async function saveProfile(event) {
     event.preventDefault();
@@ -96,6 +138,25 @@ export default function AdminAccount() {
 
         {section === 'security' && <div className="admin-account-security-content">
           <div className="admin-account-security-banner"><span><LockKeyhole size={27}/></span><div><strong>Protege tu acceso al CRM</strong><p>Usa una contraseña exclusiva para Verdia y actualízala si crees que alguien más pudo conocerla.</p></div></div>
+          <section className="admin-account-login-methods" aria-labelledby="admin-account-login-title">
+            <div className="admin-account-login-heading"><span><Link2 size={19}/></span><div><h3 id="admin-account-login-title">Métodos para iniciar sesión</h3><p>Vincula Google o Microsoft para acceder a tu cuenta administrativa.</p></div></div>
+            <div className="admin-account-login-list">
+              {['google', 'microsoft'].map((provider) => {
+                const identity = oauthIdentities.find((item) => item.provider === provider);
+                const label = provider === 'google' ? 'Google' : 'Microsoft';
+                return <div className="admin-account-login-row" key={provider}>
+                  <span className={`admin-account-provider-mark admin-account-provider-${provider}`}>{provider === 'google' ? 'G' : <MicrosoftMark/>}</span>
+                  <div className="admin-account-login-copy"><strong>{label}</strong><small>{oauthIdentitiesLoading ? 'Consultando estado…' : identity ? identity.email : 'Todavía no vinculado'}</small></div>
+                  {identity
+                    ? <button type="button" className="admin-account-login-button unlink" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => unlinkOAuthLogin(provider)}><Unlink size={14}/>{oauthLinkBusy === provider ? 'Desvinculando…' : 'Desvincular'}</button>
+                    : <button type="button" className="admin-account-login-button" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => linkOAuthLogin(provider)}>{oauthLinkBusy === provider ? 'Abriendo…' : `Vincular ${label}`}</button>}
+                </div>;
+              })}
+            </div>
+            <p className="admin-account-login-help">El correo de Google o Microsoft debe coincidir con el correo de tu cuenta Verdia ({account.email || 'no disponible'}). Esta validación aplica al acceso; Gmail u Outlook conectados para analizar remitentes pueden usar otra dirección.</p>
+            {oauthLinkError && <p className="admin-account-feedback error" role="alert">{oauthLinkError}</p>}
+            {oauthLinkNotice && <p className="admin-account-feedback" role="status"><Check size={15}/>{oauthLinkNotice}</p>}
+          </section>
           <div className="admin-account-security-grid">
             <article><span><KeyRound size={20}/></span><div><h3>Credenciales personales</h3><p>Tu contraseña es privada. El equipo de soporte nunca debe solicitarla.</p></div></article>
             <article><span><ShieldCheck size={20}/></span><div><h3>Actividad administrativa</h3><p>Los cambios de acceso y las acciones administrativas quedan registrados en Auditoría.</p></div></article>
@@ -120,6 +181,10 @@ export default function AdminAccount() {
       </button>)}
     </nav>
   </div>;
+}
+
+function MicrosoftMark() {
+  return <span className="admin-account-microsoft-mark" aria-label="Microsoft"><i/><i/><i/><i/></span>;
 }
 
 function Feedback({ notice, error }) {

@@ -18,6 +18,10 @@ export default function AppShell(){
       <SecurityNotice />
       <Sidebar open={open} onClose={()=>setOpen(false)}/>
       <div className="shell-main">
+        <div className="app-shell-fireflies" aria-hidden="true">
+          <span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/>
+          <span/><span/><span/><span/><span/><span/><span/><span/>
+        </div>
         {isDashboard && <Topbar onMenu={()=>setOpen(true)} dashboardPeriod={dashboardPeriodControl}/>}
         <main className="content">
           <Outlet context={{onMenu:()=>setOpen(true)}}/>

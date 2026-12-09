@@ -99,9 +99,9 @@ test('service summary advances due dates and totals by currency using the reques
 });
 
 test('backend validates confirmed goal contributions and withdrawals against the updated state', () => {
-  const contribution = { type: 'goal_contribution', status: 'confirmed', amount: 2_000, goalId: 'goal-1', originAccountId: 'cash' };
-  const initialContribution = { type: 'goal_initial_contribution', status: 'confirmed', amount: 2_000, accountId: 'cash' };
-  const withdrawal = { type: 'goal_withdrawal', status: 'confirmed', amount: 12_000, goalId: 'goal-1', destinationAccountId: 'cash' };
+  const contribution = { type: 'goal_contribution', status: 'confirmed', date: '2026-12-05', amount: 2_000, goalId: 'goal-1', originAccountId: 'cash' };
+  const initialContribution = { type: 'goal_initial_contribution', status: 'confirmed', date: '2026-12-05', amount: 2_000, accountId: 'cash' };
+  const withdrawal = { type: 'goal_withdrawal', status: 'confirmed', date: '2026-12-05', amount: 12_000, goalId: 'goal-1', destinationAccountId: 'cash' };
   assert.deepEqual(validateGoalMovement(data, initialContribution), { valid: true });
   assert.equal(validateGoalMovement(data, { ...initialContribution, amount: 999_999 }).valid, false);
   assert.deepEqual(validateGoalMovement(data, contribution), { valid: true });

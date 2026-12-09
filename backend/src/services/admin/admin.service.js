@@ -1,7 +1,8 @@
 import { Op, fn, col, QueryTypes } from 'sequelize';
 import crypto from 'node:crypto';
 import { ADMIN_ROLE_DEFINITIONS } from '../../config/adminPermissions.js';
-import { createSessionToken, hashPassword, hashSessionToken } from '../../utils/password.js';
+import { hashPassword, hashSessionToken } from '../../utils/password.js';
+import { createSessionToken } from '../../utils/sessionJwt.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy.js';
 import { CURRENT_TERMS_VERSION } from '../../config/legalTerms.js';
 import { env } from '../../config/env.js';
@@ -399,8 +400,8 @@ export async function acceptAdminInvitation(db, { token, nombre, apellido, passw
     if (await isPermanentlyBlockedEmail(db, invite.email, transaction)) throw Object.assign(new Error('Este correo no está disponible para una cuenta administrativa.'), { status: 403 });
     if (existingUser) throw Object.assign(new Error('Ya existe una cuenta con este correo. Solicita una nueva invitación para la cuenta correspondiente.'), { status: 409 });
     const user = await db.Usuario.create({ email: invite.email, password_hash: await hashPassword(password), nombre: String(nombre).trim(), apellido: apellido ? String(apellido).trim() : null, rol_id: invite.Rol.id, estado: 'ACTIVO', email_verificado_at: new Date() }, { transaction });
-    const tokenValue = createSessionToken();
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const tokenValue = createSessionToken(user.id, expiresAt);
     await db.Sesion.create({ usuario_id: user.id, token_hash: hashSessionToken(tokenValue), ip: ip || null, user_agent: userAgent || null, expira_at: expiresAt }, { transaction });
     await invite.update({ aceptada_at: new Date() }, { transaction });
     await db.Auditoria.create({ usuario_id: user.id, accion: 'ADMIN_TEAM_INVITATION_ACCEPTED', entidad: 'invitaciones_admin', entidad_id: invite.id, detalle: { rol: invite.Rol.nombre }, ip: ip || null, resultado: 'OK' }, { transaction });

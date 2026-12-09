@@ -293,7 +293,7 @@ export function validateAccountProfile(req, res, next) {
 
 export function validateAccountPreferences(req, res, next) {
   const value = req.body || {};
-  const allowed = ['language', 'primaryCurrency', 'theme', 'textSize', 'highContrast', 'colorVision', 'notifications'];
+  const allowed = ['language', 'primaryCurrency', 'theme', 'textSize', 'highContrast', 'colorVision', 'fireflies', 'notifications'];
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !allowed.includes(key))) {
     return reject(res, 'Las preferencias enviadas no son válidas.');
   }
@@ -303,6 +303,7 @@ export function validateAccountPreferences(req, res, next) {
   if (value.textSize !== undefined && !['small', 'medium', 'large'].includes(value.textSize)) return reject(res, 'El tamaño de texto seleccionado no es válido.');
   if (value.highContrast !== undefined && typeof value.highContrast !== 'boolean') return reject(res, 'La preferencia de contraste no es válida.');
   if (value.colorVision !== undefined && !['normal', 'protanopia', 'deuteranopia', 'tritanopia'].includes(value.colorVision)) return reject(res, 'La adaptación de color seleccionada no es válida.');
+  if (value.fireflies !== undefined && typeof value.fireflies !== 'boolean') return reject(res, 'La preferencia de luciérnagas no es válida.');
   if (value.notifications !== undefined) {
     const allowedNotifications = ['commitments', 'goals', 'services', 'vera', 'product', 'monthlyReport'];
     if (!value.notifications || typeof value.notifications !== 'object' || Array.isArray(value.notifications)

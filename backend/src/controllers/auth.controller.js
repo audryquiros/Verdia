@@ -1,12 +1,14 @@
-import { getSessionUser, login, logout, register } from '../services/auth.service.js';
-import { completeOAuthLogin, exchangeOAuthSession, getOAuthIdentities, getOAuthStart, isOAuthLinkFlow, readOAuthCookie, serializeOAuthCookie } from '../services/oauthAuth.service.js';
+import { login, logout, register } from '../services/auth.service.js';
+import { completeOAuthLogin, exchangeOAuthSession, getOAuthIdentities, getOAuthStart, isOAuthLinkFlow, readOAuthCookie, serializeOAuthCookie, unlinkOAuthIdentity } from '../services/oauthAuth.service.js';
 import { env } from '../config/env.js';
 import { getPermanentBanReport, getPermanentBanReportForVerifiedUser } from '../services/accountClosure.service.js';
 import { acceptAdminInvitation, getAdminInvitation } from '../services/admin/admin.service.js';
 import { requestPasswordRecovery, resetPassword } from '../services/passwordRecovery.service.js';
 import { dispatchN8nWebhookSafely } from '../services/n8nWebhook.service.js';
-function getBearerToken(req) { const header = req.get('authorization') || ''; return header.startsWith('Bearer ') ? header.slice(7).trim() : null; }
-export async function loginController(req, res, next) { try { res.status(200).json(await login({ email: req.body?.email, password: req.body?.password, ip: req.ip, userAgent: req.get('user-agent') }, req.app.locals.db)); } catch (error) { next(error); } }
+import { clearSessionCookie, setSessionCookie } from '../utils/authCookies.js';
+import { readCsrfCookie } from '../middlewares/csrf.middleware.js';
+export async function loginController(req, res, next) { try { const result = await login({ email: req.body?.email, password: req.body?.password, ip: req.ip, userAgent: req.get('user-agent') }, req.app.locals.db); setSessionCookie(res, result.token); const { token, ...body } = result; return res.status(200).json(body); } catch (error) { next(error); } }
+export function csrfTokenController(req, res) { res.setHeader('Cache-Control', 'no-store'); return res.json({ token: res.locals.csrfToken || readCsrfCookie(req) }); }
 export async function blockedAccountReportController(req, res, next) {
   try {
     const report = await getPermanentBanReport({ email: req.body?.email, password: req.body?.password, db: req.app.locals.db, format: 'csv' });
@@ -37,10 +39,10 @@ export async function resetPasswordController(req, res, next) {
   try { return res.json(await resetPassword({ token: req.body.token, newPassword: req.body.newPassword }, req.app.locals.db)); }
   catch (error) { return next(error); }
 }
-export async function meController(req, res, next) { try { const auth = await getSessionUser(getBearerToken(req), req.app.locals.db); if (!auth) return res.status(401).json({ message: 'Sesión inválida o expirada.' }); return res.json({ user: auth.user, expiresAt: auth.session.expira_at }); } catch (error) { next(error); } }
-export async function logoutController(req, res, next) { try { await logout(getBearerToken(req), req.app.locals.db); res.status(204).send(); } catch (error) { next(error); } }
+export async function meController(req, res) { res.setHeader('Cache-Control', 'no-store'); return res.json({ user: req.auth.user, expiresAt: req.auth.session.expira_at }); }
+export async function logoutController(req, res, next) { try { await logout(req.auth.token, req.app.locals.db); clearSessionCookie(res); return res.status(204).send(); } catch (error) { next(error); } }
 export async function adminInvitationInfoController(req, res, next) { try { const invitation = await getAdminInvitation(req.app.locals.db, req.params.token); if (!invitation) return res.status(410).json({ message: 'La invitación no es válida o venció.' }); return res.json({ invitation }); } catch (error) { return next(error); } }
-export async function acceptAdminInvitationController(req, res, next) { try { const result = await acceptAdminInvitation(req.app.locals.db, { ...req.body, token: req.params.token, ip: req.ip, userAgent: req.get('user-agent') }); return res.status(201).json(result); } catch (error) { return next(error); } }
+export async function acceptAdminInvitationController(req, res, next) { try { const result = await acceptAdminInvitation(req.app.locals.db, { ...req.body, token: req.params.token, ip: req.ip, userAgent: req.get('user-agent') }); setSessionCookie(res, result.token); const { token, ...body } = result; return res.status(201).json(body); } catch (error) { return next(error); } }
 
 const OAUTH_STATE_COOKIE = 'verdia_oauth_flow';
 const OAUTH_SESSION_COOKIE = 'verdia_oauth_session';
@@ -74,8 +76,15 @@ export async function oauthIdentitiesController(req, res, next) {
   } catch (error) { return next(error); }
 }
 
+export async function oauthIdentityUnlinkController(req, res, next) {
+  try {
+    const result = await unlinkOAuthIdentity(req.app.locals.db, req.auth.user.id, req.params.provider);
+    return res.json(result);
+  } catch (error) { return next(error); }
+}
+
 export async function oauthCallbackController(req, res) {
-  const clearFlow = `${OAUTH_STATE_COOKIE}=; Max-Age=0; Path=${OAUTH_COOKIE_PATH}; HttpOnly; SameSite=Lax${env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+  const clearFlow = serializeOAuthCookie(OAUTH_STATE_COOKIE, '', 0, OAUTH_COOKIE_PATH);
   const stateCookie = readOAuthCookie(req, OAUTH_STATE_COOKIE);
   const linkFlow = isOAuthLinkFlow(stateCookie);
   const profileUrl = (query) => `${frontUrl()}/perfil?section=security&${query}`;
@@ -114,9 +123,11 @@ export async function oauthCallbackController(req, res) {
 export async function oauthSessionController(req, res, next) {
   try {
     const result = await exchangeOAuthSession(req.app.locals.db, req);
-    const clearSession = `${OAUTH_SESSION_COOKIE}=; Max-Age=0; Path=${OAUTH_SESSION_PATH}; HttpOnly; SameSite=Lax${env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+    const clearSession = serializeOAuthCookie(OAUTH_SESSION_COOKIE, '', 0, OAUTH_SESSION_PATH);
     res.append('Set-Cookie', clearSession);
-    return res.json(result);
+    setSessionCookie(res, result.token);
+    const { token, ...body } = result;
+    return res.json(body);
   } catch (error) {
     return next(error);
   }

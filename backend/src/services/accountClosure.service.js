@@ -2,7 +2,8 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
 import { env } from '../config/env.js';
 import { DATA_RETENTION } from '../config/dataRetention.js';
-import { createSessionToken, hashSessionToken, verifyPassword } from '../utils/password.js';
+import { hashSessionToken, verifyPassword } from '../utils/password.js';
+import { createSessionToken } from '../utils/sessionJwt.js';
 
 const BACKUP_MONTHS = DATA_RETENTION.accountClosureMonths;
 function encryptionKey() {
@@ -373,8 +374,8 @@ export async function restoreAccount({ email, password, ip, userAgent, db }) {
     const snapshot = decryptSnapshot(backup);
     await restoreRows(snapshot, user.id, db, transaction);
     await backup.destroy({ transaction });
-    const token = createSessionToken();
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const token = createSessionToken(user.id, expiresAt);
     await db.Sesion.create({ usuario_id: user.id, token_hash: hashSessionToken(token), ip: ip || null, user_agent: userAgent || null, expira_at: expiresAt }, { transaction });
     await transaction.commit();
     const role = await db.Rol.findByPk(user.rol_id);

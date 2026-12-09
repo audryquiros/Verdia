@@ -37,10 +37,10 @@ test('profile changes update only the editable name fields', async () => {
 });
 
 test('password changes require the current password and revoke other active sessions', async () => {
-  const user = { id: 5, password_hash: await hashPassword('current-password'), update: async function (values) { Object.assign(this, values); } };
+  const user = { id: 5, password_hash: await hashPassword('Current-pass123!'), update: async function (values) { Object.assign(this, values); } };
   const { db, getRevokedWhere } = fakeDb(user);
-  await assert.rejects(changeAccountPassword({ userId: 5, currentPassword: 'wrong-password', newPassword: 'new-password', token: 'live-session', db }), { status: 400 });
-  await changeAccountPassword({ userId: 5, currentPassword: 'current-password', newPassword: 'new-password', token: 'live-session', db });
-  assert.equal(await verifyPassword('new-password', user.password_hash), true);
+  await assert.rejects(changeAccountPassword({ userId: 5, currentPassword: 'wrong-password', newPassword: 'New-pass456!', token: 'live-session', db }), { status: 400 });
+  await changeAccountPassword({ userId: 5, currentPassword: 'Current-pass123!', newPassword: 'New-pass456!', token: 'live-session', db });
+  assert.equal(await verifyPassword('New-pass456!', user.password_hash), true);
   assert.equal(getRevokedWhere().token_hash[Op.ne], hashSessionToken('live-session'));
 });

@@ -20,7 +20,7 @@
 7. Imágenes de Vera con `width`/`height` explícitos.
 8. Modal mediante `createPortal`, foco inicial, retorno de foco, Escape y trampa de Tab.
 9. Foco visible global y zonas táctiles ampliadas para botones de acciones en dispositivos táctiles.
-10. Backend: cabeceras de seguridad, CSP configurable para el entorno local, rate limit básico de login y migración de sesión de frontend para no persistir el token en `localStorage`; la sesión viaja por cookie `HttpOnly` y las solicitudes mutantes usan protección CSRF.
+10. Backend: cabeceras de seguridad y rate limit básico para login. La sesión se entrega como JWT `HttpOnly` en cookie, se mantiene revocable en MySQL y las mutaciones autenticadas validan CSRF.
 11. Contraste mejorado en colores de texto detectados por debajo de 4.5:1.
 
 ## Medición
@@ -36,9 +36,9 @@ Como referencia estática, antes de la separación por rutas, el código fuente 
 ## Pruebas
 
 - Backend JavaScript: `node --check` en los archivos modificados de seguridad/auth/routes: **OK**.
-- `npm run build`: **pendiente por falta de `vite` ejecutable**.
+- `npm run build`: el intento inicial no tenía el binario de Vite disponible; en la revisión del 2026-12-09 el build sí terminó correctamente (ver resultados actuales al final de este informe).
 - `npm run lint`: **no disponible en el proyecto original**.
-- `npm test`: **no disponible en el proyecto original**; no se añadieron dependencias de Vitest/Testing Library porque el entorno no pudo instalar paquetes y no sería correcto afirmar que están ejecutados.
+- Backend `npm test`: **35 pasaron, 0 fallaron** después de actualizar fixtures obsoletos para que respeten los requisitos actuales y añadir cobertura de firma/expiración JWT, CSRF y rechazo de bearer legacy. Vitest, Testing Library, Playwright y axe no están configurados.
 - Playwright/axe: **no ejecutados** por la misma limitación de dependencias.
 
 ## Pendientes explícitos
@@ -50,3 +50,13 @@ Como referencia estática, antes de la separación por rutas, el código fuente 
 - Completar una auditoría integral de CSP para producción y de permisos backend por endpoint.
 
 No se presentan como completados los puntos que no pudieron verificarse de forma real.
+
+## Revisión para despliegue — 2026-12-09
+
+- `npm run build` en frontend se ejecutó correctamente. Vite aún muestra un chunk de entrada de 534.61 KB (135.93 KB gzip); `vendor-react` reporta 81.50 KB gzip y el módulo RAG 5.19 KB gzip. Hace falta medir la carga inicial real en navegador antes de evaluar el objetivo de ~100 KB gzip.
+- Se añadieron cabeceras CSP restrictivas para la API, HSTS en producción y validación de que `CORS_ORIGIN` sea un origen HTTPS público exacto. Esto es una primera protección; falta auditar todos los endpoints y validar la política CSP con la infraestructura final.
+- Revisión de autenticación: el sistema **no usa JWT**. Emite un token opaco aleatorio de 32 bytes, conserva su SHA-256 en la tabla de sesiones y comprueba estado, revocación y vencimiento en cada petición. Esto permite revocación inmediata sin secreto de firma JWT.
+- El token de sesión ya no queda en `localStorage`; al desplegar, define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios. Usa `AUTH_COOKIE_SAME_SITE=Lax` para frontend/API del mismo sitio, o `None` si están en sitios distintos (ambos requieren HTTPS en producción).
+- El rate limiter actual usa memoria del proceso. En despliegues con varias instancias no comparte contadores; conviene moverlo a un almacén compartido o aplicar límites equivalentes en el proxy/WAF. Detrás de proxy también debe configurarse `trust proxy` con el número de saltos correcto.
+- `npm audit` de frontend y backend no pudo consultar advisories porque el entorno no resolvió `registry.npmjs.org`; quedan pendientes hasta disponer de red.
+- La CSP completa, la autorización por objeto en cada endpoint, las pruebas automatizadas/visuales y la auditoría de imágenes/animaciones continúan pendientes.

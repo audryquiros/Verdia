@@ -881,10 +881,6 @@
     height: calc(100vh - 16px);
   }
 
-  .movements-page-card .movement-list {
-    max-height: 360px;
-  }
-
   .movement-feedback {
     left: 16px;
     right: 16px;
@@ -1648,5 +1644,30 @@
     min-width: 0;
     justify-content: flex-start;
     flex-wrap: wrap;
+  }
+}
+
+/* Mantener las filas completas dentro del scroll reducido de tablet y móvil.
+   Estas reglas van al final porque la tabla conserva varios ajustes anteriores. */
+@media (max-width: 850px) {
+  .movements-page-card .movement-table {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .movements-page-card .movement-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .movements-page-card .movement-table-row {
+    min-height: 82px;
+    height: auto;
+    align-content: start;
+    box-sizing: border-box;
   }
 }

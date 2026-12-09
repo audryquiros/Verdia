@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
-import { hashPassword, hashSessionToken, needsPasswordRehash, verifyPassword, createSessionToken } from '../utils/password.js';
+import { hashPassword, hashSessionToken, needsPasswordRehash, verifyPassword } from '../utils/password.js';
+import { createSessionToken, verifySessionToken } from '../utils/sessionJwt.js';
 import { CURRENT_TERMS_VERSION } from '../config/legalTerms.js';
 import { CURRENT_PRIVACY_NOTICE_VERSION } from '../config/legalPrivacy.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy.js';
@@ -25,8 +26,8 @@ export async function login({ email, password, ip, userAgent }, db) {
   if (needsPasswordRehash(user.password_hash)) {
     await user.update({ password_hash: await hashPassword(password) });
   }
-  const token = createSessionToken();
   const expiraAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const token = createSessionToken(user.id, expiraAt);
   await db.Sesion.create({ usuario_id: user.id, token_hash: hashSessionToken(token), ip: ip || null, user_agent: userAgent || null, expira_at: expiraAt });
   const securityNotice = await consumePendingSecurityNotice(user, db);
   return { token, expiresAt: expiraAt.toISOString(), user: publicUser(user), securityNotice };
@@ -84,13 +85,15 @@ export async function register({ email, password, nombre, apellido, termsVersion
 }
 
 export async function getSessionUser(token, db) {
-  if (!token) return null;
+  const claims = verifySessionToken(token);
+  if (!claims) return null;
   const session = await db.Sesion.findOne({ where: { token_hash: hashSessionToken(token), revocada_at: null, expira_at: { [Op.gt]: new Date() } }, include: [{ model: db.Usuario, include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'] }] }] });
   if (!session || !session.Usuario || session.Usuario.estado !== 'ACTIVO'
+    || String(session.usuario_id) !== claims.sub
     || (session.Usuario.suspension_until && new Date(session.Usuario.suspension_until) > new Date())) return null;
   return { session, user: publicUser(session.Usuario) };
 }
 export async function logout(token, db) {
-  if (!token) return;
+  if (!verifySessionToken(token)) return;
   await db.Sesion.update({ revocada_at: new Date() }, { where: { token_hash: hashSessionToken(token), revocada_at: null } });
 }
