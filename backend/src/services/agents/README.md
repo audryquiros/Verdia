@@ -21,6 +21,7 @@ La asistencia para administradores reutilizará el chat, pero las herramientas p
 ## Estado de implementación
 
 - El registro define nueve perfiles. El enrutador prioriza solicitudes de soporte y preguntas legales/de privacidad, distingue propuestas de registro de consultas analíticas y selecciona el perfil por reglas de texto. El endpoint conserva conversaciones y pasa hasta ocho mensajes recientes al proveedor.
+- Vera está limitada al uso y las funciones de Verdia, a políticas respaldadas por fuentes y a datos financieros entregados por el perfil correspondiente. El proveedor no recibe herramientas de navegación; no se deben responder consultas ajenas a Verdia con conocimiento general del modelo. Las preguntas vagas se interpretan con el historial pertinente y, si no alcanza, Vera solicita una aclaración concreta.
 - La guía de cuenta/configuración explica las funciones actuales y dirige a Perfil o Configuración. Vera no puede cambiar esos valores ni editar datos personales; las preferencias compatibles se guardan en la cuenta y se mantienen también en el navegador para aplicar la interfaz.
 - Los resúmenes de gastos/reportes, presupuestos, metas, deudas y servicios consultan datos de solo lectura del espacio financiero autorizado.
 - Los movimientos enviados al proveedor se agregan por periodo/moneda/categoría; no incluyen descripción, comercio, cuenta ni identificadores.

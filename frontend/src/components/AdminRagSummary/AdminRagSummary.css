@@ -3,3 +3,15 @@
 .rag-health-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rag-health-stat{background:#fff;border:1px solid rgba(38,52,43,.08);border-radius:11px;padding:9px;display:flex;gap:8px;align-items:center}.rag-health-stat>svg{color:var(--forest);flex:none}.rag-health-stat small{display:block;font-size:.5333rem;color:var(--muted)}.rag-health-stat strong{display:block;font-size:1.1333rem;line-height:1.1;margin-top:2px;color:var(--graphite)}
 .rag-health-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.6rem;color:var(--muted)}.rag-health-meta b{color:var(--graphite)}.rag-health.compact .rag-health-meta{display:none}.rag-health.compact{padding:12px}.rag-health-loading,.rag-health-error{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.6667rem}.rag-health-error{color:#B7443E;background:#FFF5F3;border-color:#F1D4CF}.rag-health-error svg{color:#B7443E}
 @media(max-width:900px){.rag-health-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.rag-health-head{align-items:flex-start}.rag-engine-badge{display:none}.rag-health-grid{grid-template-columns:1fr 1fr}.rag-health-meta{display:grid;grid-template-columns:1fr;gap:5px}}
+.rag-health.vera-focus{padding:17px 18px 14px;border-color:rgba(40,94,69,.2);background:linear-gradient(125deg,#F5F9F2 0%,#EEF5EB 58%,#F8FAF6 100%)}
+.rag-health.vera-focus .rag-health-head{margin-bottom:14px}
+.rag-health.vera-focus .rag-health-icon{width:42px;height:42px;border-radius:13px;background:#E2EFDE;overflow:hidden}
+.rag-health.vera-focus .rag-health-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.rag-health.vera-focus .rag-health-title{gap:12px}
+.rag-health.vera-focus .rag-health-title strong{font-size:.8667rem}
+.rag-health.vera-focus .rag-health-grid{gap:10px}
+.rag-health.vera-focus .rag-health-stat{min-height:68px;padding:11px 12px;border-color:rgba(40,94,69,.1);background:rgba(255,255,255,.94);gap:10px}
+.rag-health.vera-focus .rag-health-stat>svg{width:18px;height:18px}
+.rag-health.vera-focus .rag-health-stat small{font-size:.5667rem}
+.rag-health.vera-focus .rag-health-stat strong{font-size:1.2rem}
+.rag-health.vera-focus .rag-health-meta{padding-top:10px;border-top:1px solid rgba(40,94,69,.12);gap:6px 18px}

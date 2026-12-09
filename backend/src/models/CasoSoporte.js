@@ -8,6 +8,7 @@ export function initCasoSoporte(sequelize) {
     asunto: { type: DataTypes.STRING(180), allowNull: false },
     estado: { type: DataTypes.ENUM('NUEVO','EN_PROGRESO','ESPERANDO_USUARIO','RESUELTO','CERRADO'), allowNull: false, defaultValue: 'NUEVO' },
     prioridad: { type: DataTypes.ENUM('BAJA','NORMAL','ALTA','URGENTE'), allowNull: false, defaultValue: 'NORMAL' },
+    categoria: { type: DataTypes.ENUM('CUENTA','ACCESO','FUNCIONALIDAD','VERA','SEGURIDAD','OTRO'), allowNull: false, defaultValue: 'OTRO' },
     origen: { type: DataTypes.ENUM('USUARIO','VERA','SISTEMA'), allowNull: false, defaultValue: 'USUARIO' },
     mensaje_inicial: { type: DataTypes.TEXT, allowNull: false },
     resuelto_at: { type: DataTypes.DATE, allowNull: true },

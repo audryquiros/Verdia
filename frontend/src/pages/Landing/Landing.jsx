@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { ArrowRight, WalletCards, CircleDollarSign, CreditCard, ReceiptText, Mail } from 'lucide-react';
 import './Landing.css';
 import FeatureExplorer from '../../components/FeatureExplorer/FeatureExplorer';
 import SecuritySection from '../../components/SecuritySection/SecuritySection';
 import HelpSection from '../../components/HelpSection/HelpSection';
+import TermsModal from '../../components/TermsModal/TermsModal.jsx';
 
 import logo from '../../assets/landing/verdia-logo.svg';
 import heroDevices from '../../assets/landing/hero/img-landing.svg';
 import vine from '../../assets/landing/botanical/enredadera-horizontal.png';
 
 export default function Landing() {
+  const [termsOpen, setTermsOpen] = useState(false);
   return (
     <div className="landing-page">
       <header className="landing-nav">
@@ -76,6 +79,12 @@ export default function Landing() {
       <FeatureExplorer />
       <SecuritySection />
       <HelpSection />
+      <footer className="landing-footer">
+        <span>Verdia · Tus finanzas, más simples</span>
+        <Link to="/privacidad">Aviso de privacidad</Link>
+        <button type="button" onClick={() => setTermsOpen(true)}>Términos y condiciones</button>
+      </footer>
+      {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} />}
     </div>
   );
 }

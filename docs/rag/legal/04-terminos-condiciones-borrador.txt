@@ -1,6 +1,6 @@
-TÉRMINOS Y CONDICIONES DE VERDIA — BORRADOR
-Estado: NO APROBADO / NO PUBLICAR COMO VIGENTE
-Versión: 0.1 — 2026-12-06
+TÉRMINOS Y CONDICIONES — ARCHIVO HISTÓRICO SUPERADO
+Estado: NO UTILIZAR NI PUBLICAR. El texto operativo actual está en `12-terminos-v2.md` y en `frontend/src/components/TermsModal/TermsModal.jsx`.
+Versión histórica: 0.1 — 2026-12-06
 
 1. IDENTIFICACIÓN DEL PRESTADOR
 Prestadora prevista: Audry Quiros Chavarria, operando como persona física mientras Verdia no se constituya como empresa. Si se crea una empresa, actualizar esta identificación antes de que la empresa opere el servicio.

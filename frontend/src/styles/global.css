@@ -390,6 +390,97 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   color: var(--graphite);
   border-color: var(--line);
 }
+
+/* El CRM comparte el tema personal, pero sus páginas tienen superficies
+   propias. Mantener aquí las excepciones evita que cada vista admin quede
+   parcialmente clara al activar el modo oscuro. */
+:root[data-theme="dark"] .admin-shell,
+:root[data-theme="dark"] .admin-shell-main,
+:root[data-theme="dark"] .admin-content,
+:root[data-theme="dark"] .admin-page,
+:root[data-theme="dark"] .admin-simple-page {
+  background-color: var(--cream);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .admin-topbar {
+  background: rgba(23, 35, 28, .97);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .admin-page :is(
+  .section-card, .card, .analytics-card, .analytics-kpi, .audit-card,
+  .audit-event, .audit-kpi, .security-detail, .security-metric,
+  .support-inbox-card, .support-detail-card, .case-item,
+  .case-conversation, .case-last-message, .admin-crm-cases-card,
+  .admin-team-card, .admin-team-kpi, .admin-invitation-row, .admin-role-card
+),
+:root[data-theme="dark"] .admin-account-card,
+:root[data-theme="dark"] .admin-user-dropdown,
+:root[data-theme="dark"] .admin-user-dropdown .admin-drop-head {
+  background: var(--surface) !important;
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .admin-page :is(
+  .analytics-activation-row, .analytics-mini-metric, .analytics-method-note,
+  .analytics-chart-empty, .audit-empty-state, .security-privacy-note,
+  .admin-alert, .support-empty, .support-select-empty,
+  .admin-team-notice, .admin-team-notice-inline,
+  .admin-role-card, .case-item-meta
+),
+:root[data-theme="dark"] .admin-account-page :is(
+  .admin-account-readonly-field, .admin-account-privacy-banner,
+  .admin-account-security-banner, .admin-account-rail-tab,
+  .admin-account-feedback
+) {
+  background-color: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .admin-page :is(input, select, textarea),
+:root[data-theme="dark"] .admin-account-page :is(input, select, textarea) {
+  background-color: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .admin-page :is(
+  h1, h2, h3, h4, strong, label, .analytics-section-title,
+  .audit-event-title, .admin-team-person strong, .admin-role-card h3,
+  .admin-team-kpi strong, .security-metric-copy strong
+),
+:root[data-theme="dark"] .admin-account-page :is(h1, h2, h3, strong, label) {
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .admin-page :is(
+  p, small, .analytics-method-note, .audit-event-date,
+  .admin-team-person small, .admin-team-empty, .admin-role-card li,
+  .admin-role-card header small, .case-last-message, .security-detail p
+),
+:root[data-theme="dark"] .admin-account-page :is(p, small, .admin-account-photo-column) {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .admin-page :is(.support-msg.usuario, .support-msg.admin) {
+  background: var(--surface-soft);
+  color: var(--graphite);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .admin-account-page .admin-account-rail-tab.active {
+  background: var(--selected-surface);
+  border-color: var(--forest);
+  color: var(--graphite);
+}
+
+:root[data-theme="dark"] .admin-team-member {
+  border-color: var(--line);
+}
 /* La escala raíz mantiene la jerarquía tipográfica y amplía todos los tamaños
    que usan rem, sin reemplazar los tamaños definidos por cada componente. */
 :root[data-text-size="small"] { --verdia-text-scale: .9; }

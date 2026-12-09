@@ -1,0 +1,1 @@
+export const CURRENT_PRIVACY_NOTICE_VERSION = '2026-12-08-v0.2';

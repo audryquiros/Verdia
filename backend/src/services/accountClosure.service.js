@@ -1,9 +1,10 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
 import { env } from '../config/env.js';
+import { DATA_RETENTION } from '../config/dataRetention.js';
 import { createSessionToken, hashSessionToken, verifyPassword } from '../utils/password.js';
 
-const BACKUP_MONTHS = 3;
+const BACKUP_MONTHS = DATA_RETENTION.accountClosureMonths;
 function encryptionKey() {
   const value = env.ACCOUNT_CLOSURE_ENCRYPTION_KEY;
   if (!/^[a-f\d]{64}$/i.test(value)) {
@@ -165,6 +166,34 @@ async function deleteSnapshotRows(snapshot, userId, db, transaction) {
   await deleteRows(db.Documento, inWhere('id', documentIds), transaction);
   await deleteRows(db.EspacioFinanciero, inWhere('id', spaceIds), transaction);
   await deleteRows(db.Sesion, { usuario_id: userId }, transaction);
+  try { await deleteRows(db.IdentidadOAuth, { usuario_id: userId }, transaction); } catch { /* La migración de identidades OAuth puede no estar instalada todavía. */ }
+}
+
+export async function purgeAccountDataForPermanentBan(user, db, transaction) {
+  const snapshot = await collectSnapshot(user.id, db, transaction, user);
+  await deleteSnapshotRows(snapshot, user.id, db, transaction);
+}
+
+export async function getPermanentBanReport({ email, password, db, format = 'csv' }) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = await db.Usuario.findOne({ where: { email: normalizedEmail } });
+  if (!user || !user.permanent_ban_at || user.estado !== 'BLOQUEADO' || !user.password_hash
+    || !(await verifyPassword(password, user.password_hash))) {
+    const error = new Error('No se pudo validar la descarga del reporte.'); error.status = 401; throw error;
+  }
+  if (!user.permanent_ban_delete_at || new Date(user.permanent_ban_delete_at) <= new Date()) {
+    const error = new Error('El plazo para descargar el reporte terminó.'); error.status = 410; throw error;
+  }
+  return getClosureReport(user.id, db, format);
+}
+
+export async function getPermanentBanReportForVerifiedUser(userId, db) {
+  const user = await db.Usuario.findByPk(userId);
+  if (!user || !user.permanent_ban_at || user.estado !== 'BLOQUEADO'
+    || !user.permanent_ban_delete_at || new Date(user.permanent_ban_delete_at) <= new Date()) {
+    const error = new Error('El plazo para descargar el reporte terminó o la cuenta no tiene un bloqueo permanente.'); error.status = 410; throw error;
+  }
+  return getClosureReport(user.id, db, 'csv');
 }
 
 function addMonths(date, months) {
@@ -366,6 +395,7 @@ export async function purgeExpiredAccountClosures(db) {
       if (!backup || new Date(backup.expira_at) > new Date() || !user || user.estado !== 'CIERRE_PENDIENTE') return;
       await db.RespaldoCierreCuenta.destroy({ where: { usuario_id: item.usuario_id }, transaction });
       await db.Sesion.destroy({ where: { usuario_id: item.usuario_id }, transaction });
+      try { await db.IdentidadOAuth.destroy({ where: { usuario_id: item.usuario_id }, transaction }); } catch { /* La migración de identidades OAuth puede no estar instalada todavía. */ }
       await db.Membresia.destroy({ where: { usuario_id: item.usuario_id }, transaction });
       await db.Auditoria.destroy({ where: { usuario_id: item.usuario_id }, transaction });
       await db.PropuestaVera.update({ confirmada_por_usuario_id: null }, { where: { confirmada_por_usuario_id: item.usuario_id }, transaction });

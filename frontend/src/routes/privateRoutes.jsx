@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
-import { getSession, isAuthenticated } from '../services/auth.js';
+import { getSession, getWorkspaceMode, isAuthenticated } from '../services/auth.js';
 import AppShell from '../components/AppShell/AppShell.jsx';
 import AdminShell from '../components/AdminShell/AdminShell.jsx';
 import Dashboard from '../pages/Dashboard/Dashboard.jsx';
@@ -17,26 +18,42 @@ import Reports from '../pages/Reports/Reports.jsx';
 import Support from '../pages/Support/Support.jsx';
 import AdminDashboard from '../pages/AdminDashboard/AdminDashboard.jsx';
 import AdminUsers from '../pages/AdminUsers/AdminUsers.jsx';
-import AdminRag from '../pages/AdminRag/AdminRag.jsx';
+import AdminTeam from '../pages/AdminTeam/AdminTeam.jsx';
+const AdminRag = lazy(() => import('../pages/AdminRag/AdminRag.jsx'));
 import AdminSupport from '../pages/AdminSupport/AdminSupport.jsx';
-import AdminMessaging from '../pages/AdminMessaging/AdminMessaging.jsx';
 import AdminAudit from '../pages/AdminAudit/AdminAudit.jsx';
 import AdminAnalytics from '../pages/AdminAnalytics/AdminAnalytics.jsx';
-import AdminProduct from '../pages/AdminProduct/AdminProduct.jsx';
 import AdminSecurity from '../pages/AdminSecurity/AdminSecurity.jsx';
 import AdminSettings from '../pages/AdminSettings/AdminSettings.jsx';
 import AdminAccount from '../pages/AdminAccount/AdminAccount.jsx';
+import { adminHomePath, hasAdminPermission, isAdminRole } from '../utils/adminPermissions.js';
 
 function ProtectedRoute({ children }) {
   return isAuthenticated() ? children : <Navigate to="/401" replace />;
 }
 
 function AdminRoute({ children }) {
-  return getSession()?.user?.rol === 'ADMIN' ? children : <Navigate to="/403" replace />;
+  const role = getSession()?.user?.rol;
+  if (!isAdminRole(role)) return <Navigate to="/403" replace />;
+  return getWorkspaceMode() === 'user' ? <Navigate to="/inicio" replace /> : children;
 }
 
 function UserRoute({ children }) {
-  return getSession()?.user?.rol === 'ADMIN' ? <Navigate to="/admin" replace /> : children;
+  const role = getSession()?.user?.rol;
+  return isAdminRole(role) && getWorkspaceMode() !== 'user' ? <Navigate to={adminHomePath(role)} replace /> : children;
+}
+
+function AdminAccess({ permission, children }) {
+  const role = getSession()?.user?.rol;
+  if (!isAdminRole(role)) return <Navigate to="/403" replace />;
+  if (!hasAdminPermission(role, permission)) return <Navigate to={adminHomePath(role)} replace />;
+  return children;
+}
+
+function AdminHome() {
+  const role = getSession()?.user?.rol;
+  if (!hasAdminPermission(role, 'dashboard.read')) return <Navigate to={adminHomePath(role)} replace />;
+  return <AdminDashboard />;
 }
 
 export const privateRoutes = [
@@ -62,17 +79,18 @@ export const privateRoutes = [
   {
     element: <ProtectedRoute><AdminRoute><AdminShell /></AdminRoute></ProtectedRoute>,
     children: [
-      { path: '/admin', element: <AdminDashboard /> },
-      { path: '/admin/usuarios', element: <AdminUsers /> },
-      { path: '/admin/analitica', element: <AdminAnalytics /> },
-      { path: '/admin/producto', element: <AdminProduct /> },
-      { path: '/admin/vera', element: <AdminRag /> },
-      { path: '/admin/mensajeria', element: <AdminMessaging /> },
-      { path: '/admin/soporte', element: <AdminSupport /> },
-      { path: '/admin/seguridad', element: <AdminSecurity /> },
-      { path: '/admin/auditoria', element: <AdminAudit /> },
-      { path: '/admin/configuracion', element: <AdminSettings /> },
-      { path: '/admin/cuenta', element: <AdminAccount /> },
+      { path: '/admin', element: <AdminHome /> },
+      { path: '/admin/usuarios', element: <AdminAccess permission="users.read"><AdminUsers /></AdminAccess> },
+      { path: '/admin/equipo', element: <AdminAccess permission="team.manage"><AdminTeam /></AdminAccess> },
+      { path: '/admin/analitica', element: <AdminAccess permission="analytics.read"><AdminAnalytics /></AdminAccess> },
+      { path: '/admin/producto', element: <Navigate to={adminHomePath(getSession()?.user?.rol)} replace /> },
+      { path: '/admin/vera', element: <AdminAccess permission="knowledge.manage"><Suspense fallback={<div className="admin-page" role="status">Cargando base de conocimiento…</div>}><AdminRag /></Suspense></AdminAccess> },
+      { path: '/admin/mensajeria', element: <Navigate to="/admin/soporte" replace /> },
+      { path: '/admin/soporte', element: <AdminAccess permission="support.manage"><AdminSupport /></AdminAccess> },
+      { path: '/admin/seguridad', element: <AdminAccess permission="security.read"><AdminSecurity /></AdminAccess> },
+      { path: '/admin/auditoria', element: <AdminAccess permission="audit.read"><AdminAudit /></AdminAccess> },
+      { path: '/admin/configuracion', element: <AdminAccess permission="account.read"><AdminSettings /></AdminAccess> },
+      { path: '/admin/cuenta', element: <AdminAccess permission="account.read"><AdminAccount /></AdminAccess> },
     ],
   },
 ];

@@ -10,7 +10,7 @@
   min-height: 500px;
   padding: 22px 34px 28px;
   overflow: hidden;
-  background: rgba(255, 255, 255, .78);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
@@ -67,7 +67,10 @@
   font-size: 1rem;
   font-weight: 550;
   cursor: pointer;
-  transition: background .16s ease, border-color .16s ease, color .16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .movements-page-card .filter:hover {
@@ -113,18 +116,29 @@
   background: transparent;
   color: var(--forest);
   font-family: var(--font-body);
-  font-size: .9333rem;
+  font-size: 0.9333rem;
   font-weight: 750;
 }
 
-.movements-page-card .movement-period .custom-select-trigger:hover { background: var(--surface-soft); }
+.movements-page-card .movement-period .custom-select-trigger:hover {
+  background: var(--surface-soft);
+}
 
-:root[data-theme="dark"] .movements-page-card .movement-period { background: transparent !important; border: 0 !important; }
-:root[data-theme="dark"] .movements-page-card .movement-period .custom-select-trigger { background: var(--surface-soft); border-color: var(--line); }
+:root[data-theme="dark"] .movements-page-card .movement-period {
+  background: transparent !important;
+  border: 0 !important;
+}
+:root[data-theme="dark"]
+  .movements-page-card
+  .movement-period
+  .custom-select-trigger {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
 
 .movements-page-card .movement-period.is-open {
   border-color: var(--forest);
-  box-shadow: 0 0 0 3px rgba(40,94,69,.09);
+  box-shadow: 0 0 0 3px rgba(40, 94, 69, 0.09);
 }
 
 .movements-page-card .movement-period .custom-select-trigger svg {
@@ -153,7 +167,11 @@
   appearance: none;
   box-shadow: none;
   outline: none;
-  transition: background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .movements-page-card .search-toggle:hover {
@@ -163,7 +181,7 @@
 }
 
 .movements-page-card .search-toggle:focus-visible {
-  outline: 3px solid rgba(169, 210, 154, .42);
+  outline: 3px solid rgba(169, 210, 154, 0.42);
   outline-offset: 2px;
 }
 
@@ -186,12 +204,12 @@
   border-radius: 12px;
   background: #fff;
   color: var(--graphite);
-  box-shadow: 0 4px 14px rgba(38, 52, 43, .04);
+  box-shadow: 0 4px 14px rgba(38, 52, 43, 0.04);
 }
 
 .movements-page-card .search-expanded:focus-within {
   border-color: var(--soft-green);
-  box-shadow: 0 0 0 3px rgba(169, 210, 154, .22);
+  box-shadow: 0 0 0 3px rgba(169, 210, 154, 0.22);
 }
 
 .movements-page-card .search-expanded svg {
@@ -214,7 +232,7 @@
   background: transparent;
   color: var(--graphite);
   font-family: var(--font-body);
-  font-size: .9333rem;
+  font-size: 0.9333rem;
   appearance: none;
 }
 
@@ -226,13 +244,16 @@
 /* Tabla. */
 .movements-page-card .table-head {
   display: grid;
-  grid-template-columns: 96px minmax(280px, 1.15fr) minmax(210px, .95fr) 135px 135px 220px;
+  grid-template-columns: 96px minmax(280px, 1.15fr) minmax(
+      210px,
+      0.95fr
+    ) 135px 135px 220px;
   gap: 12px;
   align-items: center;
   padding: 16px 12px 12px;
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: .8667rem;
+  font-size: 0.8667rem;
   font-weight: 550;
 }
 
@@ -242,14 +263,17 @@
 
 .movements-page-card .movement-table-row {
   display: grid;
-  grid-template-columns: 96px minmax(280px, 1.15fr) minmax(210px, .95fr) 135px 135px;
+  grid-template-columns: 96px minmax(280px, 1.15fr) minmax(
+      210px,
+      0.95fr
+    ) 135px 135px;
   gap: 12px;
   min-height: 78px;
   padding: 14px 12px;
 }
 
 .movements-page-card .movement-date {
-  font-size: .9333rem;
+  font-size: 0.9333rem;
 }
 
 .movements-page-card .movement-description {
@@ -277,7 +301,7 @@
 
 .movements-page-card .movement-category {
   gap: 10px;
-  font-size: .9333rem;
+  font-size: 0.9333rem;
 }
 
 .movements-page-card .category-badge {
@@ -303,7 +327,7 @@
   min-height: 30px;
   padding: 0 10px;
   border-radius: 999px;
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -335,7 +359,7 @@
 .movements-page-card .confirm-movement-btn {
   height: 34px;
   padding: 0 12px;
-  border: 1px solid rgba(40, 94, 69, .18);
+  border: 1px solid rgba(40, 94, 69, 0.18);
   border-radius: 9px;
   background: var(--semantic-success-soft);
   color: var(--semantic-success);
@@ -343,11 +367,14 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-body);
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
-  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s ease;
 }
 
 .movements-page-card .confirm-movement-btn:hover {
@@ -402,36 +429,159 @@
 
 /* En móvil cada movimiento se lee como una ficha, sin columnas recortadas. */
 @media (max-width: 650px) {
-  .movements-page { padding-bottom: 20px; }
-  .movements-page-card { min-height: 0; padding: 14px 12px 18px; overflow: visible; }
-  .movements-page-card .movements-toolbar { align-items: stretch; flex-direction: column; gap: 12px; }
-  .movements-page-card .filters { width: 100%; justify-content: stretch; }
-  .movements-page-card .filters .filter { flex: 1; min-width: 0; }
-  .movements-page-card .movements-tools { display: grid; grid-template-columns: minmax(0, 1fr) 42px 46px; gap: 7px; width: 100%; }
-  .movements-page-card .movement-period { min-width: 0; width: 100%; height: 42px; }
-  .movements-page-card .movement-period .custom-select-trigger { padding-inline: 8px; font-size: .8rem; }
-  .movements-page-card .movement-compare-button { display: none; }
-  .movements-page-card .search-toggle { width: 42px; min-width: 42px; height: 42px; }
-  .movements-page-card .search-expanded { grid-column: 1 / -1; grid-row: 2; width: auto; min-width: 0; }
-  .movements-page-card .movements-new-button { grid-column: 1 / -1; grid-row: 3; width: 100%; min-height: 42px; height: 42px; justify-content: center; font-size: .8667rem; }
-  .movements-page-card .movement-table { overflow: visible; }
-  .movements-page-card .table-head { display: none; }
-  .movements-page-card .movement-list { display: grid; gap: 9px; }
-  .movements-page-card .movement-table-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "description amount" "meta meta" "actions actions"; gap: 10px; min-width: 0; min-height: 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }
-  .movements-page-card .movement-date { grid-area: meta; font-size: .7333rem; }
-  .movements-page-card .movement-description { grid-area: description; min-width: 0; gap: 9px; }
-  .movements-page-card .movement-description .movement-icon { width: 38px; height: 38px; flex: 0 0 38px; }
-  .movements-page-card .movement-description .movement-info { min-width: 0; }
-  .movements-page-card .movement-description .movement-info strong { font-size: .8667rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-description .movement-info span { display: block; color: var(--muted); font-size: .6667rem; }
-  .movements-page-card .movement-category { display: flex; grid-area: meta; justify-self: start; gap: 6px; margin-left: 58px; font-size: .6667rem; color: var(--muted); }
-  .movements-page-card .movement-category .category-badge { display: none; }
-  .movements-page-card .movement-status { display: inline-flex; grid-area: meta; justify-self: end; min-height: 24px; padding: 0 8px; font-size: .6rem; }
-  .movements-page-card .movement-table-row > .movement-amount { grid-area: amount; align-self: start; text-align: right; font-size: .8rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-actions { grid-area: actions; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
-  .movements-page-card .movements-tools { grid-template-columns: minmax(0, 1fr) 42px 42px; }
-  .movements-page-card .movement-compare-button { display: inline-flex; width: 42px; min-height: 42px; padding: 0; justify-content: center; }
-  .movements-page-card .movement-compare-button span { display: none; }
+  .movements-page {
+    padding-bottom: 20px;
+  }
+  .movements-page-card {
+    min-height: 0;
+    padding: 14px 12px 18px;
+    overflow: visible;
+  }
+  .movements-page-card .movements-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .movements-page-card .filters {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .movements-page-card .filters .filter {
+    flex: 1;
+    min-width: 0;
+  }
+  .movements-page-card .movements-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px 46px;
+    gap: 7px;
+    width: 100%;
+  }
+  .movements-page-card .movement-period {
+    min-width: 0;
+    width: 100%;
+    height: 42px;
+  }
+  .movements-page-card .movement-period .custom-select-trigger {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
+  .movements-page-card .movement-compare-button {
+    display: none;
+  }
+  .movements-page-card .search-toggle {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+  }
+  .movements-page-card .search-expanded {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
+    min-width: 0;
+  }
+  .movements-page-card .movements-new-button {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+    min-height: 42px;
+    height: 42px;
+    justify-content: center;
+    font-size: 0.8667rem;
+  }
+  .movements-page-card .movement-table {
+    overflow: visible;
+  }
+  .movements-page-card .table-head {
+    display: none;
+  }
+  .movements-page-card .movement-list {
+    display: grid;
+    gap: 9px;
+  }
+  .movements-page-card .movement-table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "description amount" "meta meta" "actions actions";
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface-soft);
+  }
+  .movements-page-card .movement-date {
+    grid-area: meta;
+    font-size: 0.7333rem;
+  }
+  .movements-page-card .movement-description {
+    grid-area: description;
+    min-width: 0;
+    gap: 9px;
+  }
+  .movements-page-card .movement-description .movement-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .movements-page-card .movement-description .movement-info {
+    min-width: 0;
+  }
+  .movements-page-card .movement-description .movement-info strong {
+    font-size: 0.8667rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-description .movement-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.6667rem;
+  }
+  .movements-page-card .movement-category {
+    display: flex;
+    grid-area: meta;
+    justify-self: start;
+    gap: 6px;
+    margin-left: 58px;
+    font-size: 0.6667rem;
+    color: var(--muted);
+  }
+  .movements-page-card .movement-category .category-badge {
+    display: none;
+  }
+  .movements-page-card .movement-status {
+    display: inline-flex;
+    grid-area: meta;
+    justify-self: end;
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: 0.6rem;
+  }
+  .movements-page-card .movement-table-row > .movement-amount {
+    grid-area: amount;
+    align-self: start;
+    text-align: right;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .movements-page-card .movements-tools {
+    grid-template-columns: minmax(0, 1fr) 42px 42px;
+  }
+  .movements-page-card .movement-compare-button {
+    display: inline-flex;
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .movements-page-card .movement-compare-button span {
+    display: none;
+  }
 }
 
 @media (max-width: 650px) {
@@ -443,7 +593,7 @@
     height: 48px;
     min-height: 48px;
     padding: 0 18px;
-    font-size: .8667rem;
+    font-size: 0.8667rem;
   }
 
   .movements-page-card .filters {
@@ -498,10 +648,50 @@
 
   .movements-page-card .confirm-movement-btn {
     padding: 0 9px;
-    font-size: .7333rem;
+    font-size: 0.7333rem;
   }
 }
-.movement-row-wrapper{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center}.movement-actions{display:flex;gap:4px;justify-content:flex-end;padding-right:2px}.icon-btn{width:32px;height:32px;border:1px solid transparent;background:transparent;border-radius:8px;color:var(--muted);display:grid;place-items:center}.icon-btn:hover{border-color:var(--line);background:#fff;color:var(--forest)}.icon-btn-danger:hover{color:var(--danger)}.empty-state{padding:46px 20px;text-align:center;display:grid;gap:5px;color:var(--muted)}.empty-state strong{color:var(--graphite);font-size:1.0667rem}
+.movement-row-wrapper {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+}
+.movement-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  padding-right: 2px;
+}
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.icon-btn:hover {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--forest);
+}
+.icon-btn-danger:hover {
+  color: var(--danger);
+}
+.empty-state {
+  padding: 46px 20px;
+  text-align: center;
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+.empty-state strong {
+  color: var(--graphite);
+  font-size: 1.0667rem;
+}
 
 /* Selects del formulario: misma apariencia Verdia en lugar del select nativo del navegador. */
 .movements-page-card .modal-select {
@@ -513,18 +703,18 @@
 .movements-page-card .modal-select .custom-select-trigger {
   min-height: 46px;
   border-radius: 10px;
-  font-size: .9333rem;
+  font-size: 0.9333rem;
   font-weight: 550;
 }
 
 .movements-page-card .modal-select .custom-select-option {
-  font-size: .8667rem;
+  font-size: 0.8667rem;
 }
 
 .movements-page-card .movement-status-help {
   margin: 0;
   color: var(--muted);
-  font-size: .7333rem;
+  font-size: 0.7333rem;
   line-height: 1.45;
 }
 
@@ -544,9 +734,36 @@
   grid-template-columns: minmax(0, 1fr) 230px;
 }
 
-.movements-page-card .movement-status--canceled{background:#F1F3F1;color:#6F7B73}.movements-page-card .movement-status--voided{background:var(--semantic-danger-soft);color:var(--semantic-danger)}.movements-page-card .movement-status--overdue{background:var(--semantic-warning-soft);color:var(--semantic-warning)}.movement-action-status{font-size:.6667rem;color:var(--muted);white-space:nowrap}
+.movements-page-card .movement-status--canceled {
+  background: #f1f3f1;
+  color: #6f7b73;
+}
+.movements-page-card .movement-status--voided {
+  background: var(--semantic-danger-soft);
+  color: var(--semantic-danger);
+}
+.movements-page-card .movement-status--overdue {
+  background: var(--semantic-warning-soft);
+  color: var(--semantic-warning);
+}
+.movement-action-status {
+  font-size: 0.6667rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
-.movements-page-card .movement-status-readonly{min-height:46px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#F7F9F6;color:var(--graphite);font-size:.8667rem;font-weight:700}
+.movements-page-card .movement-status-readonly {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7f9f6;
+  color: var(--graphite);
+  font-size: 0.8667rem;
+  font-weight: 700;
+}
 
 /* La página no crece con la cantidad de movimientos: el scroll vive dentro del card. */
 .movements-page {
@@ -625,15 +842,15 @@
   max-width: 430px;
   min-height: 50px;
   padding: 12px 16px;
-  border: 1px solid rgba(40, 94, 69, .14);
+  border: 1px solid rgba(40, 94, 69, 0.14);
   border-radius: 14px;
   background: #fff;
   color: var(--graphite);
-  box-shadow: 0 16px 38px rgba(38, 52, 43, .16);
+  box-shadow: 0 16px 38px rgba(38, 52, 43, 0.16);
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: .8667rem;
+  font-size: 0.8667rem;
   font-weight: 650;
 }
 
@@ -677,8 +894,6 @@
   }
 }
 
-
-
 /* Confirmación previa: el modal vive fuera del card, por eso estos estilos deben ser globales a la página. */
 .movement-confirmation {
   display: grid;
@@ -693,7 +908,7 @@
   padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #F7F9F6;
+  background: #f7f9f6;
 }
 
 .movement-confirmation-summary strong {
@@ -729,19 +944,19 @@
 .movement-confirmation-actions .btn {
   min-height: 46px;
   padding: 0 20px;
-  font-size: .9333rem;
+  font-size: 0.9333rem;
   font-weight: 750;
 }
 
 .movement-confirmation-actions .btn-danger {
-  border: 1px solid #B24B44;
-  background: #B24B44;
+  border: 1px solid #b24b44;
+  background: #b24b44;
   color: #fff;
 }
 
 .movement-confirmation-actions .btn-danger:hover {
-  background: #A5413B;
-  border-color: #A5413B;
+  background: #a5413b;
+  border-color: #a5413b;
 }
 
 @media (max-width: 650px) {
@@ -775,8 +990,8 @@
 
 /* Card de movimientos: más transparente para dejar respirar el fondo botánico. */
 .movements-page-card {
-  background: rgba(255, 255, 255, .68) !important;
-  border-color: rgba(210, 224, 211, .78);
+  background: rgba(255, 255, 255, 0.68) !important;
+  border-color: rgba(210, 224, 211, 0.78);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
@@ -805,7 +1020,6 @@
     overflow: hidden;
   }
 }
-
 
 /* El grupo reserva ancho para la expansión de los botones sin mover el contenido. */
 .movements-page-card .movement-actions {
@@ -980,7 +1194,24 @@
   font-weight: 600;
 }
 
-.movement-derived-field{min-height:46px;display:flex;align-items:center;padding:0 14px;border:1px solid #DDE7DD;border-radius:12px;background:#F3F6EF;color:#26342B;font-size:.9333rem;font-weight:700;box-sizing:border-box}.movement-derived-field--muted{color:#7A857D;font-weight:600;background:#F7F8F6}
+.movement-derived-field {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid #dde7dd;
+  border-radius: 12px;
+  background: #f3f6ef;
+  color: #26342b;
+  font-size: 0.9333rem;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+.movement-derived-field--muted {
+  color: #7a857d;
+  font-weight: 600;
+  background: #f7f8f6;
+}
 
 .movement-compare-button {
   min-height: 40px;
@@ -1070,85 +1301,98 @@
 }
 
 @media (max-width: 760px) {
-  .movement-compare-button span { display: none; }
-  .movement-comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .movement-compare-button span {
+    display: none;
+  }
+  .movement-comparison-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .movement-field-help {
   margin: 8px 0 0;
   color: var(--muted, #7b887f);
-  font-size: .8rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
 @media (max-width: 650px) {
-  .movements-page { padding-bottom: 20px; }
-  .movements-page-card { min-height: 0; padding: 14px 12px 18px; overflow: visible; }
-  .movements-page-card .movements-toolbar { align-items: stretch; flex-direction: column; gap: 12px; }
-  .movements-page-card .filters { width: 100%; justify-content: stretch; }
-  .movements-page-card .filters .filter { flex: 1; min-width: 0; }
-  .movements-page-card .movements-tools { display: grid; grid-template-columns: minmax(0, 1fr) 42px 42px; gap: 7px; width: 100%; }
-  .movements-page-card .movement-period { min-width: 0; width: 100%; height: 42px; }
-  .movements-page-card .movement-period .custom-select-trigger { padding-inline: 8px; font-size: .8rem; }
-  .movements-page-card .movement-compare-button { display: inline-flex; width: 42px; min-height: 42px; padding: 0; justify-content: center; }
-  .movements-page-card .movement-compare-button span { display: none; }
-  .movements-page-card .search-toggle { width: 42px; min-width: 42px; height: 42px; }
-  .movements-page-card .search-expanded { grid-column: 1 / -1; grid-row: 2; width: auto; min-width: 0; }
-  .movements-page-card .movements-new-button { grid-column: 1 / -1; grid-row: 3; width: 100%; min-height: 42px; height: 42px; justify-content: center; font-size: .8667rem; }
-  .movements-page-card .movement-table { overflow: visible; }
-  .movements-page-card .table-head { display: none; }
-  .movements-page-card .movement-list { display: grid; gap: 9px; }
-  .movements-page-card .movement-table-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "description amount" "date date" "category status" "actions actions"; gap: 9px 8px; min-width: 0; min-height: 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }
-  .movements-page-card .movement-date { grid-area: date; font-size: .6667rem; }
-  .movements-page-card .movement-description { grid-area: description; min-width: 0; gap: 9px; }
-  .movements-page-card .movement-description .movement-icon { width: 38px; height: 38px; flex: 0 0 38px; }
-  .movements-page-card .movement-description .movement-info { min-width: 0; }
-  .movements-page-card .movement-description .movement-info strong { font-size: .8667rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-description .movement-info span { display: block; color: var(--muted); font-size: .6667rem; }
-  .movements-page-card .movement-category { display: flex; grid-area: category; gap: 6px; font-size: .6667rem; color: var(--muted); }
-  .movements-page-card .movement-category .category-badge { display: none; }
-  .movements-page-card .movement-status { display: inline-flex; grid-area: status; justify-self: end; min-height: 24px; padding: 0 8px; font-size: .6rem; }
-  .movements-page-card .movement-table-row > .movement-amount { grid-area: amount; align-self: start; text-align: right; font-size: .8rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-actions { grid-area: actions; width: auto; min-width: 0; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
-}
-
-@media (max-width: 650px) {
-  .movements-page-card .movement-table-row { grid-template-areas: "description amount" "date date" "category status" "actions actions"; }
-  .movements-page-card .movement-date { grid-area: date; font-size: .6667rem; }
-  .movements-page-card .movement-description { grid-area: description; min-width: 0; gap: 9px; }
-  .movements-page-card .movement-description .movement-icon { width: 38px; height: 38px; flex: 0 0 38px; }
-  .movements-page-card .movement-description .movement-info { min-width: 0; }
-  .movements-page-card .movement-description .movement-info strong { font-size: .8667rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-description .movement-info span { display: block; color: var(--muted); font-size: .6667rem; }
-  .movements-page-card .movement-category { display: flex; grid-area: category; gap: 6px; font-size: .6667rem; color: var(--muted); }
-  .movements-page-card .movement-category .category-badge { display: none; }
-  .movements-page-card .movement-status { display: inline-flex; grid-area: status; justify-self: end; min-height: 24px; padding: 0 8px; font-size: .6rem; }
-  .movements-page-card .movement-table-row > .movement-amount { grid-area: amount; align-self: start; text-align: right; font-size: .8rem; overflow-wrap: anywhere; }
-  .movements-page-card .movement-actions { grid-area: actions; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
-}
-
-/* En tablet se conserva toda la información de cada movimiento sin forzar
-   una tabla más ancha que el panel. */
-@media (min-width: 651px) and (max-width: 850px) {
-  .movements-page-card { min-width: 0; padding: 14px; }
-  .movements-page-card .movements-toolbar { align-items: stretch; flex-direction: column; gap: 10px; }
-  .movements-page-card .filters { width: 100%; }
-  .movements-page-card .filters .filter { flex: 1 1 0; min-width: 0; }
-  .movements-page-card .movements-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 42px;
-    gap: 7px;
+  .movements-page {
+    padding-bottom: 20px;
+  }
+  .movements-page-card {
+    min-height: 0;
+    padding: 14px 12px 18px;
+    overflow: visible;
+  }
+  .movements-page-card .movements-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .movements-page-card .filters {
     width: 100%;
+    justify-content: stretch;
+  }
+  .movements-page-card .filters .filter {
+    flex: 1;
     min-width: 0;
   }
-  .movements-page-card .movement-period { min-width: 0; width: 100%; }
-  .movements-page-card .movement-compare-button { width: auto; min-width: 42px; padding-inline: 10px; justify-content: center; }
-  .movements-page-card .movement-compare-button span { display: inline; }
-  .movements-page-card .search-toggle { width: 42px; min-width: 42px; }
-  .movements-page-card .movements-new-button { position: static; grid-column: 1 / -1; width: 100%; min-width: 0; justify-content: center; }
-  .movements-page-card .movement-table { overflow: visible; }
-  .movements-page-card .table-head { display: none; }
-  .movements-page-card .movement-list { display: grid; gap: 9px; }
+  .movements-page-card .movements-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px 42px;
+    gap: 7px;
+    width: 100%;
+  }
+  .movements-page-card .movement-period {
+    min-width: 0;
+    width: 100%;
+    height: 42px;
+  }
+  .movements-page-card .movement-period .custom-select-trigger {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
+  .movements-page-card .movement-compare-button {
+    display: inline-flex;
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .movements-page-card .movement-compare-button span {
+    display: none;
+  }
+  .movements-page-card .search-toggle {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+  }
+  .movements-page-card .search-expanded {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
+    min-width: 0;
+  }
+  .movements-page-card .movements-new-button {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+    min-height: 42px;
+    height: 42px;
+    justify-content: center;
+    font-size: 0.8667rem;
+  }
+  .movements-page-card .movement-table {
+    overflow: visible;
+  }
+  .movements-page-card .table-head {
+    display: none;
+  }
+  .movements-page-card .movement-list {
+    display: grid;
+    gap: 9px;
+  }
   .movements-page-card .movement-table-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1161,14 +1405,248 @@
     border-radius: 13px;
     background: var(--surface-soft);
   }
-  .movements-page-card .movement-date { grid-area: date; font-size: .72rem; }
-  .movements-page-card .movement-description { grid-area: description; min-width: 0; gap: 9px; }
-  .movements-page-card .movement-description .movement-icon { width: 38px; height: 38px; flex: 0 0 38px; }
-  .movements-page-card .movement-description .movement-info { min-width: 0; }
-  .movements-page-card .movement-description .movement-info strong { overflow-wrap: anywhere; }
-  .movements-page-card .movement-category { display: flex; grid-area: category; min-width: 0; gap: 6px; font-size: .72rem; }
-  .movements-page-card .movement-category .category-badge { display: none; }
-  .movements-page-card .movement-status { display: inline-flex; grid-area: status; justify-self: end; }
-  .movements-page-card .movement-table-row > .movement-amount { grid-area: amount; align-self: start; text-align: right; overflow-wrap: anywhere; }
-  .movements-page-card .movement-actions { grid-area: actions; width: auto; min-width: 0; justify-content: flex-start; flex-wrap: wrap; }
+  .movements-page-card .movement-date {
+    grid-area: date;
+    font-size: 0.6667rem;
+  }
+  .movements-page-card .movement-description {
+    grid-area: description;
+    min-width: 0;
+    gap: 9px;
+  }
+  .movements-page-card .movement-description .movement-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .movements-page-card .movement-description .movement-info {
+    min-width: 0;
+  }
+  .movements-page-card .movement-description .movement-info strong {
+    font-size: 0.8667rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-description .movement-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.6667rem;
+  }
+  .movements-page-card .movement-category {
+    display: flex;
+    grid-area: category;
+    gap: 6px;
+    font-size: 0.6667rem;
+    color: var(--muted);
+  }
+  .movements-page-card .movement-category .category-badge {
+    display: none;
+  }
+  .movements-page-card .movement-status {
+    display: inline-flex;
+    grid-area: status;
+    justify-self: end;
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: 0.6rem;
+  }
+  .movements-page-card .movement-table-row > .movement-amount {
+    grid-area: amount;
+    align-self: start;
+    text-align: right;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-actions {
+    grid-area: actions;
+    width: auto;
+    min-width: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 650px) {
+  .movements-page-card .movement-table-row {
+    grid-template-areas: "description amount" "date date" "category status" "actions actions";
+  }
+  .movements-page-card .movement-date {
+    grid-area: date;
+    font-size: 0.6667rem;
+  }
+  .movements-page-card .movement-description {
+    grid-area: description;
+    min-width: 0;
+    gap: 9px;
+  }
+  .movements-page-card .movement-description .movement-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .movements-page-card .movement-description .movement-info {
+    min-width: 0;
+  }
+  .movements-page-card .movement-description .movement-info strong {
+    font-size: 0.8667rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-description .movement-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.6667rem;
+  }
+  .movements-page-card .movement-category {
+    display: flex;
+    grid-area: category;
+    gap: 6px;
+    font-size: 0.6667rem;
+    color: var(--muted);
+  }
+  .movements-page-card .movement-category .category-badge {
+    display: none;
+  }
+  .movements-page-card .movement-status {
+    display: inline-flex;
+    grid-area: status;
+    justify-self: end;
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: 0.6rem;
+  }
+  .movements-page-card .movement-table-row > .movement-amount {
+    grid-area: amount;
+    align-self: start;
+    text-align: right;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+/* En tablet se conserva toda la información de cada movimiento sin forzar
+   una tabla más ancha que el panel. */
+@media (min-width: 651px) and (max-width: 850px) {
+  .movements-page-card {
+    min-width: 0;
+    padding: 14px;
+  }
+  .movements-page-card .movements-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .movements-page-card .filters {
+    width: 100%;
+  }
+  .movements-page-card .filters .filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .movements-page-card .movements-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 42px;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+  }
+  .movements-page-card .movement-period {
+    min-width: 0;
+    width: 100%;
+  }
+  .movements-page-card .movement-compare-button {
+    width: auto;
+    min-width: 42px;
+    padding-inline: 10px;
+    justify-content: center;
+  }
+  .movements-page-card .movement-compare-button span {
+    display: inline;
+  }
+  .movements-page-card .search-toggle {
+    width: 42px;
+    min-width: 42px;
+  }
+  .movements-page-card .movements-new-button {
+    position: static;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+  }
+  .movements-page-card .movement-table {
+    overflow: visible;
+  }
+  .movements-page-card .table-head {
+    display: none;
+  }
+  .movements-page-card .movement-list {
+    display: grid;
+    gap: 9px;
+  }
+  .movements-page-card .movement-table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "description amount" "date date" "category status" "actions actions";
+    gap: 9px 8px;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface-soft);
+  }
+  .movements-page-card .movement-date {
+    grid-area: date;
+    font-size: 0.72rem;
+  }
+  .movements-page-card .movement-description {
+    grid-area: description;
+    min-width: 0;
+    gap: 9px;
+  }
+  .movements-page-card .movement-description .movement-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .movements-page-card .movement-description .movement-info {
+    min-width: 0;
+  }
+  .movements-page-card .movement-description .movement-info strong {
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-category {
+    display: flex;
+    grid-area: category;
+    min-width: 0;
+    gap: 6px;
+    font-size: 0.72rem;
+  }
+  .movements-page-card .movement-category .category-badge {
+    display: none;
+  }
+  .movements-page-card .movement-status {
+    display: inline-flex;
+    grid-area: status;
+    justify-self: end;
+  }
+  .movements-page-card .movement-table-row > .movement-amount {
+    grid-area: amount;
+    align-self: start;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .movements-page-card .movement-actions {
+    grid-area: actions;
+    width: auto;
+    min-width: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
 }

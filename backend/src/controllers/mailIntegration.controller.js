@@ -47,6 +47,6 @@ export async function analyzeBankEmail(req, res, next) {
 }
 
 export async function syncBankEmail(req, res, next) {
-  try { return res.json(await scanAndProcessBankMessages({ userId: req.auth.user.id, provider: req.params.provider, db: req.app.locals.db, limit: 5 })); }
+  try { return res.json(await scanAndProcessBankMessages({ userId: req.auth.user.id, provider: req.params.provider, db: req.app.locals.db, limit: 10 })); }
   catch (error) { return next(error); }
 }

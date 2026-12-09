@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import AdminSidebar from '../AdminSidebar/AdminSidebar.jsx';
 import AdminTopbar from '../AdminTopbar/AdminTopbar.jsx';
+import SecurityNotice from '../SecurityNotice/SecurityNotice.jsx';
 import './AdminShell.css';
 
 export default function AdminShell() {
@@ -9,6 +10,7 @@ export default function AdminShell() {
 
   return (
     <div className="admin-shell">
+      <SecurityNotice />
       <AdminSidebar open={open} onClose={() => setOpen(false)} />
       <div className="admin-shell-main">
         <AdminTopbar onMenu={() => setOpen(true)} />

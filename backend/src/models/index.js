@@ -31,6 +31,10 @@ import { initServicio } from './Servicio.js';
 import { initPagoServicio } from './PagoServicio.js';
 import { initRespaldoCierreCuenta } from './RespaldoCierreCuenta.js';
 import { initIntegracionCorreo } from './IntegracionCorreo.js';
+import { initIdentidadOAuth } from './IdentidadOAuth.js';
+import { initInvitacionAdmin } from './InvitacionAdmin.js';
+import { initBloqueoTerminos } from './BloqueoTerminos.js';
+import { initInfraccionTecnica } from './InfraccionTecnica.js';
 
 const db = {
   Usuario: initUsuario(sequelize),
@@ -65,6 +69,10 @@ const db = {
   PagoServicio: initPagoServicio(sequelize),
   RespaldoCierreCuenta: initRespaldoCierreCuenta(sequelize),
   IntegracionCorreo: initIntegracionCorreo(sequelize),
+  IdentidadOAuth: initIdentidadOAuth(sequelize),
+  InvitacionAdmin: initInvitacionAdmin(sequelize),
+  BloqueoTerminos: initBloqueoTerminos(sequelize),
+  InfraccionTecnica: initInfraccionTecnica(sequelize),
   sequelize,
 };
 
@@ -82,6 +90,8 @@ Usuario.hasOne(RespaldoCierreCuenta, { foreignKey: 'usuario_id' });
 RespaldoCierreCuenta.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Usuario.hasMany(db.IntegracionCorreo, { foreignKey: 'usuario_id' });
 db.IntegracionCorreo.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+Usuario.hasMany(db.IdentidadOAuth, { foreignKey: 'usuario_id' });
+db.IdentidadOAuth.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Usuario.hasMany(EspacioFinanciero, { foreignKey: 'usuario_id' });
 EspacioFinanciero.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 EspacioFinanciero.hasMany(Cuenta, { foreignKey: 'espacio_financiero_id' });
@@ -160,6 +170,8 @@ Usuario.hasMany(Membresia, { foreignKey: 'usuario_id' });
 Membresia.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 Rol.hasMany(Membresia, { foreignKey: 'rol_id' });
 Membresia.belongsTo(Rol, { foreignKey: 'rol_id' });
+Rol.hasMany(db.InvitacionAdmin, { foreignKey: 'rol_id' });
+db.InvitacionAdmin.belongsTo(Rol, { foreignKey: 'rol_id' });
 Organizacion.hasMany(Politica, { foreignKey: 'organizacion_id' });
 Politica.belongsTo(Organizacion, { foreignKey: 'organizacion_id' });
 Politica.hasMany(PoliticaVersion, { foreignKey: 'politica_id' });

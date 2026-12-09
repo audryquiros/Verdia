@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { hashPassword, hashSessionToken, verifyPassword } from '../utils/password.js';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy.js';
 
 export const DEFAULT_ACCOUNT_PREFERENCES = Object.freeze({
   language: 'es',
@@ -67,6 +68,9 @@ export async function updateAccountProfile(userId, { nombre, apellido }, db) {
 }
 
 export async function changeAccountPassword({ userId, currentPassword, newPassword, token, db }) {
+  if (!isStrongPassword(newPassword)) {
+    throw Object.assign(new Error(PASSWORD_POLICY_MESSAGE), { status: 400 });
+  }
   const user = await db.Usuario.findByPk(userId);
   if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
     throw Object.assign(new Error('La contraseña actual no es correcta.'), { status: 400 });

@@ -1,0 +1,477 @@
+.admin-shell-main:has(.admin-team-page) {
+  position: relative;
+  overflow: hidden;
+}
+.admin-shell-main:has(.admin-team-page)::after {
+  content: "";
+  position: absolute;
+  right: -55px;
+  bottom: -135px;
+  width: 500px;
+  height: 720px;
+  background: url("../../assets/landing/botanical/enredadera-recorrido.svg")
+    no-repeat right bottom/contain;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+.admin-content:has(.admin-team-page) {
+  position: relative;
+  z-index: 1;
+  padding-top: 16px;
+}
+.admin-team-page {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+  padding-bottom: 36px;
+}
+.admin-team-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-team-kpi {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border: 1px solid #d5e4d5;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(40, 94, 69, 0.045);
+}
+.admin-team-kpi > span {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 14px;
+  background: #e8f3dd;
+  color: #285e45;
+}
+.admin-team-kpi.mint > span {
+  background: #e6f3f0;
+  color: #397c68;
+}
+.admin-team-kpi.lilac > span {
+  background: #f0eaf8;
+  color: #7455a5;
+}
+.admin-team-kpi > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.admin-team-kpi small {
+  color: #74847a;
+  font-size: 0.69rem;
+}
+.admin-team-kpi strong {
+  color: #26342b;
+  font: 800 1.35rem/1.1 var(--font-heading);
+}
+.admin-team-kpi em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #809087;
+  font-size: 0.62rem;
+  font-style: normal;
+}
+.admin-team-card {
+  border-color: #d5e4d5;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.99),
+    rgba(255, 255, 255, 0.96) 75%,
+    rgba(244, 249, 241, 0.98)
+  );
+  box-shadow: 0 12px 28px rgba(40, 94, 69, 0.06);
+}
+.admin-team-list {
+  display: grid;
+}
+.admin-team-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #e3ebe0;
+}
+.admin-team-member:last-child {
+  border-bottom: 0;
+}
+.admin-team-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 13px;
+  background: #e7f2e4;
+  color: #285e45;
+  font: 800 0.86rem var(--font-heading);
+}
+.admin-team-person {
+  min-width: 0;
+  flex: 1;
+}
+.admin-team-person strong,
+.admin-team-person small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-team-person strong {
+  color: #26342b;
+  font-size: 0.78rem;
+}
+.admin-team-person small {
+  margin-top: 3px;
+  color: #78877d;
+  font-size: 0.66rem;
+}
+.admin-team-role,
+.admin-team-status {
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-team-role {
+  background: #e7f2e4;
+  color: #285e45;
+}
+.admin-team-status {
+  background: #eef2ec;
+  color: #68776e;
+}
+.admin-team-status.activo {
+  background: #e7f2e4;
+  color: #285e45;
+}
+.admin-team-status.bloqueado {
+  background: #fce8e5;
+  color: #b7443e;
+}
+.admin-team-empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #718177;
+  font-size: 0.76rem;
+}
+.admin-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-role-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #dde9d9;
+  border-radius: 15px;
+  background: rgba(250, 252, 249, 0.92);
+}
+.admin-role-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-role-card header > span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7f2e4;
+  color: #285e45;
+}
+.admin-role-card.user header > span {
+  background: #e6f3f0;
+  color: #397c68;
+}
+.admin-role-card h3 {
+  margin: 0;
+  color: #26342b;
+  font: 800 0.9rem/1.2 var(--font-heading);
+}
+.admin-role-card header small {
+  display: block;
+  margin-top: 3px;
+  color: #78877d;
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.admin-role-card ul {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-role-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #59675e;
+  font-size: 0.69rem;
+  line-height: 1.45;
+}
+.admin-role-card li svg {
+  flex: none;
+  margin-top: 1px;
+  color: #4d8b5a;
+}
+.admin-team-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #eadcb7;
+  border-radius: 13px;
+  background: #fff8e9;
+  color: #755e28;
+}
+.admin-team-notice > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.admin-team-notice p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.admin-team-notice strong {
+  font-size: 0.69rem;
+}
+.admin-team-notice span {
+  font-size: 0.66rem;
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .admin-team-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-role-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .admin-team-page {
+    gap: 13px;
+  }
+  .admin-team-heading h1 {
+    font-size: 1.35rem;
+  }
+  .admin-team-kpis {
+    grid-template-columns: 1fr;
+  }
+  .admin-team-kpi {
+    padding: 10px;
+  }
+  .admin-team-kpi > span {
+    width: 44px;
+    height: 44px;
+  }
+  .admin-team-member {
+    flex-wrap: wrap;
+  }
+  .admin-team-person {
+    flex-basis: calc(100% - 58px);
+  }
+  .admin-team-role,
+  .admin-team-status {
+    margin-left: 52px;
+  }
+}
+.admin-team-notice-inline {
+  padding: 11px 14px;
+  border: 1px solid #cfe0cb;
+  border-radius: 12px;
+  background: #f1f7ed;
+  color: #285e45;
+  font-size: 0.72rem;
+}
+.admin-invite-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px auto;
+  align-items: end;
+  gap: 12px;
+}
+.admin-invite-form label {
+  display: grid;
+  gap: 5px;
+  color: #68776e;
+  font-size: 0.67rem;
+  font-weight: 750;
+}
+.admin-invite-email input {
+  height: 42px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #d5e4d5;
+  border-radius: 12px;
+  background: #fff;
+  color: #26342b;
+  font: 500 0.78rem var(--font-body);
+  outline: none;
+}
+.admin-invite-email input:focus {
+  border-color: #285e45;
+  box-shadow: 0 0 0 3px rgba(40, 94, 69, 0.08);
+}
+.admin-invite-role .custom-select-trigger {
+  min-height: 42px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+}
+.admin-invite-submit {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 12px;
+  background: #285e45;
+  color: #fff;
+  font: 800 0.72rem var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-invite-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.admin-invite-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #cfe0cb;
+  border-radius: 13px;
+  background: #f1f7ed;
+}
+.admin-invite-link > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.admin-invite-link strong {
+  color: #285e45;
+  font-size: 0.7rem;
+}
+.admin-invite-link span {
+  overflow-wrap: anywhere;
+  color: #425047;
+  font-size: 0.68rem;
+}
+.admin-invite-link small {
+  color: #78877d;
+  font-size: 0.62rem;
+}
+.admin-invite-link button,
+.admin-invitation-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 35px;
+  padding: 0 10px;
+  border: 1px solid #d5e4d5;
+  border-radius: 10px;
+  background: #fff;
+  color: #285e45;
+  font: 750 0.65rem var(--font-body);
+  cursor: pointer;
+}
+.admin-invitation-list {
+  margin-top: 18px;
+}
+.admin-invitation-list h3 {
+  margin: 0 0 7px;
+  color: #26342b;
+  font: 800 0.82rem var(--font-heading);
+}
+.admin-invitation-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-top: 1px solid #e3ebe0;
+}
+.admin-invitation-row > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.admin-invitation-row strong {
+  color: #26342b;
+  font-size: 0.72rem;
+}
+.admin-invitation-row small {
+  color: #78877d;
+  font-size: 0.63rem;
+}
+.admin-invitation-row button {
+  color: #a84740;
+  border-color: #eed7d4;
+}
+.admin-role-card > p {
+  margin: 12px 0 0;
+  color: #6d7a71;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+.admin-role-card ul {
+  margin-top: 11px;
+}
+.admin-role-card li {
+  font-size: 0.66rem;
+}
+@media (max-width: 760px) {
+  .admin-invite-form {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 0.7fr);
+  }
+  .admin-invite-submit {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .admin-invite-role {
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  .admin-team-heading h1 {
+    font-size: 1.35rem;
+  }
+  .admin-invite-form {
+    grid-template-columns: 1fr;
+  }
+  .admin-invite-submit {
+    grid-column: auto;
+    width: 100%;
+  }
+  .admin-invitation-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-invitation-row button {
+    align-self: flex-end;
+  }
+}

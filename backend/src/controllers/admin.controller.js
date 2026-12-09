@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { extractText } from '../rag/textExtractor.js';
 import { chunkText, normalizeText } from '../rag/chunker.js';
 import { retrieveFragments } from '../rag/retriever.js';
-import { getAdminDashboard, getRagOverview, listUsers, getUserCrmProfile, listKnowledge, listSupportCases, getSupportCase, addSupportMessage, updateSupportCase, createSupportCase, listAuditEvents } from '../services/admin/admin.service.js';
+import { syncGoogleDrive } from '../rag/ingestService.js';
+import { answerWithRag } from '../rag/ragService.js';
+import { env } from '../config/env.js';
+import { getAdminDashboard, getAdminAnalytics, getAdminSecurityOverview, getRagOverview, listUsers, listAdminTeam, createAdminInvitation, revokeAdminInvitation, getUserCrmProfile, updateUserAccessStatus, listKnowledge, listSupportCases, getSupportCase, addSupportMessage, updateSupportCase, createSupportCase, listAuditEvents } from '../services/admin/admin.service.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORAGE_DIR = path.resolve(__dirname, '../../storage/rag');
@@ -16,9 +19,11 @@ async function audit(req, action, entity, entityId, detail = {}) {
   await req.app.locals.db.Auditoria.create({ usuario_id: req.auth.user.id, accion: action, entidad: entity, entidad_id: entityId || null, detalle: detail, ip: req.ip, resultado: 'OK' });
 }
 
-export async function dashboard(req, res, next) { try { res.json(await getAdminDashboard(req.app.locals.db)); } catch (e) { next(e); } }
+export async function dashboard(req, res, next) { try { res.json(await getAdminDashboard(req.app.locals.db, req.query.period)); } catch (e) { next(e); } }
+export async function analytics(req, res, next) { try { res.json(await getAdminAnalytics(req.app.locals.db, req.query.period)); } catch (e) { next(e); } }
+export async function securityOverview(req, res, next) { try { res.json(await getAdminSecurityOverview(req.app.locals.db)); } catch (e) { next(e); } }
 export async function auditEvents(req, res, next) { try { res.json({ items: await listAuditEvents(req.app.locals.db) }); } catch (e) { next(e); } }
-export async function ragOverview(req, res, next) { try { res.json(await getRagOverview(req.app.locals.db)); } catch (e) { next(e); } }
+export async function ragOverview(req, res, next) { try { res.json({ ...(await getRagOverview(req.app.locals.db)), drive: { configured: Boolean(env.GOOGLE_DRIVE_FOLDER_ID && env.GOOGLE_APPLICATION_CREDENTIALS), folderConfigured: Boolean(env.GOOGLE_DRIVE_FOLDER_ID), credentialsConfigured: Boolean(env.GOOGLE_APPLICATION_CREDENTIALS) } }); } catch (e) { next(e); } }
 export async function ragQuery(req, res, next) {
   try {
     const query = String(req.body?.query || '').trim();
@@ -27,8 +32,59 @@ export async function ragQuery(req, res, next) {
     res.json({ query, retrievedCount: results.length, sources: results.map(({ id, title, uri, content, score }) => ({ id, title, uri, content, score: score == null ? null : Number(score) })) });
   } catch (e) { next(e); }
 }
+export async function syncAdminRagDrive(req, res, next) {
+  try {
+    if (!env.GOOGLE_DRIVE_FOLDER_ID || !env.GOOGLE_APPLICATION_CREDENTIALS) {
+      return res.status(503).json({ message: 'Configura la carpeta de Drive y las credenciales de servicio en el backend antes de sincronizar.' });
+    }
+    const result = await syncGoogleDrive({ db: req.app.locals.db, spaceId: 'global' });
+    await audit(req, 'ADMIN_RAG_DRIVE_SYNCED', 'google_drive', null, {
+      discovered: result.discovered,
+      processed: result.processed.length,
+      skipped: result.skipped.length,
+      errors: result.errors.length,
+    });
+    res.json({ discovered: result.discovered, processed: result.processed.length, skipped: result.skipped.length, errors: result.errors.map(({ name, error }) => ({ name, message: error })) });
+  } catch (e) { next(e); }
+}
+export async function previewAdminVera(req, res, next) {
+  try {
+    const result = await answerWithRag({
+      query: req.body.message,
+      spaceId: 'global',
+      database: req.app.locals.db,
+      history: req.body.history || [],
+      agentId: 'knowledge_guide',
+      includeFinancialContext: false,
+      globalKnowledgeOnly: true,
+    });
+    res.json(result);
+  } catch (e) { next(e); }
+}
+export async function recordAdminVeraFeedback(req, res, next) {
+  try {
+    const { question, answer, rating, note, sources = [] } = req.body;
+    await audit(req, 'ADMIN_VERA_FEEDBACK_RECORDED', 'vera_respuestas', null, {
+      question: question.trim(),
+      answer: answer.trim(),
+      rating,
+      note: String(note || '').trim() || null,
+      sources: sources.slice(0, 5).map((item) => String(item).slice(0, 255)),
+    });
+    res.status(201).json({ saved: true });
+  } catch (e) { next(e); }
+}
 export async function users(req, res, next) { try { res.json(await listUsers(req.app.locals.db, req.query)); } catch (e) { next(e); } }
+export async function adminTeam(req, res, next) { try { res.json(await listAdminTeam(req.app.locals.db)); } catch (e) { next(e); } }
+export async function createAdminTeamInvitation(req, res, next) { try { res.status(201).json(await createAdminInvitation(req.app.locals.db, { email: req.body.email, roleName: req.body.role, inviterId: req.auth.user.id, ip: req.ip })); } catch (e) { next(e); } }
+export async function revokeAdminTeamInvitation(req, res, next) { try { res.json(await revokeAdminInvitation(req.app.locals.db, { invitationId: req.params.id, adminId: req.auth.user.id, ip: req.ip })); } catch (e) { next(e); } }
 export async function userCrmProfile(req, res, next) { try { const profile = await getUserCrmProfile(req.app.locals.db, req.params.id); if (!profile) return res.status(404).json({ message: 'Usuario no encontrado.' }); res.json(profile); } catch (e) { next(e); } }
+export async function userAccessStatus(req, res, next) {
+  try {
+    const user = await updateUserAccessStatus(req.app.locals.db, { userId: req.params.id, status: req.body.status, reason: req.body.reason, adminId: req.auth.user.id, ip: req.ip });
+    res.json({ user });
+  } catch (e) { next(e); }
+}
 
 export async function knowledge(req, res, next) { try { res.json({ documents: await listKnowledge(req.app.locals.db) }); } catch (e) { next(e); } }
 
@@ -82,15 +138,15 @@ export async function unpublishKnowledge(req, res, next) {
 export async function supportCases(req, res, next) { try { res.json({ cases: await listSupportCases(req.app.locals.db, req.query) }); } catch (e) { next(e); } }
 export async function supportCase(req, res, next) { try { const item = await getSupportCase(req.app.locals.db, req.params.id); if (!item) return res.status(404).json({ message: 'Caso no encontrado.' }); res.json({ case: item }); } catch (e) { next(e); } }
 export async function supportReply(req, res, next) { try { const content = String(req.body?.content || '').trim(); if (!content) return res.status(400).json({ message: 'Mensaje requerido.' }); const item = await addSupportMessage(req.app.locals.db, { caseId: req.params.id, authorId: req.auth.user.id, authorType: 'ADMIN', content }); await audit(req, 'ADMIN_SUPPORT_MESSAGE_SENT', 'casos_soporte', item.id); res.json({ case: item }); } catch (e) { next(e); } }
-export async function supportUpdate(req, res, next) { try { const item = await updateSupportCase(req.app.locals.db, { id: req.params.id, status: req.body?.status, priority: req.body?.priority, adminId: req.auth.user.id }); await audit(req, 'ADMIN_SUPPORT_CASE_UPDATED', 'casos_soporte', item.id, { status: req.body?.status, priority: req.body?.priority }); res.json({ case: item }); } catch (e) { next(e); } }
+export async function supportUpdate(req, res, next) { try { const item = await updateSupportCase(req.app.locals.db, { id: req.params.id, status: req.body?.status, priority: req.body?.priority, category: req.body?.category, assignToMe: req.body?.assignToMe, adminId: req.auth.user.id }); await audit(req, req.body?.assignToMe === true ? 'ADMIN_SUPPORT_CASE_ASSIGNED' : req.body?.assignToMe === false ? 'ADMIN_SUPPORT_CASE_UNASSIGNED' : 'ADMIN_SUPPORT_CASE_UPDATED', 'casos_soporte', item.id, { status: req.body?.status, priority: req.body?.priority, category: req.body?.category, assigned: req.body?.assignToMe }); res.json({ case: item }); } catch (e) { next(e); } }
 
 export async function createSupport(req, res, next) {
   try {
     const asunto = String(req.body?.asunto || '').trim();
     const mensaje = String(req.body?.mensaje || '').trim();
     if (!asunto || !mensaje) return res.status(400).json({ message: 'Asunto y mensaje son obligatorios.' });
-    const item = await createSupportCase(req.app.locals.db, { userId: req.auth.user.id, asunto, mensaje, origen: req.body?.origen === 'VERA' ? 'VERA' : 'USUARIO' });
-    await audit(req, 'SUPPORT_CASE_CREATED', 'casos_soporte', item.id, { origen: item.origen });
+    const item = await createSupportCase(req.app.locals.db, { userId: req.auth.user.id, asunto, mensaje, origen: req.body?.origen === 'VERA' ? 'VERA' : 'USUARIO', categoria: req.body?.categoria || 'OTRO' });
+    await audit(req, 'SUPPORT_CASE_CREATED', 'casos_soporte', item.id, { origen: item.origen, categoria: item.categoria });
     res.status(201).json({ case: item });
   } catch (e) { next(e); }
 }

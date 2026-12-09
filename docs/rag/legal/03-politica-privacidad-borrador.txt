@@ -1,14 +1,15 @@
-POLÍTICA DE PRIVACIDAD DE VERDIA — BORRADOR PARA COMPLETAR
-Estado: NO APROBADO / NO PUBLICAR COMO VIGENTE
+POLÍTICA DE PRIVACIDAD — ARCHIVO HISTÓRICO SUPERADO
+Estado: NO UTILIZAR NI PUBLICAR. El texto actual está en `11-aviso-privacidad-ver-0.2.md`; este archivo conserva contenido anterior no vigente.
 Jurisdicciones previstas: Costa Rica y Panamá
-Versión: 0.1 — 2026-12-06
+Edad mínima de producto: 18 años
+Versión: 0.2 — 2026-12-08
 
 1. QUIÉN TRATA LOS DATOS
 Responsable y prestadora prevista: Audry Quiros Chavarria, operando como persona física mientras Verdia no se constituya como empresa (decisión de producto del 2026-12-06). Si se crea una empresa, actualizar esta identificación antes de continuar operando bajo esa entidad.
-Identificación personal: dato recibido para completar el expediente, omitido de este documento y del corpus RAG por privacidad. Confirmar con asesoría legal si debe publicarse en la versión final.
-Domicilio indicado: Puntarenas, Costa Rica. Dirección más específica: pendiente; confirmar con asesoría qué nivel de domicilio debe publicarse.
-Contacto de privacidad y solicitudes: audryquirosc@gmail.com · +506 6115-1187 (borrador; confirmar que estos datos pueden publicarse).
-Contacto de soporte: formulario dentro de Verdia; correo audryquirosc@gmail.com · +506 6115-1187 (borrador; confirmar disponibilidad pública).
+Identificación personal: no se publica en este documento.
+Domicilio indicado: Puntarenas, Costa Rica; dirección más específica no confirmada.
+Contacto de privacidad y solicitudes: audryquirosc@gmail.com · +506 6115-1187 (autorizados por producto para publicación).
+Contacto de soporte: formulario dentro de Verdia; audryquirosc@gmail.com · +506 6115-1187.
 
 2. A QUIÉN APLICA
 Alcance previsto: demo web gratuita ofrecida inicialmente en Costa Rica y Panamá. Preferencia de producto: admitir desde los 16 años y solicitar autorización previa de padre, madre, tutor o representante legal para edades de 16–17. Esta opción solo se habilitará si la asesoría jurídica confirma el mecanismo y se puede verificar de forma razonable en ambos países. Si no resulta viable, se fijará la edad mínima en 18 años. No se aceptarán menores de 16 años. No se ofrece modalidad empresarial por ahora.

@@ -1,5 +1,57 @@
 .sidebar{width:240px;background:var(--forest-dark);color:#DCEBE1;min-height:100vh;position:fixed;left:0;top:0;bottom:0;padding:24px 14px 18px;display:flex;flex-direction:column;z-index:30;overflow:hidden}.sidebar-vine{position:absolute;left:-38px;bottom:-100px;width:225px;height:475px;background-image:url('../../assets/brand/botanical/enredadera.svg');background-repeat:no-repeat;background-position:center bottom;background-size:contain;opacity:.20;transform:rotate(-3deg);pointer-events:none;z-index:0}.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:0 9px;position:relative;z-index:2}.sidebar-logo{display:block;width:155px;height:auto;object-fit:contain}.mobile-close{display:none;background:transparent;border:0;color:#fff}.sidebar-nav{display:flex;flex-direction:column;gap:5px;margin-top:40px;position:relative;z-index:2}.sidebar-active-frame{position:absolute;left:0;top:0;border-radius:11px;pointer-events:none;background:var(--soft-green);box-shadow:0 0 0 1px rgba(169,210,154,.55) inset;z-index:0;transition:transform .2s cubic-bezier(.45,0,.2,1),width .2s cubic-bezier(.45,0,.2,1),height .2s cubic-bezier(.45,0,.2,1),opacity .16s ease}.sidebar-active-frame--initial{transition:none}.side-link{display:flex;align-items:center;gap:13px;padding:11px 13px;min-height:42px;border-radius:11px;font-size:.8667rem;line-height:1.2;font-weight:650;color:#C5D8CC;transition:background .16s ease,color .16s ease,transform .16s ease}.side-link.active{background:transparent;color:#173C2B;position:relative;z-index:1}.side-link:hover{background:rgba(169,210,154,.13);color:#fff;transform:translateX(1px);position:relative;z-index:1}.side-link.active:hover{background:transparent;color:#173C2B}@media (prefers-reduced-motion:reduce){.sidebar-active-frame{transition:none}.side-link{transition:none}}@media(max-width:850px){.sidebar{transform:translateX(-100%);transition:.2s ease;width:280px}.sidebar.open{transform:translateX(0)}.mobile-close{display:block}}
 
+.sidebar-fireflies {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .sidebar-fireflies span,
+:root[data-theme="dark"] .profile-fireflies span {
+  position: absolute;
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #d7f6a1;
+  box-shadow: 0 0 5px 1px rgba(190, 237, 132, .38), 0 0 12px 2px rgba(161, 220, 119, .14);
+  opacity: 0;
+  animation: verdia-firefly 11s ease-in-out infinite;
+}
+
+.sidebar-fireflies span:nth-child(1) { left: 18%; top: 19%; animation-duration: 10s; animation-delay: -3s; }
+.sidebar-fireflies span:nth-child(2) { left: 72%; top: 30%; animation-duration: 13s; animation-delay: -8s; }
+.sidebar-fireflies span:nth-child(3) { left: 42%; top: 47%; animation-duration: 12s; animation-delay: -5s; }
+.sidebar-fireflies span:nth-child(4) { left: 83%; top: 62%; animation-duration: 15s; animation-delay: -11s; }
+.sidebar-fireflies span:nth-child(5) { left: 24%; top: 77%; animation-duration: 11s; animation-delay: -7s; }
+.sidebar-fireflies span:nth-child(6) { left: 59%; top: 88%; animation-duration: 14s; animation-delay: -2s; }
+
+:root[data-theme="dark"] .sidebar-active-frame {
+  background: var(--vision-accent, #a9d29a);
+  box-shadow: 0 0 0 1px rgba(217, 241, 207, .68) inset;
+}
+
+:root[data-theme="dark"] .side-link.active,
+:root[data-theme="dark"] .side-link.active:hover {
+  background: var(--vision-accent, #a9d29a);
+  color: var(--vision-accent-ink, #153d2d);
+}
+
+@keyframes verdia-firefly {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+  13%, 26% { opacity: .52; }
+  20% { opacity: .18; }
+  48% { opacity: .08; transform: translate3d(9px, -13px, 0) scale(.85); }
+  63% { opacity: .62; }
+  76% { opacity: .16; transform: translate3d(-5px, -23px, 0) scale(.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .sidebar-fireflies span { animation: none; opacity: .22; }
+}
+
 /* Tipo de cambio oficial visible al pie de la navegación. */
 .sidebar-nav {
   flex: 1 1 auto;
@@ -67,6 +119,7 @@
 }
 
 .sidebar-rate-source { display: block; }
+.sidebar-workspace-switch{width:100%;display:flex;align-items:center;gap:11px;flex:0 0 auto;margin:0 0 10px;padding:10px 12px;border:1px solid rgba(220,235,225,.18);border-radius:12px;background:rgba(0,0,0,.13);color:#e8f2eb;text-align:left;cursor:pointer;position:relative;z-index:2;transition:background .16s ease,border-color .16s ease}.sidebar-workspace-switch:hover,.sidebar-workspace-switch:focus-visible{background:rgba(169,210,154,.15);border-color:rgba(169,210,154,.48);outline:none}.sidebar-workspace-switch>svg{flex:none;color:#a9d29a}.sidebar-workspace-switch span{display:grid;gap:2px;min-width:0}.sidebar-workspace-switch strong{font-size:.68rem}.sidebar-workspace-switch small{color:#a9c0b2;font-size:.56rem}
 .sidebar-rate-status,.sidebar-rate-error { margin: 10px 0 8px; color: #d4e2d9; font-size: .62rem; }
 .sidebar-rate-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .sidebar-rate-error button { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid rgba(220,235,225,.22); border-radius: 8px; color: #e8f2eb; background: rgba(255,255,255,.07); }

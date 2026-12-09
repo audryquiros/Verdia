@@ -1,0 +1,20 @@
+.terms-modal .modal-body { padding-top: 15px; }
+.terms-document { max-height: min(52vh, 420px); overflow: auto; padding: 0 8px 8px 0; color: var(--graphite); }
+.terms-document section + section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.terms-document h3 { margin: 0 0 6px; color: var(--forest); font-size: .94rem; }
+.terms-document p { margin: 0; font-size: .84rem; line-height: 1.58; }
+.terms-modal-consent { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.terms-modal-check { display: flex; align-items: flex-start; gap: 9px; color: var(--graphite); font-size: .84rem; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.terms-modal-check input { width: 18px; height: 18px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--forest); }
+.terms-modal-check.is-locked { color: var(--muted); cursor: not-allowed; }
+.terms-modal-hint { display: block; margin: 7px 0 0 27px; color: var(--muted); font-size: .72rem; }
+.terms-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 17px; }
+.terms-modal-actions .btn { min-height: 42px; padding: 0 16px; }
+.terms-modal-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
+:root[data-theme="dark"] .terms-document section + section,
+:root[data-theme="dark"] .terms-modal-consent { border-color: var(--line); }
+:root[data-theme="dark"] .terms-document h3 { color: var(--soft-green); }
+:root[data-theme="dark"] .terms-modal.modal-shell { background: var(--surface); border-color: var(--line); color: var(--graphite); }
+:root[data-theme="dark"] .terms-modal .modal-header { border-color: var(--line); }
+:root[data-theme="dark"] .terms-modal .modal-close { background: var(--surface-soft); border-color: var(--line); color: var(--graphite); }
+@media(max-width:560px) { .terms-modal .modal-body { padding: 15px 18px 20px; } .terms-document { max-height: 48vh; } .terms-modal-actions { flex-direction: column-reverse; } .terms-modal-actions .btn { width: 100%; justify-content: center; } }

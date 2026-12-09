@@ -24,7 +24,7 @@ function humanizeInternalTerms(value) {
     .replace(/\bbase de datos\b/gi, 'tus registros');
 }
 
-export async function answerWithRag({ query, spaceId, limit = 5, database = db, history = [], agentId: requestedAgentId = null, documentText = '', structuredActionType = null }) {
+export async function answerWithRag({ query, spaceId, limit = 5, database = db, history = [], agentId: requestedAgentId = null, documentText = '', structuredActionType = null, includeFinancialContext = true, globalKnowledgeOnly = false }) {
   if (!query?.trim()) throw new Error('query is required');
   if (!spaceId) throw new Error('spaceId is required');
 
@@ -38,7 +38,7 @@ export async function answerWithRag({ query, spaceId, limit = 5, database = db, 
   // RAG es una herramienta documental del perfil de conocimiento, no una
   // consulta que se agrega automáticamente a los perfiles financieros.
   const results = agent.id === 'knowledge_guide'
-    ? await retrieveFragments({ Fragmento: database.Fragmento, query, limit, spaceId })
+    ? await retrieveFragments({ Fragmento: database.Fragmento, query, limit, spaceId, globalOnly: globalKnowledgeOnly })
     : [];
   const context = buildContext(results.slice(0, 5));
   let answer = buildAnswer(results);
@@ -62,7 +62,9 @@ export async function answerWithRag({ query, spaceId, limit = 5, database = db, 
     answer = `Puedo preparar la propuesta de ${structuredActionType === 'account' ? 'cuenta' : structuredActionType === 'debt' ? 'deuda' : structuredActionType === 'goal' ? 'meta' : 'presupuesto'}. Dime ${requiredDetails}; luego podrás revisarla y confirmarla aquí.`;
   }
   if (llm.configured) {
-    financeContext = await buildFinanceContext({ agentId: agent.id, spaceId, db: database, query });
+    if (includeFinancialContext) {
+      financeContext = await buildFinanceContext({ agentId: agent.id, spaceId, db: database, query });
+    }
     const safeHistory = Array.isArray(history) ? history.slice(-8).map(({ role, content }) => ({
       role: role === 'VERA' ? 'assistant' : 'user',
       content: String(content || '').slice(0, 4000),

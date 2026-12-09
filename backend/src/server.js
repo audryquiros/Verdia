@@ -8,11 +8,13 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import { securityHeaders } from './middlewares/security.middleware.js';
 import { purgeExpiredAccountClosures } from './services/accountClosure.service.js';
 import { startMailIntegrationScheduler } from './services/mailIntegration.scheduler.js';
+import { purgePermanentTechnicalBans } from './services/technicalTerms.service.js';
+import { purgeExpiredApplicationData } from './services/dataRetention.service.js';
 
 const app = express();
 app.locals.db = db;
 app.use(securityHeaders);
-app.use(cors({ origin: env.CORS_ORIGIN }));
+app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '12mb' }));
 app.use('/api', routes);
 app.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada' }));
@@ -28,9 +30,26 @@ async function startServer() {
       } catch (error) {
         console.error('No se pudieron procesar respaldos vencidos de cierre:', error.message);
       }
+      try {
+        const count = await purgePermanentTechnicalBans(db);
+        if (count) console.info(`Se eliminaron ${count} cuentas bloqueadas por reincidencia técnica después del plazo de exportación.`);
+      } catch (error) {
+        console.error('No se pudieron procesar cuentas con bloqueo permanente:', error.message);
+      }
+    };
+    const purgeRetention = async () => {
+      try {
+        const result = await purgeExpiredApplicationData(db);
+        const removed = Object.values(result).reduce((sum, value) => sum + (typeof value === 'number' ? value : Object.values(value || {}).reduce((inner, count) => inner + Number(count || 0), 0)), 0);
+        if (removed) console.info('Se aplicó la retención fija de datos:', result);
+      } catch (error) {
+        console.error('No se pudo completar la purga periódica de retención:', error.message);
+      }
     };
     await purgeClosures();
-    setInterval(purgeClosures, 60 * 60 * 1000).unref();
+    setInterval(purgeClosures, 15 * 60 * 1000).unref();
+    await purgeRetention();
+    setInterval(purgeRetention, 24 * 60 * 60 * 1000).unref();
     startMailIntegrationScheduler(db);
     app.listen(env.PORT, () => {
       console.log(`Verdia API running on http://localhost:${env.PORT}`);

@@ -1,6 +1,6 @@
 GOBIERNO DE DATOS, SEGURIDAD Y CONSERVACIÓN — VERDIA
 Clasificación: CONTROL_INTERNO
-Estado: política objetivo; no equivale a controles ya implementados
+Estado: referencia histórica; la matriz fija aprobada está en `10-revision-privacidad-terminos-2026-12-08.md`. Este archivo no refleja por sí solo la implementación actual.
 
 1. PRINCIPIOS
 Finalidad definida; minimización; calidad; acceso según necesidad; separación entre usuarios; transparencia; trazabilidad; conservación limitada; seguridad proporcional; revisión de proveedores; respuesta a derechos; privacidad desde diseño.

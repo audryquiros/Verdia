@@ -260,6 +260,7 @@ export async function sendConversationMessage(db, { userId, message, conversatio
     rol: displayRole || 'USUARIO',
     contenido: displayMessage || (attachment ? `${message}\n\n[Documento adjunto: ${attachment.fileName}]` : message),
   });
+  await conversation.update({ updatedAt: new Date() });
 
   const cancelFlow = CANCEL_FLOW.test(message);
   const serviceCreationIntent = isServiceRequest(message)
@@ -329,6 +330,7 @@ export async function sendConversationMessage(db, { userId, message, conversatio
     rol: 'VERA',
     contenido: answer,
   });
+  await conversation.update({ updatedAt: new Date() });
   if (cancelFlow && !attachment) await conversation.update({ estado: 'CERRADA' });
   const emailTransferSignal = emailSource
     ? extractEmailTransferSignal(result.movementDraft, documentText)

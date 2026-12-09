@@ -1,3 +1,6 @@
+import { CURRENT_TERMS_VERSION } from '../config/legalTerms.js';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy.js';
+
 export function validateLoginPayload(req, res, next) {
   const { email, password } = req.body || {};
   const validEmail = typeof email === 'string' && email.trim().length > 0 && email.length <= 254;
@@ -11,17 +14,19 @@ export function validateLoginPayload(req, res, next) {
 }
 
 export function validateRegisterPayload(req, res, next) {
-  const { email, password, nombre, apellido } = req.body || {};
+  const { email, password, nombre, apellido, termsAccepted, termsVersion } = req.body || {};
   const validEmail = typeof email === 'string'
     && email.trim().length <= 254
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const validPassword = typeof password === 'string' && password.length >= 8 && password.length <= 1024;
+  const validPassword = isStrongPassword(password);
   const validName = typeof nombre === 'string' && nombre.trim().length > 0 && nombre.trim().length <= 120;
   const validSurname = apellido === undefined || apellido === null
     || (typeof apellido === 'string' && apellido.trim().length <= 120);
 
-  if (!validEmail || !validPassword || !validName || !validSurname) {
-    return res.status(400).json({ message: 'Ingresa un nombre, un correo válido y una contraseña de al menos 8 caracteres.' });
+  if (!validEmail || !validPassword || !validName || !validSurname || termsAccepted !== true || termsVersion !== CURRENT_TERMS_VERSION) {
+    return res.status(400).json({ message: !validEmail || !validPassword || !validName || !validSurname
+      ? (!validPassword ? PASSWORD_POLICY_MESSAGE : 'Ingresa un nombre y un correo válido.')
+      : 'Debes aceptar la versión vigente de los Términos y condiciones para crear tu cuenta.' });
   }
 
   req.body.email = email.trim().toLowerCase();
@@ -89,7 +94,7 @@ export function validateFinanceState(req, res, next) {
 }
 
 export function validateSupportCasePayload(req, res, next) {
-  const { asunto, mensaje, origen } = req.body || {};
+  const { asunto, mensaje, origen, categoria } = req.body || {};
   if (typeof asunto !== 'string' || !asunto.trim() || asunto.trim().length > 180) {
     return reject(res, 'El asunto es obligatorio y debe tener como máximo 180 caracteres.');
   }
@@ -98,6 +103,9 @@ export function validateSupportCasePayload(req, res, next) {
   }
   if (origen !== undefined && !['USUARIO', 'VERA'].includes(origen)) {
     return reject(res, 'El origen del caso no es válido.');
+  }
+  if (categoria !== undefined && !['CUENTA', 'ACCESO', 'FUNCIONALIDAD', 'VERA', 'SEGURIDAD', 'OTRO'].includes(categoria)) {
+    return reject(res, 'La categoría del caso no es válida.');
   }
   return next();
 }
@@ -111,12 +119,15 @@ export function validateSupportMessagePayload(req, res, next) {
 }
 
 export function validateSupportPatch(req, res, next) {
-  const { status, priority } = req.body || {};
+  const { status, priority, category, assignToMe } = req.body || {};
   const validStatus = ['NUEVO', 'EN_PROGRESO', 'ESPERANDO_USUARIO', 'RESUELTO', 'CERRADO'];
   const validPriority = ['BAJA', 'NORMAL', 'ALTA', 'URGENTE'];
-  if (status === undefined && priority === undefined) return reject(res, 'Indica un estado o prioridad para actualizar.');
+  const validCategory = ['CUENTA', 'ACCESO', 'FUNCIONALIDAD', 'VERA', 'SEGURIDAD', 'OTRO'];
+  if (status === undefined && priority === undefined && category === undefined && assignToMe === undefined) return reject(res, 'Indica una categoría, estado, prioridad o asignación para actualizar.');
   if (status !== undefined && !validStatus.includes(status)) return reject(res, 'El estado del caso no es válido.');
   if (priority !== undefined && !validPriority.includes(priority)) return reject(res, 'La prioridad del caso no es válida.');
+  if (category !== undefined && !validCategory.includes(category)) return reject(res, 'La categoría del caso no es válida.');
+  if (assignToMe !== undefined && typeof assignToMe !== 'boolean') return reject(res, 'La asignación debe ser verdadera o falsa.');
   return next();
 }
 
@@ -131,6 +142,34 @@ export function validateRagQuery(req, res, next) {
   if (spaceId !== undefined && (!/^\d+$/.test(String(spaceId)) || Number(spaceId) <= 0)) {
     return reject(res, 'El espacio financiero indicado no es válido.');
   }
+  return next();
+}
+
+export function validateAdminVeraPreview(req, res, next) {
+  const { message, history } = req.body || {};
+  if (typeof message !== 'string' || !message.trim() || message.trim().length > 4000) {
+    return reject(res, 'Escribe una consulta de hasta 4000 caracteres.');
+  }
+  if (history !== undefined && (!Array.isArray(history) || history.length > 8 || history.some((item) => (
+    !item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string' || item.content.length > 4000
+  )))) {
+    return reject(res, 'El historial de prueba no es válido.');
+  }
+  req.body.message = message.trim();
+  return next();
+}
+
+export function validateAdminVeraFeedback(req, res, next) {
+  const { question, answer, rating, note, sources } = req.body || {};
+  if (typeof question !== 'string' || !question.trim() || question.trim().length > 4000
+    || typeof answer !== 'string' || !answer.trim() || answer.trim().length > 8000) {
+    return reject(res, 'La pregunta y la respuesta son obligatorias y deben ser válidas.');
+  }
+  if (!['helpful', 'improve'].includes(rating)) return reject(res, 'La valoración no es válida.');
+  if (note !== undefined && (typeof note !== 'string' || note.trim().length > 1000)) return reject(res, 'La observación debe tener hasta 1000 caracteres.');
+  if (sources !== undefined && (!Array.isArray(sources) || sources.length > 5 || sources.some((item) => typeof item !== 'string' || item.length > 255))) return reject(res, 'Las fuentes indicadas no son válidas.');
+  req.body.question = question.trim();
+  req.body.answer = answer.trim();
   return next();
 }
 
@@ -176,6 +215,40 @@ export function validateMovementProposalConfirmation(req, res, next) {
   if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))) {
     return reject(res, 'La fecha debe tener el formato AAAA-MM-DD.');
   }
+  return next();
+}
+
+export function validateAdminUserAccessChange(req, res, next) {
+  const { status, reason } = req.body || {};
+  if (!['ACTIVO', 'BLOQUEADO'].includes(status)) return reject(res, 'Solo puedes bloquear o reactivar el acceso de una cuenta.');
+  if (typeof reason !== 'string' || reason.trim().length < 5 || reason.trim().length > 500) {
+    return reject(res, 'Escribe un motivo de entre 5 y 500 caracteres para dejarlo en auditoría.');
+  }
+  req.body.reason = reason.trim();
+  return next();
+}
+
+export function validateAdminInvitationPayload(req, res, next) {
+  const { email, role } = req.body || {};
+  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.trim().length > 254) return reject(res, 'Ingresa un correo válido.');
+  if (!['CRM_SUPPORT', 'CRM_ANALYST', 'CRM_CONTENT'].includes(role)) return reject(res, 'Selecciona un rol interno válido.');
+  req.body.email = email.trim().toLowerCase();
+  return next();
+}
+
+export function validateAdminInvitationAcceptance(req, res, next) {
+  const { nombre, apellido, password } = req.body || {};
+  if (typeof req.params?.token !== 'string' || !/^[a-f0-9]{64}$/.test(req.params.token)) return reject(res, 'El enlace de invitación no es válido.');
+  if (typeof nombre !== 'string' || !nombre.trim() || nombre.trim().length > 120) return reject(res, 'Ingresa tu nombre.');
+  if (apellido !== undefined && apellido !== null && (typeof apellido !== 'string' || apellido.trim().length > 120)) return reject(res, 'El apellido no es válido.');
+  if (!isStrongPassword(password)) return reject(res, PASSWORD_POLICY_MESSAGE);
+  req.body.nombre = nombre.trim();
+  req.body.apellido = typeof apellido === 'string' && apellido.trim() ? apellido.trim() : null;
+  return next();
+}
+
+export function validateAdminInvitationToken(req, res, next) {
+  if (typeof req.params?.token !== 'string' || !/^[a-f0-9]{64}$/.test(req.params.token)) return reject(res, 'El enlace de invitación no es válido.');
   return next();
 }
 
@@ -230,8 +303,8 @@ export function validatePasswordChange(req, res, next) {
   if (typeof currentPassword !== 'string' || !currentPassword || currentPassword.length > 1024) {
     return reject(res, 'Escribe tu contraseña actual.');
   }
-  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 1024) {
-    return reject(res, 'La nueva contraseña debe tener al menos 8 caracteres.');
+  if (!isStrongPassword(newPassword)) {
+    return reject(res, PASSWORD_POLICY_MESSAGE);
   }
   return next();
 }

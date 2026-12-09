@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { login, restoreClosedAccount } from '../../services/auth.js';
+import { downloadPermanentBanReport, login, restoreClosedAccount } from '../../services/auth.js';
+import { adminHomePath, isAdminRole } from '../../utils/adminPermissions.js';
 import Logo from '../../components/Logo/Logo.jsx';
 import SocialAuthButtons from '../../components/SocialAuthButtons/SocialAuthButtons.jsx';
 import vine from '../../assets/landing/botanical/enredadera-corner.svg';
@@ -16,23 +17,46 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [closurePending, setClosurePending] = useState(false);
+  const [permanentTermsBlock, setPermanentTermsBlock] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
   const registrationSuccess = Boolean(location.state?.registrationSuccess);
   const closureRequested = Boolean(location.state?.closureRequested);
+  const oauthErrorCode = new URLSearchParams(location.search).get('oauth_error');
+  const oauthErrorMessages = {
+    not_configured: 'El ingreso con Google o Microsoft todavía no está configurado en el servidor.',
+    cancelled: 'Cancelaste el ingreso con el proveedor.',
+    account_unavailable: 'Esta cuenta no está disponible. Contacta soporte si necesitas ayuda.',
+    temporary_suspension: 'Tu acceso está suspendido durante 24 horas por reincidencia en intentos de acceso administrativo no autorizado.',
+    email_exists: 'Ya existe una cuenta con este correo. Ingresa con tu método actual y luego vincula Google o Microsoft desde Perfil → Seguridad.',
+    terms_required: 'Para crear una cuenta con Google o Microsoft, ve a Registro y acepta primero los Términos y condiciones.',
+    login_failed: 'No se pudo validar tu cuenta con el proveedor. Inténtalo de nuevo.',
+    start_failed: 'No se pudo iniciar la conexión con el proveedor.',
+  };
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setClosurePending(false);
+    setPermanentTermsBlock(false);
     setLoading(true);
     try {
       const data = await login(email, password);
-      navigate(data?.user?.rol === 'ADMIN' ? '/admin' : '/inicio');
+      navigate(isAdminRole(data?.user?.rol) ? adminHomePath(data?.user?.rol) : '/inicio');
     } catch (submitError) {
       setError(submitError.message || 'No se pudo iniciar sesión.');
-      setClosurePending(submitError.status === 423);
+      setClosurePending(submitError.status === 423 && !['PERMANENT_TERMS_BLOCK', 'TEMPORARY_TERMS_SUSPENSION'].includes(submitError.code));
+      setPermanentTermsBlock(submitError.code === 'PERMANENT_TERMS_BLOCK');
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handlePermanentReport() {
+    setError('');
+    setReportLoading(true);
+    try { await downloadPermanentBanReport(email, password); }
+    catch (reportError) { setError(reportError.message || 'No se pudo descargar el reporte.'); }
+    finally { setReportLoading(false); }
   }
 
   async function handleRestore() {
@@ -98,10 +122,13 @@ export default function Login() {
         </div>
 
         {registrationSuccess && <p className="auth-success" role="status">Registro exitoso. Ya puedes iniciar sesión con tu correo y contraseña.</p>}
+        {oauthErrorCode && <p className="auth-error" role="alert">{oauthErrorMessages[oauthErrorCode] || oauthErrorMessages.login_failed}</p>}
         {closureRequested && <p className="auth-success auth-closure-success" role="status">El cierre quedó pendiente. Para restaurar tu cuenta durante los próximos tres meses, inicia sesión con el mismo correo y contraseña que usabas. Verdia te mostrará la opción <strong>Restaurar cuenta y datos</strong>.</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
         {closurePending && <p className="auth-restore-note">Tu cuenta está en cierre pendiente. Pulsa “Restaurar cuenta y datos” para recuperar tu cuenta y su información. Esta opción estará disponible durante tres meses desde el cierre.</p>}
         {closurePending && <button className="btn btn-secondary auth-submit" type="button" disabled={loading} onClick={handleRestore}>Restaurar cuenta y datos</button>}
+        {permanentTermsBlock && <div className="auth-restore-note"><strong>Acceso permanente bloqueado.</strong> Solo puedes descargar el reporte de actividad de los últimos tres meses. La cuenta y sus datos se eliminarán al terminar el plazo de siete días. Si ingresabas con Google o Microsoft, usa ese botón para validar tu identidad y descargar el reporte.</div>}
+        {permanentTermsBlock && <button className="btn btn-secondary auth-submit" type="button" disabled={loading || reportLoading} onClick={handlePermanentReport}>{reportLoading ? 'Preparando reporte…' : 'Descargar reporte de actividad'}</button>}
 
         <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
           {loading ? 'Ingresando…' : 'Ingresar'}

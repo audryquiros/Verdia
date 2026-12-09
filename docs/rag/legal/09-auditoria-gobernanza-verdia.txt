@@ -1,7 +1,7 @@
 AUDITORÍA INICIAL DE GOBERNANZA — VERDIA
 Clasificación: CONTROL_INTERNO
-Estado: diagnóstico técnico; no es una política pública ni una certificación legal
-Fecha de revisión: 2026-12-06
+Estado: auditoría histórica; sus hallazgos no describen necesariamente el estado actual. Consultar `10-revision-privacidad-terminos-2026-12-08.md` y el código vigente.
+Fecha de revisión original: 2026-12-06
 Jurisdicciones iniciales elegidas: Costa Rica y Panamá
 
 1. ALCANCE Y CRITERIO

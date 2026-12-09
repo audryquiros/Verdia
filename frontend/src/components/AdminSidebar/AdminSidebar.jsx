@@ -1,21 +1,25 @@
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, BarChart3, Puzzle, Sparkles, MessageSquare, LifeBuoy, Shield, ClipboardList, ShieldCheck, X } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { ArrowLeftRight, LayoutDashboard, Users, UserCog, BarChart3, Sparkles, LifeBuoy, Shield, ClipboardList, X } from 'lucide-react';
+import { getSession, setWorkspaceMode } from '../../services/auth.js';
+import { hasAdminPermission } from '../../utils/adminPermissions.js';
 import sidebarLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
 import './AdminSidebar.css';
 
 const items = [
-  ['/admin', 'Dashboard', LayoutDashboard],
-  ['/admin/usuarios', 'Usuarios', Users],
-  ['/admin/analitica', 'Analítica', BarChart3],
-  ['/admin/producto', 'Producto', Puzzle],
-  ['/admin/vera', 'Vera / RAG', Sparkles],
-  ['/admin/mensajeria', 'Mensajería', MessageSquare],
-  ['/admin/soporte', 'Soporte', LifeBuoy],
-  ['/admin/seguridad', 'Seguridad', Shield],
-  ['/admin/auditoria', 'Auditoría', ClipboardList],
+  ['/admin', 'Dashboard', LayoutDashboard, 'dashboard.read'],
+  ['/admin/usuarios', 'Usuarios', Users, 'users.read'],
+  ['/admin/equipo', 'Equipo y permisos', UserCog, 'team.manage'],
+  ['/admin/analitica', 'Analítica', BarChart3, 'analytics.read'],
+  ['/admin/vera', 'Vera / RAG', Sparkles, 'knowledge.manage'],
+  ['/admin/soporte', 'Soporte', LifeBuoy, 'support.manage'],
+  ['/admin/seguridad', 'Seguridad', Shield, 'security.read'],
+  ['/admin/auditoria', 'Auditoría', ClipboardList, 'audit.read'],
 ];
 
 export default function AdminSidebar({ open, onClose }) {
+  const navigate = useNavigate();
+  const role = getSession()?.user?.rol;
+  const visibleItems = items.filter(([, , , permission]) => hasAdminPermission(role, permission));
   return (
     <aside className={`admin-sidebar ${open ? 'open' : ''}`}>
       <div className="admin-sidebar-vine" aria-hidden="true" />
@@ -24,14 +28,9 @@ export default function AdminSidebar({ open, onClose }) {
         <button className="admin-mobile-close" onClick={onClose} aria-label="Cerrar menú"><X size={19} /></button>
       </div>
 
-      <div className="admin-console-badge">
-        <span className="admin-console-icon"><ShieldCheck size={18} /></span>
-        <div><strong>ADMIN</strong><span>Centro de control</span></div>
-      </div>
-
-      <div className="admin-nav-label">Administración</div>
-      <nav className="admin-nav" aria-label="Administración de Verdia">
-        {items.map(([to, label, Icon]) => (
+      <div className="admin-nav-label">CRM de Verdia</div>
+      <nav className="admin-nav" aria-label="CRM de Verdia">
+        {visibleItems.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} end={to === '/admin'} onClick={onClose} className={({ isActive }) => `admin-side-link ${isActive ? 'active' : ''}`}>
             <Icon size={18} strokeWidth={1.9} />
             <span>{label}</span>
@@ -39,9 +38,14 @@ export default function AdminSidebar({ open, onClose }) {
         ))}
       </nav>
 
+      <button className="admin-workspace-switch" type="button" onClick={() => { setWorkspaceMode('user'); onClose?.(); navigate('/inicio', { replace: true }); }} aria-label="Cambiar al espacio personal de Verdia">
+        <ArrowLeftRight size={18} />
+        <span><strong>Verdia personal</strong><small>Ir a mi espacio financiero</small></span>
+      </button>
+
       <div className="admin-sidebar-status">
         <span className="admin-status-dot" />
-        <div><strong>Operación protegida</strong><small>Acceso administrativo activo</small></div>
+        <div><strong>Entorno protegido</strong><small>Acceso seguro al CRM</small></div>
       </div>
     </aside>
   );

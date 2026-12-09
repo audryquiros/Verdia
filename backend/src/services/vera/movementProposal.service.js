@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { isFutureSystemDate } from '../../utils/financeCalculations.js';
 
 const expenseIntent = /\b(gast[eé]|compr[eé]|pagu[eé]|consum[ií])\b/i;
 const incomeIntent = /\b(recib[ií]|gan[eé]|ingres[eé]|me pagaron|me depositaron|vend[ií]|alquil[eé]|me reembolsaron)\b/i;
@@ -41,12 +42,9 @@ async function ensureExpenseCategories(db, spaceId) {
 }
 
 function localDate(date = new Date(), offset = 0) {
-  const local = new Date(date.getTime() + offset * 24 * 60 * 60 * 1000);
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(local);
-  const get = (type) => parts.find((part) => part.type === type)?.value;
-  return `${get('year')}-${get('month')}-${get('day')}`;
+  const local = new Date(date);
+  local.setDate(local.getDate() + offset);
+  return `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`;
 }
 
 function parseAmount(text) {
@@ -176,6 +174,7 @@ export function extractEmailTransferSignal(movementDraft, evidenceText = '') {
     || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000_000
     || !['CRC', 'USD'].includes(currency)
     || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date
+    || isFutureSystemDate(date)
     || !Number.isFinite(confidence) || confidence < 0.9 || confidence > 1
     || !accountHint || !normalizedText.includes(normalizedHint)
     || !clearTransfer || !emailEvidenceSupports(amount, currency, evidenceText)) return null;
@@ -275,6 +274,7 @@ export async function createPairedEmailTransferProposal(db, { userId, currentSou
 }
 
 async function persistMovementProposal(db, { draft, messageId, confidence = 0.7, version = 'rules-v1' }) {
+  if (isFutureSystemDate(draft?.date)) return null;
   const proposal = await db.PropuestaVera.create({
     mensaje_id: messageId,
     tipo: 'MOVIMIENTO',
@@ -645,6 +645,9 @@ export async function confirmMovementProposal(db, { proposalId, userId, accountI
         || Number.isNaN(parsedTransferDate.getTime()) || parsedTransferDate.toISOString().slice(0, 10) !== movementDate) {
         throw Object.assign(new Error('La fecha de la transferencia no es válida.'), { status: 400 });
       }
+      if (isFutureSystemDate(movementDate)) {
+        throw Object.assign(new Error('La fecha de la transferencia no puede ser posterior a hoy.'), { status: 400 });
+      }
       const movement = await db.Movimiento.create({
         espacio_financiero_id: space.id,
         cuenta_origen_id: origin.id,
@@ -690,6 +693,9 @@ export async function confirmMovementProposal(db, { proposalId, userId, accountI
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(movementDate))
       || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== movementDate) {
       throw Object.assign(new Error('La fecha del movimiento no es válida.'), { status: 400 });
+    }
+    if (isFutureSystemDate(movementDate)) {
+      throw Object.assign(new Error('La fecha del movimiento no puede ser posterior a hoy.'), { status: 400 });
     }
 
     const movement = await db.Movimiento.create({

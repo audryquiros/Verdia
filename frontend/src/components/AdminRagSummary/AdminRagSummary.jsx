@@ -3,7 +3,7 @@ import { Database, FileText, Layers3, Search, ShieldCheck, Sparkles } from 'luci
 import { adminApi } from '../../services/admin.js';
 import './AdminRagSummary.css';
 
-export default function AdminRagSummary({ compact = false }) {
+export default function AdminRagSummary({ compact = false, veraFocus = false }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -19,9 +19,9 @@ export default function AdminRagSummary({ compact = false }) {
     { icon: Layers3, label: 'Fragmentos', value: data.fragments },
     { icon: Search, label: 'Fuentes usadas por Vera', value: data.sourcesUsed },
   ];
-  return <section className={`rag-health ${compact ? 'compact' : ''}`}>
+  return <section className={`rag-health ${compact ? 'compact' : ''} ${veraFocus ? 'vera-focus' : ''}`}>
     <div className="rag-health-head">
-      <div className="rag-health-title"><span className="rag-health-icon"><Sparkles size={17} /></span><div><strong>Estado de Vera / RAG</strong><span>Conocimiento, recuperación y soporte</span></div></div>
+      <div className="rag-health-title"><span className="rag-health-icon">{veraFocus ? <img src="/Vera-robot-analizando.png" alt="Vera analizando" /> : <Sparkles size={17} />}</span><div><strong>Estado de Vera / RAG</strong><span>Conocimiento, recuperación y soporte</span></div></div>
     </div>
     <div className="rag-health-grid">{stats.map(({ icon: Icon, label, value }) => <div className="rag-health-stat" key={label}><Icon size={15}/><div><small>{label}</small><strong>{value}</strong></div></div>)}</div>
     <div className="rag-health-meta">

@@ -1,4 +1,6 @@
-export default function SocialAuthButtons() {
+import { beginOAuth } from '../../services/auth.js';
+
+export default function SocialAuthButtons({ disabled = false, termsVersion, adultConfirmed = false, privacyNoticeVersion }) {
   return (
     <>
       <div className="or" aria-hidden="true">
@@ -6,13 +8,13 @@ export default function SocialAuthButtons() {
       </div>
 
       <div className="socials">
-        <button className="btn btn-outline social-auth-button" type="button">
+        <button className="btn btn-outline social-auth-button" type="button" disabled={disabled} onClick={() => beginOAuth('google', { termsVersion, adultConfirmed, privacyNoticeVersion })}>
           <GoogleMark />
-          <span>Google</span>
+          <span>Continuar con Google</span>
         </button>
-        <button className="btn btn-outline social-auth-button" type="button">
+        <button className="btn btn-outline social-auth-button" type="button" disabled={disabled} onClick={() => beginOAuth('microsoft', { termsVersion, adultConfirmed, privacyNoticeVersion })}>
           <MicrosoftMark />
-          <span>Microsoft</span>
+          <span>Continuar con Microsoft</span>
         </button>
       </div>
     </>

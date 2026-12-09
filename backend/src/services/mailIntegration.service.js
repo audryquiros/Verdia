@@ -2,12 +2,13 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 import { google } from 'googleapis';
 import { Op } from 'sequelize';
 import { env } from '../config/env.js';
+import { DATA_RETENTION, retentionCutoff } from '../config/dataRetention.js';
 import { sendConversationMessage } from './vera/conversation.service.js';
 
 const providers = { google: { key: 'GMAIL', label: 'Gmail' }, outlook: { key: 'OUTLOOK', label: 'Outlook' } };
 const activeMailMessages = new Set();
-const MAX_EMAIL_ANALYSES_PER_DAY = 10;
-const MAX_EMAIL_ANALYSES_PER_SCAN = 3;
+const MAX_EMAIL_ANALYSES_PER_DAY = 30;
+const MAX_EMAIL_ANALYSES_PER_SCAN = 10;
 
 function emailMessageKey(row, messageId) {
   return createHash('sha256').update(`${row.usuario_id}:${row.proveedor}:${messageId}`).digest('hex');
@@ -23,7 +24,7 @@ async function alreadyAnalyzedEmail(db, row, messageId) {
 async function enforceEmailDailyLimit(db, userId) {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const used = await db.FuenteMensaje.count({ where: { usuario_id: userId, tipo: 'EMAIL', createdAt: { [Op.gte]: since } } });
-  if (used >= MAX_EMAIL_ANALYSES_PER_DAY) fail('Vera alcanzó el límite de 10 avisos analizados en las últimas 24 horas. Los revisará de nuevo cuando se libere espacio.', 429);
+  if (used >= MAX_EMAIL_ANALYSES_PER_DAY) fail('Vera alcanzó el límite de 30 avisos analizados en las últimas 24 horas. Los revisará de nuevo cuando se libere espacio.', 429);
   return MAX_EMAIL_ANALYSES_PER_DAY - used;
 }
 
@@ -254,7 +255,7 @@ async function fetchGmailMessages(accessToken, allowlist) {
   // Busca en todo el correo normal (incluye archivados), pero deja fuera Spam y Papelera.
   const query = `newer_than:30d {${allowlist.map((sender) => `from:${sender.startsWith('@') ? sender.slice(1) : sender}`).join(' ')}}`;
   try {
-    const listed = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 25 });
+    const listed = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 100 });
     const messages = await Promise.all((listed.data.messages || []).map(async ({ id }) => {
       const result = await gmail.users.messages.get({ userId: 'me', id, format: 'metadata', metadataHeaders: ['From', 'Subject', 'Date'] });
       const message = result.data;
@@ -317,13 +318,28 @@ async function bankMessages(row, db) {
   if (!allowed.length) fail('Agrega primero los remitentes de tus bancos para proteger tu privacidad.');
   const token = await getAccessToken(row);
   const messages = await fetchProviderMessages(row, token, allowed);
-  const processed = new Set(Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : []);
+  const processed = new Set((Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [])
+    .map((item) => typeof item === 'string' ? item : item?.id).filter(Boolean));
   const unprocessed = [];
   for (const message of messages) {
     if (processed.has(message.id) || await alreadyAnalyzedEmail(db, row, message.id)) continue;
     unprocessed.push(message);
   }
   return unprocessed;
+}
+
+function addProcessedMessage(row, messageId, now = new Date()) {
+  const cutoff = retentionCutoff(now, { days: DATA_RETENTION.emailProcessedDays });
+  const previous = Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [];
+  const byId = new Map();
+  for (const item of previous) {
+    const id = typeof item === 'string' ? item : item?.id;
+    if (!id || byId.has(id)) continue;
+    const processedAt = typeof item === 'string' ? row.updatedAt || now : item.processedAt || row.updatedAt || now;
+    if (new Date(processedAt) > cutoff) byId.set(id, { id, processedAt: new Date(processedAt).toISOString() });
+  }
+  byId.set(String(messageId), { id: String(messageId), processedAt: now.toISOString() });
+  row.mensajes_procesados = [...byId.values()].slice(-500);
 }
 
 export async function listBankMessages({ userId, provider, db }) {
@@ -357,8 +373,8 @@ export async function analyzeBankMessage({ userId, provider, messageId, db }) {
       displayMessage: readableEmail,
       displayRole: 'SISTEMA',
     });
-    const previous = Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [];
-    await row.update({ mensajes_procesados: [...new Set([...previous, messageId])], ultimo_analisis_at: new Date() });
+    addProcessedMessage(row, messageId);
+    await row.update({ mensajes_procesados: row.mensajes_procesados, ultimo_analisis_at: new Date() });
     return analysis;
   } finally {
     activeMailMessages.delete(key);
@@ -373,7 +389,7 @@ export async function processNewBankMessages({ row, db, limit = 5 }) {
     if (error.status === 429) return 0;
     throw error;
   });
-  if (!dailyRemaining) return { found: 0, processed: 0, proposals: 0, failed: 1, error: 'Vera alcanzó el límite de 10 avisos analizados en las últimas 24 horas.' };
+  if (!dailyRemaining) return { found: 0, processed: 0, proposals: 0, failed: 1, error: 'Vera alcanzó el límite de 30 avisos analizados en las últimas 24 horas.' };
   const messages = await bankMessages(row, db);
   if (!messages.length) return { found: 0, processed: 0, proposals: 0, failed: 0, error: null };
 
@@ -392,8 +408,7 @@ export async function processNewBankMessages({ row, db, limit = 5 }) {
       if (await alreadyAnalyzedEmail(db, row, message.id)) continue;
       const content = await fetchProviderMessageBody(row, accessToken, message.id);
       if (!senderAllowed(content.sender, row.remitentes_permitidos || [])) {
-        const current = Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [];
-        row.mensajes_procesados = [...new Set([...current, message.id])].slice(-500);
+        addProcessedMessage(row, message.id);
         await row.save();
         continue;
       }
@@ -410,8 +425,7 @@ export async function processNewBankMessages({ row, db, limit = 5 }) {
           displayRole: 'SISTEMA',
         });
       }
-      const current = Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [];
-      row.mensajes_procesados = [...new Set([...current, message.id])].slice(-500);
+      addProcessedMessage(row, message.id);
       row.ultimo_analisis_at = new Date();
       await row.save();
       processed += 1;
@@ -427,7 +441,7 @@ export async function processNewBankMessages({ row, db, limit = 5 }) {
   return { found: messages.length, processed, proposals, failed, error: safeError };
 }
 
-export async function scanAndProcessBankMessages({ userId, provider, db, limit = 5 }) {
+export async function scanAndProcessBankMessages({ userId, provider, db, limit = MAX_EMAIL_ANALYSES_PER_SCAN }) {
   const row = await integrationFor(userId, provider, db);
   return processNewBankMessages({ row, db, limit });
 }

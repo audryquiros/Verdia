@@ -1,7 +1,7 @@
 VERDIA — PAQUETE DE CONOCIMIENTO LEGAL Y DE PRODUCTO PARA RAG
-Versión: borrador 0.1
-Fecha de preparación: 2026-12-06
-Jurisdicción inicial analizada: Costa Rica
+Versión: paquete revisado 0.2
+Fecha de revisión: 2026-12-08
+Jurisdicciones de producto: Costa Rica y Panamá
 Idioma: español
 
 PROPÓSITO
@@ -10,18 +10,22 @@ Este paquete reúne contexto verificable de Verdia y borradores para preparar po
 DOCUMENTOS
 01-contexto-verdia.txt: descripción del producto y límites funcionales observados.
 02-marco-legal-costa-rica.txt: mapa inicial de fuentes oficiales y temas que deben revisarse.
-03-politica-privacidad-borrador.txt: borrador externo sujeto a completar y validar.
-04-terminos-condiciones-borrador.txt: borrador externo sujeto a completar y validar.
-05-consentimiento-derechos-y-cuenta.txt: flujo recomendado de consentimiento, acceso, rectificación, supresión y oposición.
-06-gobierno-de-datos-seguridad-retencion.txt: controles internos y decisiones pendientes.
-07-vera-ia-rag-y-fuentes.txt: reglas de Vera, fuentes, límites y privacidad en IA.
-08-matriz-pendientes-y-evidencias.txt: inventario de hechos no confirmados e implementación necesaria.
+03-politica-privacidad-borrador.txt: archivo histórico superado; no ingerir.
+04-terminos-condiciones-borrador.txt: archivo histórico superado; no ingerir.
+05-consentimiento-derechos-y-cuenta.txt: referencia histórica; revisar contra registro/versiones actuales antes de usar.
+06-gobierno-de-datos-seguridad-retencion.txt: referencia histórica; los plazos actuales están en 10.
+07-vera-ia-rag-y-fuentes.txt: referencia histórica; contrastar proveedor/campos con el código y 10/11.
+08-matriz-pendientes-y-evidencias.txt: fotografía de pendientes del 2026-12-06; no representa el estado actual.
+09-auditoria-gobernanza-verdia.txt: auditoría histórica del 2026-12-06; contrastar con 10 y el código vigente.
+10-revision-privacidad-terminos-2026-12-08.md: revisión interna actualizada, decisiones de producto y evidencias pendientes.
+11-aviso-privacidad-ver-0.2.md: aviso vigente en producto, sujeto a la verificación operativa indicada en el propio documento.
+12-terminos-v2.md: términos mostrados en el flujo de registro, versión 2026-12-08-v2.
 
 REGLAS DE INGESTA
 1. Mantener estos archivos separados por propósito; no indexar borradores como si fueran leyes.
 2. Etiquetar cada fragmento: FUENTE_OFICIAL, CONTEXTO_PRODUCTO, BORRADOR_POLITICA o CONTROL_INTERNO.
 3. Guardar versión, fecha de vigencia, jurisdicción, URL de fuente, propietario y estado (borrador/aprobado/retirado).
-4. Solo publicar documentos legales aprobados por la persona responsable; retirar versiones superadas.
+4. Usar 11 y 12 como fuentes de producto vigentes. Retirar del RAG los documentos 03 y 04 antiguos; la aprobación de producto no equivale a certificación legal.
 5. No ingerir datos personales reales, estados de cuenta, comprobantes, credenciales, secretos ni expedientes de usuarios en el corpus global.
 6. El RAG no reemplaza la lectura de la norma oficial. Si hay conflicto, prevalece la fuente oficial vigente y la revisión profesional.
 7. La respuesta de Vera debe explicar incertidumbre, citar fuente y fecha cuando responda sobre normas. No inferir obligaciones específicas de fragmentos incompletos.
@@ -30,4 +34,4 @@ DATOS QUE FALTAN ANTES DE PUBLICAR POLÍTICAS
 Razón social y cédula jurídica del responsable; domicilio y contacto de privacidad; contacto de soporte/reclamos; territorios de operación; edades admitidas; modelo de negocio y precio; proveedores y subencargados reales; regiones de almacenamiento/procesamiento; plazos de retención; procedimiento real de respaldo y eliminación; mecanismo definitivo de cuenta/derechos; alcance de correo conectado; licencia/condiciones del proveedor LLM; proceso de incidentes; fecha y responsable de aprobación.
 
 ESTADO
-Los documentos 03 y 04 son borradores con campos [PENDIENTE]. No deben mostrarse como política vigente ni usarse para afirmar cumplimiento hasta completar decisiones, implementarlas y obtener revisión legal local.
+La responsable de producto aprobó los territorios CR/PA, edad mínima de 18 años, nombre/contacto y matriz fija de retención. El Aviso 11 y los Términos 12 ya están enlazados en la interfaz; el registro conserva la versión del aviso, aceptación de términos y confirmación de mayoría de edad. No afirmar cumplimiento certificado ni retención externa hasta verificar proveedores y hosting.

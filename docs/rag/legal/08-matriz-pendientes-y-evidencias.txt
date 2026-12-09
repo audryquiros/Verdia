@@ -1,6 +1,6 @@
 MATRIZ DE DECISIONES, IMPLEMENTACIÓN Y EVIDENCIA LEGAL
-Estado: seguimiento interno
-Fecha: 2026-12-06
+Estado: fotografía de pendientes al 2026-12-06; no es el estado vigente.
+Fecha de fotografía: 2026-12-06. Usar revisión 10 para decisiones de privacidad y términos posteriores.
 
 DECISIONES DE NEGOCIO / RESPONSABLE
 [~] Decidido: Audry Quiros Chavarria será responsable y prestadora prevista, operando como persona física mientras Verdia no se constituya como empresa. Se recibieron correo y teléfono para contacto; confirmar su publicación. Domicilio general indicado: Puntarenas, Costa Rica; confirmar si se requiere detalle adicional. El identificador personal se conserva fuera del corpus RAG y debe verificarse con asesoría antes de decidir si se publica. Actualizar si se constituye una empresa.

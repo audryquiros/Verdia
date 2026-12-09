@@ -1,7 +1,7 @@
 CONSENTIMIENTO, DERECHOS DE TITULARES Y CIERRE DE CUENTA
 Clasificación: CONTROL_INTERNO / DISEÑO PROPUESTO
-Estado: propuesta técnica pendiente de implementación y revisión legal
-Decisiones de producto (2026-12-06): demo gratuita, disponible inicialmente en Costa Rica y Panamá; preferencia por edad mínima de 16 años con autorización de representante legal para 16–17, si es viable legal y operativamente en ambos países. Si no, el umbral de producto será 18 años. No admitir menores de 16. La decisión final depende de revisión jurídica y del mecanismo de verificación.
+Estado: referencia histórica del 2026-12-06; no refleja las decisiones actuales. Consultar aviso 11 y revisión 10.
+Decisiones vigentes de producto: demo gratuita en Costa Rica y Panamá; edad mínima de 18 años, confirmada durante registro; aceptación de términos y lectura del aviso se versionan en el registro.
 
 A. CONSENTIMIENTO Y AVISO
 Antes de recoger datos, presentar aviso claro en español con responsable, datos, finalidad, destinatarios/proveedores, carácter obligatorio u opcional, consecuencias, derechos y canal. Separar:

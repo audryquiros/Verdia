@@ -2,6 +2,7 @@ import {Outlet, useLocation} from 'react-router-dom';
 import {useState} from 'react';
 import Sidebar from '../Sidebar/Sidebar.jsx';
 import Topbar from '../Topbar/Topbar.jsx';
+import SecurityNotice from '../SecurityNotice/SecurityNotice.jsx';
 import { DashboardPeriodContext } from '../../context/DashboardPeriodContext.jsx';
 import './AppShell.css';
 
@@ -14,6 +15,7 @@ export default function AppShell(){
   return (
     <DashboardPeriodContext.Provider value={setDashboardPeriodControl}>
     <div className="shell">
+      <SecurityNotice />
       <Sidebar open={open} onClose={()=>setOpen(false)}/>
       <div className="shell-main">
         {isDashboard && <Topbar onMenu={()=>setOpen(true)} dashboardPeriod={dashboardPeriodControl}/>}

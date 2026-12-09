@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Bell, Camera, Check, KeyRound, LockKeyhole, Mail, Pencil, Save, X, Download, FileText, FileCode2,
-  ShieldCheck, UserRound, CalendarDays, Wallet, Info, SlidersHorizontal, BellRing, ArrowRight,
+  ShieldCheck, UserRound, CalendarDays, Wallet, Info, SlidersHorizontal, BellRing, ArrowRight, Link2,
 } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import { disconnectMail, getMailAuthorizationUrl, getMailConnections, processBankMessagesNow, saveMailSenders } from '../../services/mail.js';
-import { changeAccountPassword, downloadClosureReport, endSession, getAccountPreferences, getClosureReportData, getSession, requestAccountClosure, updateAccountPreferences, updateAccountProfile } from '../../services/auth.js';
+import { beginOAuthLink, changeAccountPassword, downloadClosureReport, endSession, getAccountPreferences, getClosureReportData, getOAuthIdentities, getSession, requestAccountClosure, updateAccountPreferences, updateAccountProfile } from '../../services/auth.js';
 import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
 import { renderClosureReportPdf } from './closureReportExport.js';
 import './Profile.css';
@@ -50,6 +50,11 @@ export default function Profile() {
   const [passwordDraft, setPasswordDraft] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [oauthIdentities, setOauthIdentities] = useState([]);
+  const [oauthIdentitiesLoading, setOauthIdentitiesLoading] = useState(false);
+  const [oauthLinkBusy, setOauthLinkBusy] = useState('');
+  const [oauthLinkError, setOauthLinkError] = useState('');
+  const [oauthLinkNotice, setOauthLinkNotice] = useState('');
   const [emailConnection, setEmailConnection] = useState(null);
   const [emailConnections, setEmailConnections] = useState([]);
   const [emailProvider, setEmailProvider] = useState('google');
@@ -71,16 +76,44 @@ export default function Profile() {
 
   useEffect(() => {
     if (searchParams.get('section') === 'emails') setActiveTab('emails');
+    if (searchParams.get('section') === 'security') setActiveTab('security');
     const result = searchParams.get('mail');
-    if (!result) return;
-    setActiveTab('emails');
-    setEmailModalOpen(true);
-    const provider = searchParams.get('provider') === 'outlook' ? 'outlook' : 'google';
-    setEmailProvider(provider);
-    if (result === 'connected') setEmailModalNotice(`${provider === 'outlook' ? 'Outlook' : 'Gmail'} quedó vinculado. Autoriza los remitentes bancarios que quieras revisar.`);
-    else setEmailConnectionError(searchParams.get('message') || `No se pudo vincular ${provider === 'outlook' ? 'Outlook' : 'Gmail'}.`);
-    setSearchParams({}, { replace: true });
+    const linkedProvider = searchParams.get('oauth_link');
+    const linkError = searchParams.get('oauth_link_error');
+    if (result) {
+      setActiveTab('emails');
+      setEmailModalOpen(true);
+      const provider = searchParams.get('provider') === 'outlook' ? 'outlook' : 'google';
+      setEmailProvider(provider);
+      if (result === 'connected') setEmailModalNotice(`${provider === 'outlook' ? 'Outlook' : 'Gmail'} quedó vinculado. Autoriza los remitentes bancarios que quieras revisar.`);
+      else setEmailConnectionError(searchParams.get('message') || `No se pudo vincular ${provider === 'outlook' ? 'Outlook' : 'Gmail'}.`);
+    }
+    if (linkedProvider) {
+      setActiveTab('security');
+      setOauthLinkNotice(`${linkedProvider === 'microsoft' ? 'Microsoft' : 'Google'} quedó vinculado para iniciar sesión.`);
+    }
+    if (linkError) {
+      setActiveTab('security');
+      const messages = {
+        cancelled: 'Cancelaste la vinculación. No se hicieron cambios.',
+        already_linked: 'Ese acceso de Google o Microsoft ya está vinculado a otra cuenta de Verdia o ya tienes otro acceso del mismo proveedor.',
+        account_unavailable: 'No se pudo vincular porque esta cuenta de Verdia no está disponible.',
+      };
+      setOauthLinkError(messages[linkError] || 'No se pudo vincular el acceso. Inténtalo de nuevo.');
+    }
+    if (result || linkedProvider || linkError) setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (activeTab !== 'security') return undefined;
+    let active = true;
+    setOauthIdentitiesLoading(true);
+    setOauthLinkError('');
+    getOAuthIdentities().then(({ identities = [] }) => { if (active) setOauthIdentities(identities); })
+      .catch((error) => { if (active) setOauthLinkError(error.message || 'No se pudieron consultar tus accesos vinculados.'); })
+      .finally(() => { if (active) setOauthIdentitiesLoading(false); });
+    return () => { active = false; };
+  }, [activeTab]);
 
   useEffect(() => {
     if (!closureStage) return undefined;
@@ -169,7 +202,7 @@ export default function Profile() {
       const result = await saveMailSenders(emailProvider, senders);
       setEmailConnection((current) => current ? { ...current, allowedSenders: result.allowedSenders } : current);
       setEmailConnections((current) => current.map((item) => item.provider === emailProvider ? { ...item, allowedSenders: result.allowedSenders } : item));
-      setEmailModalNotice('Remitentes guardados. Vera revisará automáticamente cada 15 minutos, hasta 3 avisos por ciclo y 10 al día.');
+      setEmailModalNotice('Remitentes guardados. Vera revisará automáticamente cada 15 minutos, hasta 10 avisos por ciclo y 30 al día.');
     } catch (error) { setEmailConnectionError(error.message || 'No se pudieron guardar los remitentes.'); }
     finally { setEmailBusy(false); }
   }
@@ -250,6 +283,14 @@ export default function Profile() {
     finally { setPasswordSaving(false); }
   }
 
+  async function linkOAuthProvider(provider) {
+    setOauthLinkBusy(provider);
+    setOauthLinkError('');
+    setOauthLinkNotice('');
+    try { await beginOAuthLink(provider); }
+    catch (error) { setOauthLinkError(error.message || 'No se pudo iniciar la vinculación.'); setOauthLinkBusy(''); }
+  }
+
   const emailVerified = Boolean(profileUser.email_verificado_at);
 
   async function handleDownloadClosureReport(format) {
@@ -293,6 +334,9 @@ export default function Profile() {
 
   return (
     <div className="profile-page">
+      <div className="profile-fireflies" aria-hidden="true">
+        <span /><span /><span /><span /><span /><span /><span /><span />
+      </div>
       <PageHeader />
       <main className="profile-content">
         <section className={`profile-card profile-card-${activeTab}`}>
@@ -363,16 +407,33 @@ export default function Profile() {
           {activeTab === 'security' && (
             <div className="profile-security-content">
               <div className="profile-security-banner"><span className="profile-security-banner-icon"><LockKeyhole size={30} /></span><div><strong>Tu seguridad es importante</strong><p>Estas son las medidas y principios que guían la protección de tu cuenta y tu información financiera.</p></div></div>
+              <section className="profile-login-methods" aria-labelledby="profile-login-methods-title">
+                <div className="profile-login-methods-heading"><span><Link2 size={20} /></span><div><h3 id="profile-login-methods-title">Métodos para iniciar sesión</h3><p>Vincula el proveedor que usas. Si ya tienes cuenta, primero entra con tu método actual.</p></div></div>
+                <div className="profile-login-method-list">
+                  {['google', 'microsoft'].map((provider) => {
+                    const identity = oauthIdentities.find((item) => item.provider === provider);
+                    const label = provider === 'google' ? 'Google' : 'Microsoft';
+                    return <div className="profile-login-method" key={provider}>
+                      <span className={`profile-login-provider-mark profile-login-provider-${provider}`}>{provider === 'google' ? 'G' : <MicrosoftMark />}</span>
+                      <div className="profile-login-method-copy"><strong>{label}</strong><small>{oauthIdentitiesLoading ? 'Consultando estado…' : identity ? identity.email : 'Todavía no vinculado'}</small></div>
+                      {identity ? <span className="profile-login-linked"><Check size={15} /> Vinculado</span> : <button type="button" className="profile-secondary profile-login-link-button" disabled={oauthIdentitiesLoading || Boolean(oauthLinkBusy)} onClick={() => linkOAuthProvider(provider)}>{oauthLinkBusy === provider ? 'Abriendo…' : `Vincular ${label}`}</button>}
+                    </div>;
+                  })}
+                </div>
+                <p className="profile-login-method-help">La vinculación se confirma al iniciar sesión con el proveedor. No cambia tu correo de Verdia ni comparte tu contraseña.</p>
+                {oauthLinkError && <p className="profile-login-method-message profile-login-method-error" role="alert">{oauthLinkError}</p>}
+                {oauthLinkNotice && <p className="profile-login-method-message" role="status">{oauthLinkNotice}</p>}
+              </section>
               <div className="profile-security-grid">
                 <article className="profile-security-item"><span><KeyRound size={21} /></span><div><h3>Acceso a tu cuenta</h3><p>El acceso se gestiona mediante el inicio de sesión de Verdia. Nunca reutilices contraseñas bancarias.</p><small><Check size={13} /> Acceso mediante cuenta Verdia</small></div></article>
                 <article className="profile-security-item"><span><ShieldCheck size={21} /></span><div><h3>Protección de datos</h3><p>La información financiera debe tratarse como sensible y utilizarse solo para las funciones autorizadas.</p><small><Check size={13} /> Privacidad como principio</small></div></article>
               </div>
               <form className="profile-password-form" onSubmit={handlePasswordChange}>
-                <div><h3>Cambiar contraseña</h3><p>Usa una contraseña nueva de al menos 8 caracteres. Las demás sesiones se cerrarán al guardarla.</p></div>
+                <div><h3>Cambiar contraseña</h3><p>Usa 12 caracteres o más, con mayúscula, minúscula, número y carácter especial. Las demás sesiones se cerrarán al guardarla.</p></div>
                 <label>Contraseña actual<input type="password" autoComplete="current-password" required value={passwordDraft.currentPassword} onChange={(event) => setPasswordDraft((current) => ({ ...current, currentPassword: event.target.value }))}/></label>
                 <div className="profile-password-fields">
-                  <label>Nueva contraseña<input type="password" autoComplete="new-password" minLength={8} required value={passwordDraft.newPassword} onChange={(event) => setPasswordDraft((current) => ({ ...current, newPassword: event.target.value }))}/></label>
-                  <label>Confirmar contraseña<input type="password" autoComplete="new-password" minLength={8} required value={passwordDraft.confirmPassword} onChange={(event) => setPasswordDraft((current) => ({ ...current, confirmPassword: event.target.value }))}/></label>
+                  <label>Nueva contraseña<input type="password" autoComplete="new-password" minLength={12} required value={passwordDraft.newPassword} onChange={(event) => setPasswordDraft((current) => ({ ...current, newPassword: event.target.value }))}/></label>
+                  <label>Confirmar contraseña<input type="password" autoComplete="new-password" minLength={12} required value={passwordDraft.confirmPassword} onChange={(event) => setPasswordDraft((current) => ({ ...current, confirmPassword: event.target.value }))}/></label>
                 </div>
                 {notice && activeTab === 'security' && <p className="profile-action-notice" role="status">{notice}</p>}
                 <div className="profile-edit-actions"><button type="submit" className="profile-primary" disabled={passwordSaving}>{passwordSaving ? 'Actualizando…' : <><KeyRound size={15}/> Actualizar contraseña</>}</button></div>
@@ -414,7 +475,7 @@ export default function Profile() {
                 <label className="profile-mail-label" htmlFor="profile-mail-senders">Remitentes bancarios autorizados</label>
                 <textarea id="profile-mail-senders" className="profile-mail-senders" rows="5" value={emailSendersDraft} onChange={(event) => setEmailSendersDraft(event.target.value)} placeholder={'avisos@banco.cr\n@banco.cr'} disabled={emailBusy}/>
                 <small className="profile-mail-help">Uno por línea, máximo 30. Puedes escribir un correo o un dominio como @banco.cr.</small>
-                <p className="profile-mail-schedule">Al guardar, Vera revisará cada 15 minutos los avisos de Recibidos de los últimos 30 días: hasta 3 por ciclo y 10 al día. Los movimientos solo se registran si tú confirmas una propuesta.</p>
+                <p className="profile-mail-schedule">Al guardar, Vera revisará cada 15 minutos los avisos de Recibidos de los últimos 30 días: hasta 10 por ciclo y 30 al día. Los movimientos solo se registran si tú confirmas una propuesta.</p>
                 {emailConnectionError && <p className="profile-mail-error" role="alert">{emailConnectionError}</p>}
                 {emailModalNotice && <div className="profile-mail-notice" role="status"><span>{emailModalNotice}</span>{emailProposalCount > 0 && <button type="button" className="profile-mail-notice-action" onClick={() => { setEmailModalOpen(false); navigate('/vera?view=proposals'); }}>Ir a propuestas <ArrowRight size={15}/></button>}</div>}
                 <div className="profile-mail-actions"><button type="button" className="profile-secondary" disabled={emailBusy || !(emailConnection.allowedSenders || []).length} onClick={processEmailNow}>{emailBusy ? 'Revisando…' : 'Revisar ahora'}</button><button type="button" className="profile-primary" disabled={emailBusy} onClick={saveEmailSenders}>{emailBusy ? 'Guardando…' : 'Guardar remitentes'}</button></div>
@@ -513,4 +574,8 @@ function tabDescription(id) {
   if (id === 'security') return 'Consulta cómo se protege el acceso y la información de tu cuenta.';
   if (id === 'notifications') return 'Personaliza los avisos relacionados con tu actividad financiera.';
   return 'Consulta tu información y los datos generales de tu cuenta.';
+}
+
+function MicrosoftMark() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="#F25022" d="M2 2h9v9H2z"/><path fill="#7FBA00" d="M13 2h9v9h-9z"/><path fill="#00A4EF" d="M2 13h9v9H2z"/><path fill="#FFB900" d="M13 13h9v9h-9z"/></svg>;
 }

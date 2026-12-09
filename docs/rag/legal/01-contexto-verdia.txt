@@ -1,6 +1,6 @@
 VERDIA — CONTEXTO DEL PRODUCTO PARA EL RAG
 Clasificación: CONTEXTO_PRODUCTO
-Fecha verificada en repositorio: 2026-12-06
+Fecha verificada en repositorio: 2026-12-08
 
 QUÉ ES
 Verdia es una aplicación de organización financiera personal. La interfaz permite organizar cuentas y monedas, movimientos, presupuestos, tarjetas, deudas, metas de ahorro y pagos de servicios. El usuario revisa información financiera organizada y puede interactuar con Vera, una asistente que ayuda a analizar información y formular propuestas.
@@ -16,8 +16,10 @@ FUENTES Y SERVICIOS OBSERVADOS
 - RAG: Google Drive de origen; extracción de texto; metadatos, versiones y fragmentos en MySQL; búsqueda Full-Text de MySQL según README del backend.
 - Google Cloud se menciona como infraestructura RAG en el README del backend; confirmar qué servicio está desplegado y si realmente procesa datos de usuarios.
 - El tipo de cambio USD/CRC se consulta desde una API pública del Ministerio de Hacienda; el backend documenta caché en memoria de una hora y timeout de siete segundos. La tasa se presenta como referencia y no modifica saldos.
-- Integración de correo: la interfaz describe análisis de mensajes para detectar movimientos, pero deben confirmarse permisos OAuth, proveedor, scopes, almacenamiento, procesamiento y estado real de la integración.
-- LLM: proveedor configurable; el repositorio indica que puede no estar configurado. No afirmar proveedor, retención ni ubicación hasta verificarlos.
+- Integración de correo: hay código para Gmail y Outlook/Microsoft Graph. Gmail solicita `gmail.readonly` y `userinfo.email`; Microsoft solicita `Mail.Read` y perfil básico. El código busca mensajes recientes de remitentes autorizados y puede enviar el cuerpo a Vera para analizarlo. La configuración activa y contratos deben confirmarse en producción.
+- LLM: el código requiere `GROQ_API_KEY` en producción y los agentes documentan envío de consulta, hasta ocho mensajes previos y contexto de la función seleccionada. No afirmar región o retención externa hasta verificarlas.
+- Edad mínima: la decisión de producto es 18 años. Registro y OAuth de nuevos usuarios requieren confirmación de mayoría de edad; no se almacena fecha de nacimiento.
+- Retención: consultar la matriz fija aprobada en `10-revision-privacidad-terminos-2026-12-08.md`. La purga diaria de la aplicación no controla backups de infraestructura.
 
 CONTROLES DE PRODUCTO DOCUMENTADOS
 - Vera propone; una operación financiera requiere confirmación del usuario.

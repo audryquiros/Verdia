@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { randomUUID } from 'node:crypto';
+import { validateConfirmedMovementDate } from '../utils/financeCalculations.js';
 
 const CATEGORY_COLORS = {
   'Alimentación': '#D96845', Servicios: '#D49A24', Transporte: '#7658C7',
@@ -75,6 +76,10 @@ async function ensureCategory(db, spaceId, name, kind, transaction) {
 }
 
 export async function replaceFinanceState({ userId, data, db, transaction }) {
+  for (const movement of data?.movements || []) {
+    const validation = validateConfirmedMovementDate(movement);
+    if (!validation.valid) throw Object.assign(new Error(validation.message), { status: 400 });
+  }
   const workspace = await findOrCreateWorkspace(userId, db, transaction, data?.settings?.baseCurrency || 'CRC');
   await workspace.update({ moneda_principal: data?.settings?.baseCurrency || 'CRC' }, { transaction });
   const spaceId = workspace.id;

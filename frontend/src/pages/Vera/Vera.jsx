@@ -28,6 +28,11 @@ function getVeraImage(status) {
   return VERA_IMAGES[status] || VERA_IMAGES.ready;
 }
 
+function getSystemToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
 const examples = [
   '¿Cuánto gasté este mes?',
   '¿En qué estoy gastando más?',
@@ -46,6 +51,8 @@ function MovementProposalCard({ proposal, options, onResolved }) {
   const eligibleCategories = (options?.categories || []).filter((category) => category.tipo === (proposal.kind === 'income' ? 'INGRESO' : 'GASTO'));
   const isTransfer = proposal.kind === 'transfer';
   const pending = proposal.status === 'PENDIENTE';
+  const today = getSystemToday();
+  const futureDate = Boolean(date && date > today);
   const amount = new Intl.NumberFormat('es-CR', { style: 'currency', currency: proposal.currency }).format(proposal.amount);
 
   useEffect(() => {
@@ -126,7 +133,7 @@ function MovementProposalCard({ proposal, options, onResolved }) {
                 <CustomSelect value={destinationAccountId} options={eligibleAccounts.filter((item) => String(item.id) !== originAccountId).map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setDestinationAccountId} ariaLabel="Cuenta de destino de la transferencia" portalMenu />
                 {proposal.transfer?.destinationAccountHint && <small>El aviso menciona: {proposal.transfer.destinationAccountHint}</small>}
               </label>
-              <label>Fecha<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+              <label>Fecha<input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} /></label>
             </div>
           ) : <p className="vera-proposal-detail">Necesitas dos cuentas activas en {proposal.currency} para confirmar esta transferencia.</p>) : eligibleAccounts.length > 0 && eligibleCategories.length > 0 ? (
             <div className="vera-proposal-fields">
@@ -137,13 +144,14 @@ function MovementProposalCard({ proposal, options, onResolved }) {
                 <CustomSelect value={categoryId} options={eligibleCategories.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setCategoryId} ariaLabel="Categoría del movimiento" portalMenu />
               </label>
               <label>Fecha
-                <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+                <input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} />
               </label>
             </div>
           ) : <p className="vera-proposal-detail">Agrega una cuenta y una categoría de esta moneda para confirmar.</p>}
+          {futureDate && <p className="vera-proposal-error">La fecha no puede ser posterior a hoy. Corrígela para confirmar el movimiento.</p>}
           {error && <p className="vera-proposal-error">{error}</p>}
           <div className="vera-actions">
-            <button className="btn btn-primary" type="button" disabled={saving || !date || (isTransfer ? !originAccountId || !destinationAccountId || originAccountId === destinationAccountId : !accountId || !categoryId)} onClick={confirm}>
+            <button className="btn btn-primary" type="button" disabled={saving || !date || futureDate || (isTransfer ? !originAccountId || !destinationAccountId || originAccountId === destinationAccountId : !accountId || !categoryId)} onClick={confirm}>
               {saving ? 'Guardando…' : 'Confirmar movimiento'}
             </button>
             <button className="btn btn-outline" type="button" disabled={saving} onClick={reject}>Descartar</button>
@@ -319,7 +327,7 @@ export default function Vera() {
         if (found) setEmailScanNotice(`Encontré ${found} aviso${found === 1 ? '' : 's'}; revisé ${reviewed} y preparé ${created} propuesta${created === 1 ? '' : 's'}.`);
         setEmailScanError(errors.join(' '));
       } else if (found === 0) setEmailScanNotice('No encontré avisos nuevos de tus remitentes autorizados en los últimos 30 días. La búsqueda incluye correos archivados, pero no Spam ni Papelera.');
-      else if (reviewed < found || failed > 0) setEmailScanNotice(`Encontré ${found} aviso${found === 1 ? '' : 's'}; revisé ${reviewed} y preparé ${created} propuesta${created === 1 ? '' : 's'}. Vera revisa hasta 3 avisos por intento y 10 cada 24 horas; puedes volver a pulsar el botón.`);
+      else if (reviewed < found || failed > 0) setEmailScanNotice(`Encontré ${found} aviso${found === 1 ? '' : 's'}; revisé ${reviewed} y preparé ${created} propuesta${created === 1 ? '' : 's'}. Vera revisa hasta 10 avisos por intento y 30 cada 24 horas; puedes volver a pulsar el botón.`);
       else setEmailScanNotice(`Encontré y revisé ${reviewed} aviso${reviewed === 1 ? '' : 's'}; preparé ${created} propuesta${created === 1 ? '' : 's'}.`);
     } catch (err) {
       setEmailScanError(err.message || 'No se pudo revisar el correo. Inténtalo de nuevo.');

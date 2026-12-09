@@ -1,4 +1,6 @@
 .admin-shell{min-height:100vh;background:var(--cream)}
 .admin-shell-main{margin-left:252px;min-height:100vh}
 .admin-content{padding:28px 30px 48px;max-width:1540px;margin:0 auto}
+.admin-content:has(.admin-dashboard-page){padding-top:16px}
 @media(max-width:850px){.admin-shell-main{margin-left:0}.admin-content{padding:20px 16px 40px}}
+@media(max-width:850px){.admin-content:has(.admin-dashboard-page){padding-top:12px}}

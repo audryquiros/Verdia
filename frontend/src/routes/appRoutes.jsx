@@ -2,6 +2,9 @@ import { useRoutes } from 'react-router-dom';
 import Landing from '../pages/Landing/Landing.jsx';
 import Login from '../pages/Login/Login.jsx';
 import Register from '../pages/Register/Register.jsx';
+import AuthCallback from '../pages/AuthCallback/AuthCallback.jsx';
+import AdminInvitationAccept from '../pages/AdminInvitationAccept/AdminInvitationAccept.jsx';
+import PrivacyNotice from '../pages/PrivacyNotice/PrivacyNotice.jsx';
 import ErrorPage from '../pages/ErrorPage/ErrorPage.jsx';
 import { privateRoutes } from './privateRoutes.jsx';
 
@@ -9,6 +12,9 @@ const routes = [
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
   { path: '/registro', element: <Register /> },
+  { path: '/privacidad', element: <PrivacyNotice /> },
+  { path: '/auth/callback', element: <AuthCallback /> },
+  { path: '/admin/invitacion/:token', element: <AdminInvitationAccept /> },
   { path: '/401', element: <ErrorPage status={401} /> },
   { path: '/403', element: <ErrorPage status={403} /> },
   { path: '/404', element: <ErrorPage status={404} /> },

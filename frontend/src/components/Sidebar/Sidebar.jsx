@@ -1,9 +1,11 @@
 import { NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { Home, ArrowLeftRight, Wallet, WalletCards, CreditCard, HandCoins, Target, ReceiptText, BarChart3, Bot, X, RefreshCw } from 'lucide-react';
+import { Home, ArrowLeftRight, Wallet, WalletCards, CreditCard, HandCoins, Target, ReceiptText, BarChart3, Bot, X, RefreshCw, Shield } from 'lucide-react';
 import sidebarLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
 import { api } from '../../services/api.js';
-import { getSession } from '../../services/auth.js';
+import { getSession, setWorkspaceMode } from '../../services/auth.js';
+import { useNavigate } from 'react-router-dom';
+import { adminHomePath, isAdminRole } from '../../utils/adminPermissions.js';
 import './Sidebar.css';
 
 const items = [
@@ -20,6 +22,9 @@ const items = [
 ];
 
 export default function Sidebar({ open, onClose }) {
+  const navigate = useNavigate();
+  const user = getSession()?.user;
+  const canReturnToCrm = isAdminRole(user?.rol);
   const navRef = useRef(null);
   const [exchangeRate, setExchangeRate] = useState(null);
   const [rateLoading, setRateLoading] = useState(true);
@@ -93,6 +98,9 @@ export default function Sidebar({ open, onClose }) {
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <div className="sidebar-vine" aria-hidden="true" />
+      <div className="sidebar-fireflies" aria-hidden="true">
+        <span /><span /><span /><span /><span /><span />
+      </div>
       <div className="sidebar-head">
         <img className="sidebar-logo" src={sidebarLogo} alt="Verdia" />
         <button className="mobile-close" onClick={onClose} aria-label="Cerrar menú"><X size={19} /></button>
@@ -105,6 +113,10 @@ export default function Sidebar({ open, onClose }) {
           </NavLink>
         ))}
       </nav>
+      {canReturnToCrm && <button className="sidebar-workspace-switch" type="button" onClick={() => { setWorkspaceMode('admin'); onClose?.(); navigate(adminHomePath(user.rol), { replace: true }); }} aria-label="Volver al espacio administrativo del CRM">
+        <Shield size={18} />
+        <span><strong>Volver al CRM</strong><small>Espacio administrativo</small></span>
+      </button>}
       <section className="sidebar-rate-card" aria-label="Tipo de cambio del dólar">
         <div className="sidebar-rate-title">
           <strong>Dólar · USD/CRC</strong>

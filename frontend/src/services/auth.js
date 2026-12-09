@@ -1,9 +1,53 @@
 import { api } from './api.js';
 import { saveSettingsPreferences } from '../utils/settingsPreferences.js';
+import { isAdminRole } from '../utils/adminPermissions.js';
 const SESSION_KEY = 'verdia_session';
+const WORKSPACE_MODE_PREFIX = 'verdia_workspace_mode.';
 function saveSession(data) { localStorage.setItem(SESSION_KEY, JSON.stringify(data)); return data; }
 function saveAuthenticatedSession(data) { if (data?.user?.preferencias) saveSettingsPreferences(data.user.preferencias); return saveSession(data); }
+export async function beginOAuth(provider, { termsVersion, adultConfirmed = false, privacyNoticeVersion } = {}) {
+  if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
+  const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+  const params = new URLSearchParams();
+  if (termsVersion) params.set('termsVersion', termsVersion);
+  if (adultConfirmed) params.set('adultConfirmed', 'true');
+  if (privacyNoticeVersion) params.set('privacyNoticeVersion', privacyNoticeVersion);
+  const query = params.size ? `?${params.toString()}` : '';
+  window.location.assign(`${apiBase}/auth/oauth/${provider}${query}`);
+}
+export async function beginOAuthLink(provider) {
+  if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
+  const session = getSession();
+  if (!session?.token) throw new Error('Inicia sesión con tu método actual antes de vincular este acceso.');
+  const { url } = await api.post(`/auth/oauth/${provider}/link`, {}, { token: session.token, credentials: 'include' });
+  window.location.assign(url);
+}
+export async function getOAuthIdentities() {
+  const session = getSession();
+  if (!session?.token) throw new Error('Inicia sesión para consultar tus accesos vinculados.');
+  return api.get('/auth/oauth/identities', { token: session.token });
+}
+export async function completeOAuthSession() {
+  return saveAuthenticatedSession(await api.post('/auth/oauth/session', {}, { credentials: 'include' }));
+}
 export async function login(email, password) { return saveAuthenticatedSession(await api.post('/auth/login', { email, password })); }
+export async function downloadPermanentBanReport(email, password) {
+  const blob = await api.post('/auth/permanent-ban-report', { email, password }, { responseType: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'verdia-actividad-ultimos-3-meses.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+export function dismissSecurityNotice() {
+  const session = getSession();
+  if (!session?.securityNotice) return;
+  delete session.securityNotice;
+  saveSession(session);
+}
 export async function restoreClosedAccount(email, password) { return saveAuthenticatedSession(await api.post('/account/restore', { email, password })); }
 export async function getClosureReportData() {
   const session = getSession();
@@ -29,7 +73,9 @@ export async function requestAccountClosure(confirmationText) {
   if (!session?.token) throw new Error('Inicia sesión para solicitar el cierre.');
   return api.post('/account/closure', { confirmationText }, { token: session.token });
 }
-export async function register({ email, password, nombre, apellido }) { return api.post('/auth/register', { email, password, nombre, apellido }); }
+export async function register({ email, password, nombre, apellido, termsAccepted, termsVersion, privacyNoticeVersion, adultConfirmed }) { return api.post('/auth/register', { email, password, nombre, apellido, termsAccepted, termsVersion, privacyNoticeVersion, adultConfirmed }); }
+export async function getAdminInvitation(token) { return api.get(`/auth/admin-invitations/${encodeURIComponent(token)}`); }
+export async function acceptAdminInvitation(token, payload) { return saveAuthenticatedSession(await api.post(`/auth/admin-invitations/${encodeURIComponent(token)}/accept`, payload)); }
 export async function logout() { const session = getSession(); try { if (session?.token) await api.post('/auth/logout', {}, { token: session.token }); } finally { endSession(); } }
 export async function getCurrentUser() { const session = getSession(); if (!session?.token) return null; try { return (await api.get('/auth/me', { token: session.token })).user; } catch { endSession(); return null; } }
 export async function getAccountPreferences() { const session = getSession(); if (!session?.token) throw new Error('Inicia sesión para consultar tus preferencias.'); return api.get('/account/preferences', { token: session.token }); }
@@ -37,6 +83,40 @@ export async function updateAccountPreferences(preferences) { const session = ge
 export async function updateAccountProfile(profile) { const session = getSession(); if (!session?.token) throw new Error('Inicia sesión para editar tu perfil.'); const result = await api.patch('/account/profile', profile, { token: session.token }); updateSessionUser(result.user); return result.user; }
 export async function changeAccountPassword(currentPassword, newPassword) { const session = getSession(); if (!session?.token) throw new Error('Inicia sesión para cambiar tu contraseña.'); return api.post('/account/password', { currentPassword, newPassword }, { token: session.token }); }
 export function updateSessionUser(user) { const session = getSession(); if (!session?.token) return; saveSession({ ...session, user: { ...session.user, ...user } }); window.dispatchEvent(new Event('verdia:session-updated')); }
-export function endSession() { localStorage.removeItem(SESSION_KEY); }
+function workspaceModeKey(session = getSession()) { return `${WORKSPACE_MODE_PREFIX}${session?.user?.id || 'current'}`; }
+export function getWorkspaceMode() {
+  const session = getSession();
+  if (!isAdminRole(session?.user?.rol)) return 'user';
+  return globalThis.sessionStorage?.getItem(workspaceModeKey(session)) === 'user' ? 'user' : 'admin';
+}
+export function setWorkspaceMode(mode) {
+  const session = getSession();
+  if (!isAdminRole(session?.user?.rol)) return 'user';
+  const next = mode === 'user' ? 'user' : 'admin';
+  globalThis.sessionStorage?.setItem(workspaceModeKey(session), next);
+  globalThis.window?.dispatchEvent(new Event('verdia:workspace-mode-updated'));
+  return next;
+}
+export function endSession() {
+  let session = null;
+  try {
+    const stored = localStorage.getItem(SESSION_KEY);
+    session = stored ? JSON.parse(stored) : null;
+    globalThis.sessionStorage?.removeItem(workspaceModeKey(session));
+  } catch {
+    // Una sesión dañada no debe impedir que se pueda cerrar y limpiar.
+  }
+  const userId = session?.user?.id;
+  if (userId != null) {
+    localStorage.removeItem(`verdia.frontend.finance.v2.user.${String(userId)}`);
+    localStorage.removeItem(`verdia.frontend.finance.pending.v1.${String(userId)}`);
+    if (localStorage.getItem('verdia.frontend.finance.v2.owner') === String(userId)) {
+      localStorage.removeItem('verdia.frontend.finance.v2');
+      localStorage.removeItem('verdia.frontend.finance.v2.owner');
+      localStorage.removeItem('verdia.frontend.finance.v1');
+    }
+  }
+  localStorage.removeItem(SESSION_KEY);
+}
 export function getSession() { try { const value = localStorage.getItem(SESSION_KEY); return value ? JSON.parse(value) : null; } catch { endSession(); return null; } }
 export function isAuthenticated() { return Boolean(getSession()?.token); }

@@ -1,6 +1,6 @@
 GOBIERNO DE VERA, IA Y RAG
 Clasificación: CONTEXTO_PRODUCTO + CONTROL_INTERNO
-Estado: reglas objetivo; contraste de código local realizado el 2026-12-06; verificar despliegue antes de afirmar el estado en documentos públicos
+Estado: fotografía histórica del 2026-12-06. Contrastar con `backend/src/services/agents/README.md`, la revisión 10 y el aviso 11 antes de responder sobre proveedores o datos transmitidos.
 
 1. PROPÓSITO
 Vera apoya a organizar, explicar y revisar información financiera que la persona decide registrar o consultar. No es una persona, entidad financiera ni profesional que sustituya asesoría legal, contable o financiera.

@@ -1,5 +1,27 @@
 const money = (value) => Number(value || 0);
 
+export function getSystemToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+export function isFutureSystemDate(value) {
+  const date = typeof value === 'string' ? value.slice(0, 10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date > getSystemToday();
+}
+
+export function validateConfirmedMovementDate(movement) {
+  if (movement?.status !== 'confirmed') return { valid: true };
+  const date = typeof movement.date === 'string' ? movement.date.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { valid: false, message: 'La fecha del movimiento no es válida.' };
+  const parsed = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return { valid: false, message: 'La fecha del movimiento no es válida.' };
+  }
+  if (isFutureSystemDate(date)) return { valid: false, message: 'La fecha del movimiento no puede ser posterior a hoy.' };
+  return { valid: true };
+}
+
 export function getFinancePeriodKey(date = new Date()) {
   const value = date instanceof Date ? date : new Date(`${date}T12:00:00`);
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}`;
@@ -77,6 +99,8 @@ export function calculateDebtRemaining(debt, movements = []) {
 }
 
 export function validateGoalMovement(data, movement, excludeMovementId = null) {
+  const dateValidation = validateConfirmedMovementDate(movement);
+  if (!dateValidation.valid) return dateValidation;
   const isInitialContribution = movement?.type === 'goal_initial_contribution';
   if (!['goal_contribution', 'goal_withdrawal'].includes(movement?.type) && !isInitialContribution) {
     return { valid: true };

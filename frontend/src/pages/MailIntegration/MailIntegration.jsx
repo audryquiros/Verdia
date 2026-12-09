@@ -137,7 +137,7 @@ export default function MailIntegration() {
       const connection = connectionByProvider.get(provider.id);
       const found = messages[provider.id] || [];
       return <SectionCard key={provider.id} title={`Remitentes bancarios · ${provider.title}`} subtitle="Solo se buscarán mensajes de estas direcciones o dominios. Añade aquí los remitentes que aparecen en los avisos de tu banco.">
-        <div className="mail-auto-scan-note"><RefreshCw size={18}/><p>Al guardar estos remitentes, Verdia revisará automáticamente cada 15 minutos los avisos recibidos en los últimos 30 días (hasta 3 por ciclo y 10 al día). Vera preparará propuestas para que las aceptes o descartes; no se registrará ningún movimiento sin tu confirmación.</p></div>
+        <div className="mail-auto-scan-note"><RefreshCw size={18}/><p>Al guardar estos remitentes, Verdia revisará automáticamente cada 15 minutos los avisos recibidos en los últimos 30 días (hasta 10 por ciclo y 30 al día). Vera preparará propuestas para que las aceptes o descartes; no se registrará ningún movimiento sin tu confirmación.</p></div>
         <label className="mail-senders-label" htmlFor={`senders-${provider.id}`}>Remitentes autorizados</label>
         <textarea id={`senders-${provider.id}`} className="mail-senders-input" rows="3" value={sendersDraft[provider.id] || ''} onChange={(event) => { setSendersDraft((current) => ({ ...current, [provider.id]: event.target.value })); setSendersFeedback(null); }} placeholder={'avisos@banco.cr\n@banco.com'} />
         <p className="mail-field-help">Uno por línea, máximo 30. Puedes usar correos o dominios como @banco.cr.</p>
