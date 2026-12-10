@@ -88,9 +88,9 @@ module.exports = {
     const placeholders = designs.map(() => '?').join(', ');
     await queryInterface.sequelize.query(
       `UPDATE catalogo_tarjetas
-       SET activa = 0
+       SET activa = ?
        WHERE codigo NOT IN (${placeholders})`,
-      { replacements: designs.map((design) => design.codigo) },
+      { replacements: [false, ...designs.map((design) => design.codigo)] },
     );
   },
 

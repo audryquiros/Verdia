@@ -26,8 +26,8 @@ module.exports = {
       const [rows] = await queryInterface.sequelize.query('SELECT id FROM catalogo_tarjetas WHERE codigo = ?', { replacements: [codigo] });
       if (rows.length) {
         await queryInterface.sequelize.query(
-          'UPDATE catalogo_tarjetas SET banco=?, marca=?, tipo=?, nombre=?, categoria=?, moneda=?, imagen_url=?, activa=1 WHERE codigo=?',
-          { replacements: [banco, marca, tipo, nombre, categoria, moneda, imagen_url, codigo] },
+          'UPDATE catalogo_tarjetas SET banco=?, marca=?, tipo=?, nombre=?, categoria=?, moneda=?, imagen_url=?, activa=? WHERE codigo=?',
+          { replacements: [banco, marca, tipo, nombre, categoria, moneda, imagen_url, true, codigo] },
         );
       } else {
         await queryInterface.bulkInsert('catalogo_tarjetas', [{ codigo, banco, marca, tipo, nombre, categoria, moneda, imagen_url, activa: true, created_at: new Date(), updated_at: new Date() }]);
@@ -36,8 +36,8 @@ module.exports = {
 
     // Deja fuera los antiguos registros que mezclaban marca y diseño; los conservamos solo si ya están usados.
     await queryInterface.sequelize.query(
-      `UPDATE catalogo_tarjetas SET activa=0 WHERE codigo NOT IN (${designs.map(() => '?').join(',')})`,
-      { replacements: designs.map((d) => d[0]) },
+      `UPDATE catalogo_tarjetas SET activa=? WHERE codigo NOT IN (${designs.map(() => '?').join(',')})`,
+      { replacements: [false, ...designs.map((d) => d[0])] },
     );
   },
 
