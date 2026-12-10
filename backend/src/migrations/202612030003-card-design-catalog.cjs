@@ -7,7 +7,6 @@ module.exports = {
       await queryInterface.addColumn('catalogo_tarjetas', 'estilo', {
         type: Sequelize.STRING(60),
         allowNull: true,
-        after: 'nombre',
       });
     }
 

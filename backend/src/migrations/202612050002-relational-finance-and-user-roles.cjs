@@ -38,7 +38,7 @@ module.exports = {
     await addColumn(queryInterface, 'tarjetas', 'moneda', { type: Sequelize.CHAR(3), allowNull: false, defaultValue: 'CRC' });
     await addColumn(queryInterface, 'tarjetas', 'pago_minimo', { type: Sequelize.DECIMAL(19, 4), allowNull: false, defaultValue: 0 });
     await addColumn(queryInterface, 'tarjetas', 'saldo_inicial', { type: Sequelize.DECIMAL(19, 4), allowNull: false, defaultValue: 0 });
-    await addColumn(queryInterface, 'tarjetas', 'vencimiento_mes', { type: Sequelize.TINYINT, allowNull: true });
+    await addColumn(queryInterface, 'tarjetas', 'vencimiento_mes', { type: Sequelize.SMALLINT, allowNull: true });
     await addColumn(queryInterface, 'tarjetas', 'vencimiento_anio', { type: Sequelize.SMALLINT, allowNull: true });
     await addColumn(queryInterface, 'tarjetas', 'catalogo_codigo', { type: Sequelize.STRING(120), allowNull: true });
     await addColumn(queryInterface, 'tarjetas', 'datos_adicionales', { type: Sequelize.JSON, allowNull: true });

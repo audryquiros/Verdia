@@ -13,7 +13,7 @@ module.exports = {
       await queryInterface.createTable('respaldos_cierre_cuenta', {
         id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
         usuario_id: { type: Sequelize.BIGINT, allowNull: false, unique: true },
-        backup_cifrado: { type: Sequelize.BLOB('long'), allowNull: false },
+        backup_cifrado: { type: Sequelize.BLOB, allowNull: false },
         iv: { type: Sequelize.STRING(24), allowNull: false },
         auth_tag: { type: Sequelize.STRING(32), allowNull: false },
         expira_at: { type: Sequelize.DATE, allowNull: false },

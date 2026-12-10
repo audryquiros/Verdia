@@ -8,7 +8,6 @@ module.exports = {
         type: Sequelize.STRING(120),
         allowNull: false,
         defaultValue: 'Otro',
-        after: 'cuenta_id',
       });
     }
 

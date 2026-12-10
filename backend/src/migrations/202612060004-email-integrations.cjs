@@ -9,7 +9,7 @@ module.exports = {
       usuario_id: { type: Sequelize.BIGINT, allowNull: false, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'CASCADE' },
       proveedor: { type: Sequelize.ENUM('GMAIL', 'OUTLOOK'), allowNull: false },
       correo: { type: Sequelize.STRING(255), allowNull: false },
-      tokens_cifrados: { type: Sequelize.BLOB('long'), allowNull: false },
+      tokens_cifrados: { type: Sequelize.BLOB, allowNull: false },
       iv: { type: Sequelize.STRING(24), allowNull: false },
       auth_tag: { type: Sequelize.STRING(32), allowNull: false },
       remitentes_permitidos: { type: Sequelize.JSON, allowNull: false },

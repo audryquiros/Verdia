@@ -19,7 +19,7 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     const table = await queryInterface.describeTable('catalogo_tarjetas');
     if (!table.categoria) {
-      await queryInterface.addColumn('catalogo_tarjetas', 'categoria', { type: Sequelize.STRING(40), allowNull: false, defaultValue: 'Naturales', after: 'nombre' });
+      await queryInterface.addColumn('catalogo_tarjetas', 'categoria', { type: Sequelize.STRING(40), allowNull: false, defaultValue: 'Naturales' });
     }
 
     for (const [codigo, banco, marca, tipo, nombre, categoria, moneda, imagen_url] of designs) {

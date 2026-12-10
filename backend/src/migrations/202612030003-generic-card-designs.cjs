@@ -35,7 +35,6 @@ module.exports = {
         type: Sequelize.STRING(40),
         allowNull: false,
         defaultValue: 'Naturales',
-        after: 'nombre',
       });
     }
 
