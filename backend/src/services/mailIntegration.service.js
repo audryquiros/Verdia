@@ -269,15 +269,27 @@ async function fetchGmailMessages(accessToken, allowlist) {
   const monthStart = Math.floor(currentMonthStartInCostaRica().getTime() / 1000);
   const query = `after:${monthStart} {${allowlist.map((sender) => `from:${sender.startsWith('@') ? sender.slice(1) : sender}`).join(' ')}}`;
   try {
-    const listed = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 100 });
-    const messages = await Promise.all((listed.data.messages || []).map(async ({ id }) => {
-      const result = await gmail.users.messages.get({ userId: 'me', id, format: 'metadata', metadataHeaders: ['From', 'Subject', 'Date'] });
-      const message = result.data;
-      const sender = gmailSender(message);
-      if (!senderAllowed(sender, allowlist)) return null;
-      return { id, sender, subject: gmailHeader(message, 'subject') || '(Sin asunto)', date: gmailHeader(message, 'date'), snippet: message.snippet || '' };
-    }));
-    return messages.filter(Boolean);
+    const listedMessages = [];
+    let pageToken;
+    do {
+      const listed = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 100, ...(pageToken ? { pageToken } : {}) });
+      listedMessages.push(...(listed.data.messages || []));
+      pageToken = listed.data.nextPageToken;
+    } while (pageToken);
+
+    const messages = [];
+    for (let index = 0; index < listedMessages.length; index += 20) {
+      const batch = await Promise.all(listedMessages.slice(index, index + 20).map(async ({ id }) => {
+        const result = await gmail.users.messages.get({ userId: 'me', id, format: 'metadata', metadataHeaders: ['From', 'Subject', 'Date'] });
+        const message = result.data;
+        const sender = gmailSender(message);
+        if (!senderAllowed(sender, allowlist)) return null;
+        const receivedAt = message.internalDate ? new Date(Number(message.internalDate)).toISOString() : gmailHeader(message, 'date');
+        return { id, sender, subject: gmailHeader(message, 'subject') || '(Sin asunto)', date: receivedAt, snippet: message.snippet || '' };
+      }));
+      messages.push(...batch.filter(Boolean));
+    }
+    return messages;
   } catch (error) { handleGoogleMailError(error); }
 }
 
@@ -295,9 +307,19 @@ async function graphRequest(accessToken, url) {
 }
 async function fetchOutlookMessages(accessToken, allowlist) {
   const since = currentMonthStartInCostaRica().toISOString();
-  const query = new URLSearchParams({ '$select': 'id,from,subject,receivedDateTime,bodyPreview', '$filter': `receivedDateTime ge ${since}`, '$orderby': 'receivedDateTime desc', '$top': '100' });
-  const listed = await graphRequest(accessToken, `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?${query}`);
-  return (listed.value || []).filter((message) => senderAllowed(outlookSender(message), allowlist)).map((message) => ({ id: message.id, sender: outlookSender(message), subject: message.subject || '(Sin asunto)', date: message.receivedDateTime, snippet: message.bodyPreview || '' }));
+  const query = new URLSearchParams({ '$select': 'id,from,subject,receivedDateTime', '$filter': `receivedDateTime ge ${since}`, '$orderby': 'receivedDateTime desc', '$top': '100' });
+  let nextUrl = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?${query}`;
+  const listedMessages = [];
+  while (nextUrl) {
+    const listed = await graphRequest(accessToken, nextUrl);
+    listedMessages.push(...(listed.value || []));
+    nextUrl = listed['@odata.nextLink'] || null;
+  }
+  return listedMessages.filter((message) => senderAllowed(outlookSender(message), allowlist)).map((message) => ({ id: message.id, sender: outlookSender(message), subject: message.subject || '(Sin asunto)', date: message.receivedDateTime, snippet: '' }));
+}
+async function fetchOutlookSnippet(accessToken, id) {
+  const message = await graphRequest(accessToken, `https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(id)}?$select=bodyPreview`);
+  return message.bodyPreview || '';
 }
 async function fetchSelectedOutlookMessageBody(accessToken, id) {
   const message = await graphRequest(accessToken, `https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(id)}?$select=id,from,subject,receivedDateTime,body`);
@@ -334,12 +356,16 @@ async function bankMessages(row, db) {
   const messages = await fetchProviderMessages(row, token, allowed);
   const processed = new Set((Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [])
     .map((item) => typeof item === 'string' ? item : item?.id).filter(Boolean));
-  const unprocessed = [];
-  for (const message of messages) {
-    if (processed.has(message.id) || await alreadyAnalyzedEmail(db, row, message.id)) continue;
-    unprocessed.push(message);
-  }
-  return unprocessed;
+  const candidates = messages.filter((message) => !processed.has(message.id));
+  if (!candidates.length) return [];
+  const keys = candidates.map((message) => emailMessageKey(row, message.id));
+  const analyzedRows = await db.FuenteMensaje.findAll({
+    where: { clave_idempotencia: { [Op.in]: keys } },
+    attributes: ['clave_idempotencia'],
+    raw: true,
+  });
+  const analyzed = new Set(analyzedRows.map((item) => item.clave_idempotencia));
+  return candidates.filter((message, index) => !analyzed.has(keys[index]));
 }
 
 function oldestFirst(messages) {
@@ -366,7 +392,17 @@ function addProcessedMessage(row, messageId, now = new Date()) {
 
 export async function listBankMessages({ userId, provider, db }) {
   const row = await integrationFor(userId, provider, db);
-  const messages = oldestFirst(await bankMessages(row, db));
+  const messages = oldestFirst(await bankMessages(row, db)).slice(0, 100);
+  if (row.proveedor === 'OUTLOOK' && messages.length) {
+    const accessToken = await getAccessToken(row);
+    for (let index = 0; index < messages.length; index += 20) {
+      const batch = await Promise.all(messages.slice(index, index + 20).map(async (message) => ({
+        ...message,
+        snippet: await fetchOutlookSnippet(accessToken, message.id),
+      })));
+      messages.splice(index, batch.length, ...batch);
+    }
+  }
   return { messages: messages.map(({ id, sender, subject, date, snippet }) => ({ id, sender, subject, date, snippet })) };
 }
 
