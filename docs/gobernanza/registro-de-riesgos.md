@@ -1,0 +1,22 @@
+# Registro de riesgos de Verdia
+
+**Versión:** 1.0  
+**Fecha de revisión:** 2026-12-10  
+**Propietario del registro:** Responsable de producto de Verdia.  
+**Estados:** Hecho = control comprobado en código y entorno; En curso = hay control parcial; Pendiente = falta implementación o evidencia.
+
+| ID | Riesgo concreto | A quién afecta | Probabilidad | Impacto | Mitigación existente o requerida | Estado | Responsable |
+|---|---|---|---|---|---|---|---|
+| R1 | Una consulta sin filtro por propietario/espacio expone datos financieros o conversaciones de otra persona | Personas usuarias | M | A | Revisar autorización en cada endpoint y asociaciones/consultas; mantener claves de propietario/espacio; añadir pruebas de aislamiento entre dos usuarios antes de cambios de persistencia | En curso | Ingeniería backend |
+| R2 | Vera interpreta mal un aviso y sugiere ingreso, gasto o transferencia incorrectos, afectando reportes o saldos al confirmarse | Persona que revisa la propuesta | M | A | Exigir campos explícitos, tratar transferencias con reglas más estrictas, mostrar fuente/fecha y requerir confirmación; registrar y revisar errores de clasificación | En curso | Producto e ingeniería de Vera |
+| R3 | Instrucciones maliciosas en un correo, documento o fragmento RAG manipulan la respuesta del modelo | Personas usuarias y Verdia | M | A | Tratar el material como contenido no confiable; limitarlo a datos del prompt; no darle autoridad de sistema; mantener confirmación humana y validar toda propuesta en backend | En curso | Ingeniería de Vera |
+| R4 | Tokens OAuth de correo son robados o reutilizados y permiten leer mensajes | Personas usuarias | B | A | Solicitar scopes mínimos, restringir remitentes, cifrar tokens con AES-256-GCM, proteger estado OAuth y eliminar credenciales locales al desconectar; verificar rotación de claves, permisos y respuesta a incidentes | En curso | Ingeniería backend |
+| R5 | Datos financieros, extractos de correo o documentos se retienen o procesan por proveedores externos más tiempo o en regiones distintas a las comunicadas | Personas usuarias | M | A | Completar inventario de proveedores y transferencias con evidencia de consola/contrato; confirmar regiones, subencargados y retención de Groq, hosting, DB, Google, Microsoft y otros servicios; actualizar aviso antes de ampliar tratamiento | Pendiente | Responsable de producto |
+| R6 | La purga local se confunde con borrado completo, aunque existan backups o registros del proveedor | Personas usuarias | M | A | Separar plazos locales y externos; verificar duración de backups, logs y restauraciones; probar purgas; comunicar límites hasta obtener evidencia del proveedor | En curso | Ingeniería/operaciones |
+| R7 | El proyecto OAuth de Google puede seguir en pruebas y bloquear a cuentas fuera de la lista de testers; una captura del 2026-12-10 muestra ese error | Personas usuarias que conectan Google; disponibilidad del producto | M mientras no se confirme el estado actual | M | Confirmar Audience y estado OAuth actual; mantener testers autorizados durante pruebas; definir publicación/verificación, revisar scopes sensibles y conservar redirects/branding correctos antes de abrirlo a más usuarios | Pendiente | Responsable de producto e integraciones |
+| R8 | Límites, reintentos o fallos del proveedor disparan consultas repetidas, costos o retraso al analizar correo | Verdia y personas usuarias | M | M | Mantener límite de 10 avisos por ciclo y 30 por usuario en 24 horas, idempotencia por mensaje y timeout del proveedor; revisar cuotas, alertas y consistencia bajo concurrencia | En curso | Ingeniería backend |
+| R9 | La URL de recuperación, que contiene un token de un solo uso, se envía a n8n para entregar el correo y podría quedar visible en historial de ejecución o logs del proveedor | Personas que recuperan su cuenta | M | A | Verificar transporte HTTPS, acceso restringido, redacción de payloads y retención de ejecuciones en n8n/correo; mantener token de 30 minutos, de un solo uso y almacenar solo su hash en Verdia; revocar sesiones tras el cambio de contraseña | En curso | Ingeniería backend y operaciones |
+
+## Criterio de revisión
+
+Revisar este registro ante incidentes, incorporación de proveedor o modelo, ampliación de permisos OAuth, cambio de retención, nueva función que tome decisiones financieras o publicación abierta a nuevos usuarios. No marcar un control como «Hecho» únicamente porque exista un documento: debe haber evidencia fechada de código, pruebas y entorno aplicable.

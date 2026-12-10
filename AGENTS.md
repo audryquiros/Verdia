@@ -357,3 +357,12 @@ Ejemplos:
 - "vamos con Metas" → no modificar las demás pantallas.
 
 Las mejoras de componentes compartidos solo deben hacerse cuando sean necesarias y se debe advertir si pueden producir cambios visibles en otras pantallas.
+
+## Gobernanza de datos e IA de Verdia
+
+- Antes de cambiar tratamiento de datos, Vera, correo conectado, OAuth, persistencia, retención o proveedores, consultar `docs/gobernanza/` y los ADR en `docs/adr/`.
+- Mantener las decisiones de Vera: prepara respuestas y propuestas; ninguna acción financiera se ejecuta sin revisión y confirmación explícita de la persona.
+- No afirmar que un dato, token o archivo se elimina de proveedores externos, backups o logs sin evidencia de la configuración efectiva.
+- No agregar secretos, tokens, correos reales, datos financieros identificables ni muestras de mensajes de usuarios a documentación, logs o prompts de desarrollo.
+- Cuando un cambio modifique datos enviados/recibidos, scopes, proveedor, región, retención, control de acceso o borrado, actualizar inventario y riesgos en el mismo cambio; si cambia una decisión aceptada, crear un ADR nuevo sin reescribir su historial.
+- Distinguir controles observados en código de controles comprobados en producción. Documentos y validadores automáticos no sustituyen pruebas, revisión humana ni evidencia de despliegue.

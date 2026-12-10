@@ -40,6 +40,9 @@ export async function unlinkOAuthProvider(provider) {
 export async function completeOAuthSession() {
   return saveAuthenticatedSession(await api.post('/auth/oauth/session', {}, { credentials: 'include' }));
 }
+export async function registerOAuthAccount(payload) {
+  return saveAuthenticatedSession(await api.post('/auth/oauth/register', payload, { credentials: 'include' }));
+}
 export async function login(email, password) { return saveAuthenticatedSession(await api.post('/auth/login', { email, password })); }
 export async function requestPasswordRecovery(email) { return api.post('/auth/password-recovery', { email }); }
 export async function resetPassword(token, newPassword) { return api.post('/auth/password-reset', { token, newPassword }); }

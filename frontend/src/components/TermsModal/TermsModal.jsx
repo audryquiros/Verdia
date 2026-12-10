@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import Modal from '../Modal/Modal.jsx';
+import { Link } from 'react-router-dom';
+import { PRIVACY_NOTICE_VERSION } from '../../config/legalPrivacy.js';
 import './TermsModal.css';
 
 export const TERMS_VERSION = '2026-12-08-v2';
 
-export default function TermsModal({ onClose, onAccept }) {
+export default function TermsModal({ onClose, onAccept, signupConsent = false, errorMessage = '' }) {
   const documentRef = useRef(null);
   const [hasRead, setHasRead] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [privacyRead, setPrivacyRead] = useState(false);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
 
   useEffect(() => {
     const reader = documentRef.current;
@@ -21,15 +25,15 @@ export default function TermsModal({ onClose, onAccept }) {
   }
 
   function acceptTerms() {
-    if (!hasRead || !checked || !onAccept) return;
-    onAccept(TERMS_VERSION);
+    if (!hasRead || !checked || !onAccept || (signupConsent && (!privacyRead || !adultConfirmed))) return;
+    onAccept(signupConsent ? { termsVersion: TERMS_VERSION, privacyNoticeVersion: PRIVACY_NOTICE_VERSION, adultConfirmed } : TERMS_VERSION);
     onClose();
   }
 
   return (
     <Modal
       title="Términos y condiciones"
-      description={`Versión ${TERMS_VERSION} · Actualizados el 8 de diciembre de 2026`}
+      description={signupConsent ? 'Lee y acepta la información necesaria para crear tu cuenta con el proveedor.' : `Versión ${TERMS_VERSION} · Actualizados el 8 de diciembre de 2026`}
       onClose={onClose}
       size="large"
       className="terms-modal"
@@ -67,15 +71,26 @@ export default function TermsModal({ onClose, onAccept }) {
 
       {onAccept ? (
         <div className="terms-modal-consent">
+          {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
           <label className={`terms-modal-check ${!hasRead ? 'is-locked' : ''}`}>
             <input type="checkbox" checked={checked} disabled={!hasRead} onChange={(event) => setChecked(event.target.checked)} />
             <span>He leído y acepto los Términos y condiciones.</span>
           </label>
+          {signupConsent && <>
+            <label className="terms-modal-check terms-modal-extra-check">
+              <input type="checkbox" checked={privacyRead} onChange={(event) => setPrivacyRead(event.target.checked)} />
+              <span>Leí el <Link to="/privacidad" target="_blank" rel="noreferrer">Aviso de privacidad</Link>.</span>
+            </label>
+            <label className="terms-modal-check terms-modal-extra-check">
+              <input type="checkbox" checked={adultConfirmed} onChange={(event) => setAdultConfirmed(event.target.checked)} />
+              <span>Confirmo que tengo 18 años o más.</span>
+            </label>
+          </>}
           {!hasRead && <small className="terms-modal-hint">Desplázate hasta el final para habilitar la aceptación.</small>}
           <div className="terms-modal-actions">
             <button type="button" className="btn btn-outline" onClick={onClose}>Ahora no</button>
-            <button type="button" className="btn btn-primary" disabled={!hasRead || !checked} onClick={acceptTerms}>
-              <Check size={16} /> Aceptar términos
+            <button type="button" className="btn btn-primary" disabled={!hasRead || !checked || (signupConsent && (!privacyRead || !adultConfirmed))} onClick={acceptTerms}>
+              <Check size={16} /> {signupConsent ? 'Aceptar y crear cuenta' : 'Aceptar términos'}
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { login, logout, register } from '../services/auth.service.js';
-import { completeOAuthLogin, exchangeOAuthSession, getOAuthIdentities, getOAuthStart, isOAuthLinkFlow, readOAuthCookie, serializeOAuthCookie, unlinkOAuthIdentity } from '../services/oauthAuth.service.js';
+import { completeOAuthLogin, exchangeOAuthSession, getOAuthIdentities, getOAuthStart, isOAuthLinkFlow, readOAuthCookie, registerWithOAuthTicket, serializeOAuthCookie, unlinkOAuthIdentity } from '../services/oauthAuth.service.js';
 import { env } from '../config/env.js';
 import { getPermanentBanReport, getPermanentBanReportForVerifiedUser } from '../services/accountClosure.service.js';
 import { acceptAdminInvitation, getAdminInvitation } from '../services/admin/admin.service.js';
@@ -109,6 +109,10 @@ export async function oauthCallbackController(req, res) {
       res.setHeader('Content-Disposition', 'attachment; filename="verdia-actividad-ultimos-3-meses.csv"');
       return res.status(200).send(report);
     }
+    if (session.intent === 'signup_required') {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.redirect(`${frontUrl()}/auth/registro-social#ticket=${encodeURIComponent(session.signupTicket)}`);
+    }
     if (session.intent === 'link') return res.redirect(profileUrl(`oauth_link=${encodeURIComponent(session.provider)}`));
     res.append('Set-Cookie', serializeOAuthCookie(OAUTH_SESSION_COOKIE, session.token, 90, OAUTH_SESSION_PATH));
     return res.redirect(`${frontUrl()}/auth/callback`);
@@ -131,4 +135,14 @@ export async function oauthSessionController(req, res, next) {
   } catch (error) {
     return next(error);
   }
+}
+
+export async function oauthSignupController(req, res, next) {
+  try {
+    const result = await registerWithOAuthTicket({ db: req.app.locals.db, req, ...req.body });
+    setSessionCookie(res, result.token);
+    const { token, ...body } = result;
+    void dispatchN8nWebhookSafely('welcome', { email: result.user.email, name: [result.user.nombre, result.user.apellido].filter(Boolean).join(' '), appUrl: frontUrl() });
+    return res.status(201).json(body);
+  } catch (error) { return next(error); }
 }

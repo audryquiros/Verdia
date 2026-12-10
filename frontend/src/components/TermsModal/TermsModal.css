@@ -6,6 +6,8 @@
 .terms-modal-consent { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
 .terms-modal-check { display: flex; align-items: flex-start; gap: 9px; color: var(--graphite); font-size: .84rem; font-weight: 700; line-height: 1.4; cursor: pointer; }
 .terms-modal-check input { width: 18px; height: 18px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--forest); }
+.terms-modal-extra-check { margin-top: 11px; }
+.terms-modal-check a { color: var(--forest); font-weight: 800; }
 .terms-modal-check.is-locked { color: var(--muted); cursor: not-allowed; }
 .terms-modal-hint { display: block; margin: 7px 0 0 27px; color: var(--muted); font-size: .72rem; }
 .terms-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 17px; }

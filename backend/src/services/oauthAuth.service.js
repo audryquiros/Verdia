@@ -59,6 +59,36 @@ function sign(value) {
   return crypto.createHmac('sha256', oauthSecret()).update(value).digest('base64url');
 }
 
+function registrationTicketKey() {
+  return crypto.createHash('sha256').update(`Verdia OAuth signup ticket v1:${oauthSecret()}`).digest();
+}
+
+function createRegistrationTicket(providerKey, profile) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', registrationTicketKey(), iv);
+  const payload = Buffer.from(JSON.stringify({ providerKey, profile, issuedAt: Date.now(), expiresAt: Date.now() + 10 * 60 * 1000 }));
+  const encrypted = Buffer.concat([cipher.update(payload), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+}
+
+function readRegistrationTicket(ticket) {
+  try {
+    const packed = Buffer.from(String(ticket || ''), 'base64url');
+    if (packed.length < 30 || packed.length > 8192) fail('El registro venció. Vuelve a iniciar sesión con tu proveedor.', 400);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', registrationTicketKey(), packed.subarray(0, 12));
+    decipher.setAuthTag(packed.subarray(12, 28));
+    const value = JSON.parse(Buffer.concat([decipher.update(packed.subarray(28)), decipher.final()]).toString('utf8'));
+    if (!['GOOGLE', 'MICROSOFT'].includes(value.providerKey) || !value.profile?.email || !value.profile?.subject
+      || !Number.isFinite(value.issuedAt) || Date.now() - value.issuedAt > 10 * 60 * 1000 || value.expiresAt < Date.now()) {
+      fail('El registro venció. Vuelve a iniciar sesión con tu proveedor.', 400);
+    }
+    return value;
+  } catch (error) {
+    if (error.status) throw error;
+    fail('El registro venció. Vuelve a iniciar sesión con tu proveedor.', 400);
+  }
+}
+
 function makeStateCookie(providerName, state, nonce, linkUserId = null, termsVersion = null, adultConfirmed = false, privacyNoticeVersion = null) {
   const payload = Buffer.from(JSON.stringify({ provider: providerName, state, nonce, issuedAt: Date.now(), ...(linkUserId ? { linkUserId: String(linkUserId) } : {}), ...(!linkUserId && termsVersion ? { termsVersion } : {}), ...(!linkUserId && adultConfirmed ? { adultConfirmed: true } : {}), ...(!linkUserId && privacyNoticeVersion ? { privacyNoticeVersion } : {}) })).toString('base64url');
   return `${payload}.${sign(payload)}`;
@@ -197,7 +227,10 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
         transaction,
         lock: { level: transaction.LOCK.UPDATE, of: db.Usuario },
       });
-      if (user && !profile.emailVerified) fail('Ya existe una cuenta con este correo. Inicia sesión con tu método actual; por seguridad, Verdia no vincula cuentas automáticamente.', 409);
+      if (user) {
+        if (user.permanent_ban_at && user.estado === 'BLOQUEADO') return { intent: 'permanent_ban_report', userId: user.id };
+        fail('Ya existe una cuenta con este correo. Inicia sesión con tu método actual y vincula el proveedor desde Perfil → Seguridad.', 409);
+      }
       if (user?.permanent_ban_at && user.estado === 'BLOQUEADO') return { intent: 'permanent_ban_report', userId: user.id };
       if (user?.suspension_until && new Date(user.suspension_until) > new Date()) {
         const error = new Error('Tu acceso está suspendido temporalmente. Intenta de nuevo cuando termine el plazo de 24 horas.'); error.status = 403; error.code = 'TEMPORARY_TERMS_SUSPENSION'; throw error;
@@ -205,6 +238,9 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
       if (user?.suspension_until) await user.update({ suspension_until: null }, { transaction });
       if (user && user.estado !== 'ACTIVO') fail('Esta cuenta no está disponible para iniciar sesión.', 403);
       if (!user) {
+        if (termsVersion !== CURRENT_TERMS_VERSION || privacyNoticeVersion !== CURRENT_PRIVACY_NOTICE_VERSION || adultConfirmed !== true) {
+          return { intent: 'signup_required', signupTicket: createRegistrationTicket(providerKey, profile) };
+        }
         if (termsVersion !== CURRENT_TERMS_VERSION) fail('Antes de crear tu cuenta, lee y acepta los Términos y condiciones.', 400);
         if (privacyNoticeVersion !== CURRENT_PRIVACY_NOTICE_VERSION) fail('Antes de crear tu cuenta, confirma que leíste el Aviso de privacidad vigente.', 400);
         if (adultConfirmed !== true) fail('Confirma que tienes 18 años o más antes de crear tu cuenta.', 400);
@@ -346,4 +382,42 @@ export async function exchangeOAuthSession(db, req) {
   if (!auth) fail('La sesión de acceso venció. Vuelve a iniciar sesión.', 401);
   const securityNotice = await consumePendingSecurityNotice(auth.session.Usuario, db);
   return { token, expiresAt: auth.session.expira_at, user: auth.user, securityNotice };
+}
+
+export async function registerWithOAuthTicket({ db, req, ticket, termsVersion, privacyNoticeVersion, adultConfirmed }) {
+  if (termsVersion !== CURRENT_TERMS_VERSION) fail('Acepta los Términos y condiciones vigentes antes de crear tu cuenta.', 400);
+  if (privacyNoticeVersion !== CURRENT_PRIVACY_NOTICE_VERSION) fail('Confirma que leíste el Aviso de privacidad vigente antes de crear tu cuenta.', 400);
+  if (adultConfirmed !== true) fail('Confirma que tienes 18 años o más antes de crear tu cuenta.', 400);
+  const { providerKey, profile } = readRegistrationTicket(ticket);
+  return db.sequelize.transaction(async (transaction) => {
+    if (await isPermanentlyBlockedEmail(db, profile.email, transaction)) fail('Esta cuenta no está disponible para registrarse.', 403);
+    const [identity, existingUser, role] = await Promise.all([
+      db.IdentidadOAuth.findOne({ where: { proveedor: providerKey, subject: profile.subject }, transaction, lock: transaction.LOCK.UPDATE }),
+      db.Usuario.findOne({ where: { email: profile.email }, transaction, lock: transaction.LOCK.UPDATE }),
+      db.Rol.findOne({ where: { nombre: 'USUARIO', organizacion_id: null }, transaction }),
+    ]);
+    if (identity || existingUser) fail('Ya existe una cuenta con esta identidad o correo. Inicia sesión con tu método actual.', 409);
+    if (!role) fail('La base de datos no tiene configurado el rol de usuario.', 503);
+    const user = await db.Usuario.create({
+      email: profile.email,
+      password_hash: null,
+      nombre: String(profile.nombre || '').trim().slice(0, 120) || profile.email.split('@')[0],
+      apellido: String(profile.apellido || '').trim().slice(0, 120) || null,
+      foto_url: profile.photo,
+      email_verificado_at: profile.emailVerified ? new Date() : null,
+      terminos_version: CURRENT_TERMS_VERSION,
+      terminos_aceptados_at: new Date(),
+      edad_minima_confirmada_at: new Date(),
+      aviso_privacidad_version: CURRENT_PRIVACY_NOTICE_VERSION,
+      aviso_privacidad_aceptado_at: new Date(),
+      estado: 'ACTIVO',
+      rol_id: role.id,
+    }, { transaction });
+    await db.IdentidadOAuth.create({ usuario_id: user.id, proveedor: providerKey, subject: profile.subject, correo_proveedor: profile.email }, { transaction });
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const token = createSessionToken(user.id, expiresAt);
+    await db.Sesion.create({ usuario_id: user.id, token_hash: hashSessionToken(token), ip: req.ip || null, user_agent: req.get('user-agent') || null, expira_at: expiresAt }, { transaction });
+    user.role = role;
+    return { token, expiresAt: expiresAt.toISOString(), user: { id: user.id, email: user.email, nombre: user.nombre, apellido: user.apellido, foto_url: user.foto_url, preferencias: user.preferencias || null, rol: role.nombre, email_verificado_at: user.email_verificado_at } };
+  });
 }

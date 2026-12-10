@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { loginController, blockedAccountReportController, logoutController, meController, oauthCallbackController, oauthIdentitiesController, oauthIdentityUnlinkController, oauthLinkStartController, oauthSessionController, oauthStartController, registerController, adminInvitationInfoController, acceptAdminInvitationController, requestPasswordRecoveryController, resetPasswordController, csrfTokenController } from '../controllers/auth.controller.js';
+import { loginController, blockedAccountReportController, logoutController, meController, oauthCallbackController, oauthIdentitiesController, oauthIdentityUnlinkController, oauthLinkStartController, oauthSessionController, oauthSignupController, oauthStartController, registerController, adminInvitationInfoController, acceptAdminInvitationController, requestPasswordRecoveryController, resetPasswordController, csrfTokenController } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 import { createRateLimiter } from '../middlewares/security.middleware.js';
 import { validateAdminInvitationAcceptance, validateAdminInvitationToken, validateLoginPayload, validateRegisterPayload, validatePasswordRecoveryRequest, validatePasswordReset } from '../middlewares/validate.middleware.js';
@@ -28,6 +28,7 @@ router.post('/oauth/:provider/link', oauthStartRateLimiter, requireAuth, oauthLi
 router.get('/oauth/:provider', oauthStartRateLimiter, oauthStartController);
 router.get('/oauth/:provider/callback', oauthCallbackController);
 router.post('/oauth/session', oauthSessionRateLimiter, oauthSessionController);
+router.post('/oauth/register', registerRateLimiter, oauthSignupController);
 router.get('/me', requireAuth, meController);
 router.post('/logout', requireAuth, logoutController);
 export default router;
