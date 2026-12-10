@@ -588,6 +588,25 @@ export async function listPendingMovementProposals(db, userId) {
       ...draft,
     });
   }
+  const proposalDate = (proposal) => {
+    const movementDate = /^\d{4}-\d{2}-\d{2}$/.test(String(proposal.date || ''))
+      ? `${proposal.date}T00:00:00.000Z`
+      : null;
+    const receivedAt = proposal.source?.receivedAt
+      || proposal.source?.emails?.map((email) => email.receivedAt).filter(Boolean).sort()[0]
+      || null;
+    const primary = movementDate || receivedAt || proposal.createdAt;
+    const primaryTime = new Date(primary || 0).getTime();
+    const emailTime = new Date(receivedAt || proposal.createdAt || 0).getTime();
+    return { primaryTime: Number.isFinite(primaryTime) ? primaryTime : 0, emailTime: Number.isFinite(emailTime) ? emailTime : 0 };
+  };
+  active.sort((left, right) => {
+    const leftDate = proposalDate(left);
+    const rightDate = proposalDate(right);
+    return leftDate.primaryTime - rightDate.primaryTime
+      || leftDate.emailTime - rightDate.emailTime
+      || new Date(left.createdAt || 0).getTime() - new Date(right.createdAt || 0).getTime();
+  });
   const space = await db.EspacioFinanciero.findOne({ where: { usuario_id: userId, activo: true }, attributes: ['id'], order: [['id', 'ASC']] });
   const options = space ? await getMovementProposalOptions(db, space.id) : { accounts: [], categories: [] };
   return { proposals: active, count: active.length, options };
