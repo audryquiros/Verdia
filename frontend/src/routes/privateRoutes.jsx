@@ -16,6 +16,7 @@ import Settings from '../pages/Settings/Settings.jsx';
 import Profile from '../pages/Profile/Profile.jsx';
 import Reports from '../pages/Reports/Reports.jsx';
 import Support from '../pages/Support/Support.jsx';
+import Guide from '../pages/Guide/Guide.jsx';
 import AdminDashboard from '../pages/AdminDashboard/AdminDashboard.jsx';
 import AdminUsers from '../pages/AdminUsers/AdminUsers.jsx';
 import AdminTeam from '../pages/AdminTeam/AdminTeam.jsx';
@@ -74,6 +75,7 @@ export const privateRoutes = [
       { path: '/ajustes', element: <Settings /> },
       { path: '/reportes', element: <Reports /> },
       { path: '/soporte', element: <Support /> },
+      { path: '/guia', element: <Guide /> },
     ],
   },
   {

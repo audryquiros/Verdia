@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { Home, ArrowLeftRight, Wallet, WalletCards, CreditCard, HandCoins, Target, ReceiptText, BarChart3, Bot, X, RefreshCw, Shield } from 'lucide-react';
+import { Home, ArrowLeftRight, Wallet, WalletCards, CreditCard, HandCoins, Target, ReceiptText, BarChart3, Bot, BookOpen, X, RefreshCw, Shield } from 'lucide-react';
 import sidebarLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
 import { api } from '../../services/api.js';
 import { getSession, setWorkspaceMode } from '../../services/auth.js';
@@ -19,6 +19,7 @@ const items = [
   ['/servicios', 'Pagos de servicios', ReceiptText],
   ['/reportes', 'Reportes', BarChart3],
   ['/vera', 'Vera', Bot],
+  ['/guia', 'Guía de uso', BookOpen],
 ];
 
 export default function Sidebar({ open, onClose }) {

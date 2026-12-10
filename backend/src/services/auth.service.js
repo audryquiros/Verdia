@@ -6,7 +6,7 @@ import { CURRENT_PRIVACY_NOTICE_VERSION } from '../config/legalPrivacy.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy.js';
 import { consumePendingSecurityNotice, isPermanentlyBlockedEmail } from './technicalTerms.service.js';
 const SESSION_DAYS = 30;
-function publicUser(user) { return { id: user.id, email: user.email, nombre: user.nombre, apellido: user.apellido, foto_url: user.foto_url, preferencias: user.preferencias || null, rol: user.role?.nombre || 'USUARIO', email_verificado_at: user.email_verificado_at }; }
+function publicUser(user) { return { id: user.id, email: user.email, nombre: user.nombre, apellido: user.apellido, foto_url: user.foto_url, createdAt: user.createdAt, preferencias: user.preferencias || null, rol: user.role?.nombre || 'USUARIO', email_verificado_at: user.email_verificado_at }; }
 export async function login({ email, password, ip, userAgent }, db) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail || !password) { const error = new Error('Correo y contraseña son obligatorios.'); error.status = 400; throw error; }
