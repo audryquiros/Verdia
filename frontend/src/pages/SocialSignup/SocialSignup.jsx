@@ -57,7 +57,9 @@ export default function SocialSignup() {
         signupConsent
         errorMessage={error}
         submitting={loading}
-        onClose={() => navigate('/login', { replace: true })}
+        onClose={() => {
+          if (!started.current) navigate('/login', { replace: true });
+        }}
         onAccept={handleAccept}
       />}
     </AuthLayout>
