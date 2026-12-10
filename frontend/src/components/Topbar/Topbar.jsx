@@ -68,6 +68,11 @@ export default function Topbar({ onMenu, dashboardPeriod }) {
         <Menu size={21} />
       </button>
 
+      {isDashboard && <div className="dashboard-greeting">
+        <h1>¡Hola, {user?.nombre || 'Usuario'}! 👋</h1>
+        <p>Aquí está el resumen de tus finanzas.</p>
+      </div>}
+
       <div className={`top-context ${isDashboard ? 'top-context-dashboard' : ''}`}>
         {!isDashboard && <><strong>{title}</strong><span>{subtitle}</span></>}
       </div>

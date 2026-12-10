@@ -342,6 +342,14 @@ async function bankMessages(row, db) {
   return unprocessed;
 }
 
+function oldestFirst(messages) {
+  return [...messages].sort((left, right) => {
+    const leftDate = Date.parse(left.date || '');
+    const rightDate = Date.parse(right.date || '');
+    return (Number.isFinite(leftDate) ? leftDate : 0) - (Number.isFinite(rightDate) ? rightDate : 0);
+  });
+}
+
 function addProcessedMessage(row, messageId, now = new Date()) {
   const cutoff = retentionCutoff(now, { days: DATA_RETENTION.emailProcessedDays });
   const previous = Array.isArray(row.mensajes_procesados) ? row.mensajes_procesados : [];
@@ -358,7 +366,7 @@ function addProcessedMessage(row, messageId, now = new Date()) {
 
 export async function listBankMessages({ userId, provider, db }) {
   const row = await integrationFor(userId, provider, db);
-  const messages = await bankMessages(row, db);
+  const messages = oldestFirst(await bankMessages(row, db));
   return { messages: messages.map(({ id, sender, subject, date, snippet }) => ({ id, sender, subject, date, snippet })) };
 }
 
@@ -404,7 +412,7 @@ export async function processNewBankMessages({ row, db, limit = 5 }) {
     throw error;
   });
   if (!dailyRemaining) return { found: 0, processed: 0, proposals: 0, failed: 1, error: 'Vera alcanzó el límite de 30 avisos analizados en las últimas 24 horas.' };
-  const messages = await bankMessages(row, db);
+  const messages = oldestFirst(await bankMessages(row, db));
   if (!messages.length) return { found: 0, processed: 0, proposals: 0, failed: 0, error: null };
 
   const accessToken = await getAccessToken(row);

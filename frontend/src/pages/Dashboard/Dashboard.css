@@ -884,13 +884,6 @@
   }
 }
 
-/* En escritorio, el saludo queda debajo de la franja superior del dashboard. */
-@media (min-width: 851px) {
-  .dashboard .welcome {
-    padding-top: 32px;
-  }
-}
-
 /* =========================================================
    DASHBOARD — ajuste de escala y distribución visual
    Solo afecta la página Dashboard. No modifica componentes
@@ -1395,6 +1388,11 @@
   position: relative;
   z-index: 110;
   min-height: 64px;
+}
+@media (min-width: 851px) {
+  .dashboard .welcome > div:first-child {
+    display: none;
+  }
 }
 .dashboard .month-filter-wrap {
   position: absolute;
@@ -2299,6 +2297,28 @@
 
   .dashboard .dashboard-grid .side-col {
     order: 2;
+  }
+}
+
+/* El botón conserva aire en la parte inferior sin cambiar el tamaño del panel. */
+@media (min-width: 851px) {
+  .dashboard .budget-card .section-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .dashboard .budget-card .section-title {
+    margin-bottom: 8px;
+  }
+  .dashboard .budget-card .budget-total {
+    margin: 0 0 10px;
+  }
+  .dashboard .budget-card .budget-note {
+    margin-top: 4px;
+  }
+  .dashboard .budget-card .budget-detail-btn {
+    flex: 0 0 36px;
+    height: 36px;
+    margin: auto 0 6px;
   }
 }
 
