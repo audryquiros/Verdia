@@ -869,6 +869,8 @@
   font-size: 2.4rem;
   line-height: 1.04;
   letter-spacing: -0.05em;
+  filter: none;
+  opacity: 1;
 }
 .dashboard .welcome p {
   font-size: 0.8rem;

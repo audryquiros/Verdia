@@ -962,6 +962,15 @@
   height: 218px;
   min-height: 218px;
 }
+.accounts-page .account-grid > .empty-state {
+  grid-column: 1 / -1;
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
 
 /* En oscuro se conserva el código de color de cada tipo de cuenta con un tinte suave. */
 :root[data-theme="dark"] .content .accounts-page .account-card--bank {
