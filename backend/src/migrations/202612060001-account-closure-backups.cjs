@@ -11,7 +11,7 @@ module.exports = {
     const tables = (await queryInterface.showAllTables()).map((table) => String(table).toLowerCase());
     if (!tables.includes('respaldos_cierre_cuenta')) {
       await queryInterface.createTable('respaldos_cierre_cuenta', {
-        id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+        id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
         usuario_id: { type: Sequelize.BIGINT, allowNull: false, unique: true },
         backup_cifrado: { type: Sequelize.BLOB('long'), allowNull: false },
         iv: { type: Sequelize.STRING(24), allowNull: false },

@@ -2,7 +2,7 @@ import { defineModel, DataTypes } from './_factory.js';
 
 export function initIdentidadOAuth(sequelize) {
   return defineModel(sequelize, 'IdentidadOAuth', 'identidades_oauth', {
-    id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     usuario_id: { type: DataTypes.BIGINT, allowNull: false },
     proveedor: { type: DataTypes.ENUM('GOOGLE', 'MICROSOFT'), allowNull: false },
     subject: { type: DataTypes.STRING(255), allowNull: false },

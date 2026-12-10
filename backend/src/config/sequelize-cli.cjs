@@ -1,31 +1,27 @@
 require('dotenv').config();
 
+const ssl = process.env.DB_SSL === 'true' || process.env.NODE_ENV === 'production'
+  ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: true } } }
+  : {};
+
+const connection = (environment) => {
+  const connectionUrl = environment === 'test' ? process.env.DATABASE_URL_TEST : process.env.DATABASE_URL;
+  return connectionUrl
+    ? { use_env_variable: environment === 'test' ? 'DATABASE_URL_TEST' : 'DATABASE_URL', dialect: 'postgres', ...ssl, logging: false }
+  : {
+    username: process.env.DB_USER || 'postgres',
+    password: process.env.DB_PASSWORD || '',
+    database: environment === 'test' ? process.env.DB_NAME_TEST || 'verdia_test' : process.env.DB_NAME || 'verdia',
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 5432),
+    dialect: 'postgres',
+    ...ssl,
+    logging: false,
+  };
+};
+
 module.exports = {
-  development: {
-    username: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'verdia',
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    dialect: 'mysql',
-    logging: false
-  },
-  test: {
-    username: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME_TEST || 'verdia_test',
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    dialect: 'mysql',
-    logging: false
-  },
-  production: {
-    username: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
-    dialect: 'mysql',
-    logging: false
-  }
+  development: connection('development'),
+  test: connection('test'),
+  production: connection('production'),
 };

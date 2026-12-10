@@ -2,8 +2,8 @@ import { defineModel, DataTypes } from './_factory.js';
 
 export function initPolitica(sequelize) {
   return defineModel(sequelize, 'Politica', 'politicas', {
-    id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-    organizacion_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+    id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+    organizacion_id: { type: DataTypes.BIGINT, allowNull: false },
     nombre: { type: DataTypes.STRING(160), allowNull: false },
     descripcion: { type: DataTypes.TEXT('medium'), allowNull: true },
     estado: { type: DataTypes.STRING(30), allowNull: false },

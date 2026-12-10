@@ -8,16 +8,18 @@ export async function retrieveFragments({ Fragmento, query, limit = 5, spaceId =
     spaceId,
     limit: safeLimit,
   };
+  const scoreExpression = "ts_rank(to_tsvector('simple', f.contenido), plainto_tsquery('simple', :query))";
+  const fullTextPredicate = "to_tsvector('simple', f.contenido) @@ plainto_tsquery('simple', :query)";
 
   const fullTextSql = `
     SELECT
       f.id,
-      f.documento_version_id AS documentoVersionId,
+      f.documento_version_id AS "documentoVersionId",
       f.contenido AS content,
-      f.indice AS fragmentIndex,
+      f.indice AS "fragmentIndex",
       d.nombre AS title,
       d.ruta_url AS uri,
-      MATCH(f.contenido) AGAINST (:query IN NATURAL LANGUAGE MODE) AS score
+      ${scoreExpression} AS score
     FROM fragmentos f
     INNER JOIN documento_versiones dv ON dv.id = f.documento_version_id
     INNER JOIN documentos d ON d.id = dv.documento_id
@@ -27,7 +29,7 @@ export async function retrieveFragments({ Fragmento, query, limit = 5, spaceId =
       GROUP BY documento_id
     ) latest ON latest.documento_id = dv.documento_id AND latest.version = dv.version
     WHERE ${globalOnly ? "d.espacio_financiero_id IS NULL AND d.estado = 'PUBLICADO'" : "((d.espacio_financiero_id = :spaceId AND d.estado = 'ACTIVO') OR (d.espacio_financiero_id IS NULL AND d.estado = 'PUBLICADO'))"}
-      AND MATCH(f.contenido) AGAINST (:query IN NATURAL LANGUAGE MODE)
+      AND ${fullTextPredicate}
     ORDER BY score DESC, f.id DESC
     LIMIT :limit
   `;
@@ -35,7 +37,7 @@ export async function retrieveFragments({ Fragmento, query, limit = 5, spaceId =
   const [rows] = await Fragmento.sequelize.query(fullTextSql, { replacements });
   if (rows.length) return rows;
 
-  // Fallback útil para consultas cortas o términos que MySQL considera stopwords.
+  // Fallback útil para consultas cortas o términos que el diccionario simple no reconoce.
   const tokens = normalizedQuery
     .split(/\s+/)
     .map((token) => token.replace(/[^\p{L}\p{N}_-]/gu, ''))
@@ -53,9 +55,9 @@ export async function retrieveFragments({ Fragmento, query, limit = 5, spaceId =
   const fallbackSql = `
     SELECT
       f.id,
-      f.documento_version_id AS documentoVersionId,
+      f.documento_version_id AS "documentoVersionId",
       f.contenido AS content,
-      f.indice AS fragmentIndex,
+      f.indice AS "fragmentIndex",
       d.nombre AS title,
       d.ruta_url AS uri
     FROM fragmentos f

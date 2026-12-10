@@ -5,7 +5,7 @@ module.exports = {
     const columns = await queryInterface.describeTable('documentos');
     if (!columns.espacio_financiero_id) {
       await queryInterface.addColumn('documentos', 'espacio_financiero_id', {
-        type: Sequelize.BIGINT.UNSIGNED,
+        type: Sequelize.BIGINT,
         allowNull: true,
       });
     }
@@ -32,10 +32,7 @@ module.exports = {
 
     const fragmentIndexes = await queryInterface.showIndex('fragmentos');
     if (!fragmentIndexes.some((index) => index.name === 'ft_fragmentos_contenido')) {
-      await queryInterface.addIndex('fragmentos', ['contenido'], {
-        name: 'ft_fragmentos_contenido',
-        type: 'FULLTEXT',
-      });
+      await queryInterface.sequelize.query("CREATE INDEX IF NOT EXISTS ft_fragmentos_contenido ON fragmentos USING GIN (to_tsvector('simple', contenido))");
     }
 
     try {

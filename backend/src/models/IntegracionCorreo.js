@@ -2,7 +2,7 @@ import { defineModel, DataTypes } from './_factory.js';
 
 export function initIntegracionCorreo(sequelize) {
   return defineModel(sequelize, 'IntegracionCorreo', 'integraciones_correo', {
-    id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     usuario_id: { type: DataTypes.BIGINT, allowNull: false },
     proveedor: { type: DataTypes.ENUM('GMAIL', 'OUTLOOK'), allowNull: false },
     correo: { type: DataTypes.STRING(255), allowNull: false },

@@ -1,4 +1,4 @@
-# Verdia RAG — Google Drive + MySQL
+# Verdia RAG — Google Drive + PostgreSQL
 
 La fuente documental del RAG de Verdia es Google Drive.
 
@@ -32,7 +32,7 @@ Documento / DocumentoVersion
     ↓
 Fragmento
     ↓
-MySQL Full-Text Search
+PostgreSQL full-text search
     ↓
 contextBuilder
     ↓
@@ -68,7 +68,7 @@ También se puede pasar el ID directamente:
 npm run rag:test-drive -- ID_DE_LA_CARPETA
 ```
 
-## Sincronizar Drive → MySQL
+## Sincronizar Drive → PostgreSQL
 
 ```bash
 npm run rag:sync-drive
@@ -90,7 +90,7 @@ La sincronización:
 4. calcula SHA-256;
 5. crea una nueva `documento_version` solamente si cambió;
 6. fragmenta el texto;
-7. guarda los fragmentos en MySQL;
+7. guarda los fragmentos en PostgreSQL;
 8. marca como inactivos los documentos de Drive que ya no aparecen en la carpeta.
 
 ## Tipos soportados actualmente
@@ -101,4 +101,4 @@ La sincronización:
 - archivos `text/*` y JSON/XML/JavaScript.
 - PDF y DOCX requieren un extractor de texto disponible en el entorno de ejecución.
 
-La recuperación utiliza MySQL Full-Text Search. La arquitectura no depende de servicios vectoriales administrados ni de PostgreSQL.
+La recuperación utiliza búsqueda full-text de PostgreSQL con un índice GIN. No depende de servicios vectoriales administrados.

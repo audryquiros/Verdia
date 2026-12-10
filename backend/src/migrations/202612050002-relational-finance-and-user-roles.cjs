@@ -38,8 +38,8 @@ module.exports = {
     await addColumn(queryInterface, 'tarjetas', 'moneda', { type: Sequelize.CHAR(3), allowNull: false, defaultValue: 'CRC' });
     await addColumn(queryInterface, 'tarjetas', 'pago_minimo', { type: Sequelize.DECIMAL(19, 4), allowNull: false, defaultValue: 0 });
     await addColumn(queryInterface, 'tarjetas', 'saldo_inicial', { type: Sequelize.DECIMAL(19, 4), allowNull: false, defaultValue: 0 });
-    await addColumn(queryInterface, 'tarjetas', 'vencimiento_mes', { type: Sequelize.TINYINT.UNSIGNED, allowNull: true });
-    await addColumn(queryInterface, 'tarjetas', 'vencimiento_anio', { type: Sequelize.SMALLINT.UNSIGNED, allowNull: true });
+    await addColumn(queryInterface, 'tarjetas', 'vencimiento_mes', { type: Sequelize.TINYINT, allowNull: true });
+    await addColumn(queryInterface, 'tarjetas', 'vencimiento_anio', { type: Sequelize.SMALLINT, allowNull: true });
     await addColumn(queryInterface, 'tarjetas', 'catalogo_codigo', { type: Sequelize.STRING(120), allowNull: true });
     await addColumn(queryInterface, 'tarjetas', 'datos_adicionales', { type: Sequelize.JSON, allowNull: true });
 
@@ -74,12 +74,12 @@ module.exports = {
       moneda: { type: Sequelize.CHAR(3), allowNull: false, defaultValue: 'CRC' },
       frecuencia: { type: Sequelize.STRING(30), allowNull: false, defaultValue: 'monthly' },
       fecha_vencimiento: { type: Sequelize.DATEONLY, allowNull: true },
-      dias_recordatorio: { type: Sequelize.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 3 },
+      dias_recordatorio: { type: Sequelize.SMALLINT, allowNull: false, defaultValue: 3 },
       url_pago: { type: Sequelize.STRING(1000), allowNull: true },
       activa: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       datos_adicionales: { type: Sequelize.JSON, allowNull: true },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
-      updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
+      updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
     });
 
     await addColumn(queryInterface, 'movimientos', 'clave_local', { type: Sequelize.STRING(100), allowNull: true });
@@ -106,7 +106,7 @@ module.exports = {
       enviado_at: { type: Sequelize.DATE, allowNull: true },
       confirmado_at: { type: Sequelize.DATE, allowNull: true },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
-      updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
+      updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
     });
 
     const constraints = await queryInterface.showConstraint('deudas');

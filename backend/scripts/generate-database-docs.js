@@ -131,28 +131,49 @@ function describeField(table, column, fk) {
 
 try {
   const [tables] = await db.sequelize.query(`
-    SELECT TABLE_NAME FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
-    ORDER BY TABLE_NAME
+    SELECT table_name AS "TABLE_NAME" FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+    ORDER BY table_name
   `);
   const appTables = tables.filter(({ TABLE_NAME }) => TABLE_NAME !== 'sequelizemeta');
   const [columns] = await db.sequelize.query(`
-    SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, COLUMN_KEY, COLUMN_COMMENT, ORDINAL_POSITION
-    FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
-    ORDER BY TABLE_NAME, ORDINAL_POSITION
+    SELECT c.table_name AS "TABLE_NAME", c.column_name AS "COLUMN_NAME",
+      CASE
+        WHEN c.character_maximum_length IS NOT NULL THEN c.data_type || '(' || c.character_maximum_length || ')'
+        WHEN c.data_type = 'numeric' THEN c.data_type || '(' || c.numeric_precision || COALESCE(',' || c.numeric_scale, '') || ')'
+        ELSE c.data_type
+      END AS "COLUMN_TYPE",
+      c.is_nullable AS "IS_NULLABLE", c.column_default AS "COLUMN_DEFAULT", '' AS "EXTRA",
+      CASE WHEN EXISTS (
+        SELECT 1 FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu USING (constraint_catalog, constraint_schema, constraint_name, table_catalog, table_schema, table_name)
+        WHERE tc.constraint_type = 'PRIMARY KEY' AND kcu.column_name = c.column_name
+          AND kcu.table_schema = c.table_schema AND kcu.table_name = c.table_name
+      ) THEN 'PRI' ELSE '' END AS "COLUMN_KEY",
+      COALESCE(col_description(format('%I.%I', c.table_schema, c.table_name)::regclass::oid, c.ordinal_position), '') AS "COLUMN_COMMENT",
+      c.ordinal_position AS "ORDINAL_POSITION"
+    FROM information_schema.columns c
+    WHERE c.table_schema = 'public'
+    ORDER BY c.table_name, c.ordinal_position
   `);
   const [foreignKeys] = await db.sequelize.query(`
-    SELECT k.TABLE_NAME, k.COLUMN_NAME, k.CONSTRAINT_NAME, k.REFERENCED_TABLE_NAME,
-      k.REFERENCED_COLUMN_NAME, r.DELETE_RULE, r.UPDATE_RULE
-    FROM information_schema.KEY_COLUMN_USAGE k
-    LEFT JOIN information_schema.REFERENTIAL_CONSTRAINTS r
-      ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
-    WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL
-    ORDER BY k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION
+    SELECT k.table_name AS "TABLE_NAME", k.column_name AS "COLUMN_NAME", k.constraint_name AS "CONSTRAINT_NAME",
+      ref.table_name AS "REFERENCED_TABLE_NAME", ref.column_name AS "REFERENCED_COLUMN_NAME",
+      rc.delete_rule AS "DELETE_RULE", rc.update_rule AS "UPDATE_RULE"
+    FROM information_schema.key_column_usage k
+    JOIN information_schema.table_constraints tc USING (constraint_catalog, constraint_schema, constraint_name, table_catalog, table_schema, table_name)
+    JOIN information_schema.constraint_column_usage ref
+      ON ref.constraint_catalog = k.constraint_catalog AND ref.constraint_schema = k.constraint_schema AND ref.constraint_name = k.constraint_name
+    JOIN information_schema.referential_constraints rc
+      ON rc.constraint_catalog = k.constraint_catalog AND rc.constraint_schema = k.constraint_schema AND rc.constraint_name = k.constraint_name
+    WHERE k.table_schema = 'public' AND tc.constraint_type = 'FOREIGN KEY'
+    ORDER BY k.table_name, k.constraint_name, k.ordinal_position
   `);
   const [uniqueIndexes] = await db.sequelize.query(`
-    SELECT TABLE_NAME, COLUMN_NAME, INDEX_NAME FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE() AND NON_UNIQUE = 0
+    SELECT k.table_name AS "TABLE_NAME", k.column_name AS "COLUMN_NAME", k.constraint_name AS "INDEX_NAME"
+    FROM information_schema.key_column_usage k
+    JOIN information_schema.table_constraints tc USING (constraint_catalog, constraint_schema, constraint_name, table_catalog, table_schema, table_name)
+    WHERE k.table_schema = 'public' AND tc.constraint_type = 'UNIQUE'
   `);
   const colsByTable = new Map();
   for (const row of columns.filter(({ TABLE_NAME }) => TABLE_NAME !== 'sequelizemeta')) {
@@ -172,16 +193,16 @@ try {
 
   const dictionary = [
     '# Diccionario de datos de Verdia', '',
-    `> Generado desde la base MySQL activa el ${new Date().toISOString().slice(0, 10)}. Incluye ${appTables.length} tablas de aplicación; excluye \`sequelizemeta\`, tabla técnica de migraciones.`, '',
+    `> Generado desde la base PostgreSQL activa el ${new Date().toISOString().slice(0, 10)}. Incluye ${appTables.length} tablas de aplicación; excluye \`sequelizemeta\`, tabla técnica de migraciones.`, '',
     'Describe el esquema físico vigente luego de ejecutar `backend/database/schema.sql` y las migraciones. Solo se leen metadatos de `information_schema`; no se incluyen filas de usuarios ni datos financieros.', '',
     '## Convenciones', '',
     '- `PK`: clave primaria; `FK → tabla.campo`: clave foránea física; `UQ`: índice único.',
-    '- `Nulo` indica si se admite `NULL`. `Default` muestra el valor configurado en MySQL.',
+    '- `Nulo` indica si se admite `NULL`. `Default` muestra el valor configurado en PostgreSQL.',
     '- Una referencia sin FK se identifica explícitamente en la descripción del campo.', '',
   ];
   for (const { TABLE_NAME: table } of appTables) {
     dictionary.push(`## \`${table}\``, '', tableDescriptions[table] || 'Tabla de aplicación; revisar campos y relaciones para su alcance funcional.', '',
-      '| Campo | Tipo MySQL | Nulo | Clave | Default | Descripción |', '|---|---|---:|---|---|---|');
+      '| Campo | Tipo PostgreSQL | Nulo | Clave | Default | Descripción |', '|---|---|---:|---|---|---|');
     for (const col of colsByTable.get(table) || []) {
       const fk = fkByField.get(`${table}.${col.COLUMN_NAME}`);
       const keys = [];
@@ -220,7 +241,7 @@ try {
   });
   const der = [
     '# DER — Modelo entidad-relación de Verdia', '',
-    `> Esquema físico de MySQL al ${new Date().toISOString().slice(0, 10)}. Incluye ${appTables.length} entidades de aplicación y excluye \`sequelizemeta\`.`, '',
+    `> Esquema físico de PostgreSQL al ${new Date().toISOString().slice(0, 10)}. Incluye ${appTables.length} entidades de aplicación y excluye \`sequelizemeta\`.`, '',
     'El diagrama representa claves foráneas físicas. El detalle completo de columnas, tipos, nulabilidad, defaults, índices únicos y reglas de borrado está en [Diccionario de datos](./diccionario-de-datos.md).', '',
     '## Diagrama físico', '', '```mermaid', 'erDiagram', ...entities, ...relations, '```', '',
     '## Dominios', '',
@@ -292,7 +313,7 @@ try {
     '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7b8b83"/></marker></defs>',
     `<rect width="100%" height="100%" fill="#f3f6ef"/>`,
     `<text x="${left}" y="42" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#26342b">Verdia · Modelo entidad-relación</text>`,
-    `<text x="${left}" y="68" font-family="Arial,sans-serif" font-size="14" fill="#53645a">${appTables.length} entidades · esquema MySQL vigente · líneas = claves foráneas físicas</text>`,
+    `<text x="${left}" y="68" font-family="Arial,sans-serif" font-size="14" fill="#53645a">${appTables.length} entidades · esquema PostgreSQL vigente · líneas = claves foráneas físicas</text>`,
   ];
 
   domainColumns.forEach((group, index) => {

@@ -9,7 +9,6 @@
     "test": "node --test \"tests/*.test.js\"",
     "db:schema": "node scripts/run-sql.js database/schema.sql",
     "db:seed": "node scripts/run-sql.js database/seed.sql",
-    "db:seed:dev": "node scripts/run-sql.js database/seed.dev.sql",
     "db:setup": "npm run db:schema && npm run db:migrate && npm run db:seed",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
@@ -26,7 +25,7 @@
     "express": "latest",
     "googleapis": "^190.0.0",
     "mammoth": "^1.9.1",
-    "mysql2": "latest",
+    "pg": "^8.23.1",
     "sequelize": "latest",
     "unpdf": "^1.3.3"
   },
@@ -35,6 +34,9 @@
     "sequelize-cli": "latest"
   },
   "overrides": {
-    "cross-spawn": "^7.1.1"
+    "cross-spawn": "^7.1.1",
+    "sequelize": {
+      "uuid": "^11.1.1"
+    }
   }
 }

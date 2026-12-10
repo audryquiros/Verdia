@@ -221,7 +221,7 @@ VALUES
 -- Audit and internal events
 INSERT INTO `auditoria` (`id`,`usuario_id`,`accion`,`entidad`,`entidad_id`,`detalle`,`ip`,`resultado`,`metadatos`)
 VALUES
-(900001,900001,'SEED_CREATED','usuario',900001,JSON_OBJECT('environment','development'),'127.0.0.1','OK',JSON_OBJECT('seed','verdia-dev')), 
+(900001,900001,'SEED_CREATED','usuario',900001,JSON_OBJECT('environment','development'),'127.0.0.1','OK',JSON_OBJECT('seed','verdia-dev')),
 (900002,900001,'CREATE','movimiento',900001,JSON_OBJECT('source','seed'),'127.0.0.1','OK',JSON_OBJECT('seed','verdia-dev'));
 
 INSERT INTO `eventos` (`id`,`tipo`,`entidad`,`entidad_id`,`payload`,`estado`,`procesado_at`)

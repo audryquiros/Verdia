@@ -2,10 +2,10 @@
 
 ## Flujo acordado
 
-1. `database/schema.sql` crea la estructura base de MySQL.
+1. `database/schema.sql` crea la estructura base de PostgreSQL.
 2. `npm run db:migrate` aplica cambios relacionales y crea los roles base.
-3. `database/seed.sql` carga datos de referencia y datos de demostración.
-4. `npm run db:setup` ejecuta esos pasos en ese orden.
+3. `database/seed.sql` carga únicamente categorías globales de referencia.
+4. `npm run db:setup` ejecuta esos pasos en ese orden; es idempotente y no borra datos.
 
 No se debe usar `sequelize.sync()` para crear la estructura de producción. La estructura se controla con SQL + migrations.
 

@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize';
 import { initRol } from '../src/models/Rol.js';
 
 test('roles model matches the table which has no timestamp columns', () => {
-  const sequelize = new Sequelize('mysql://user:password@localhost:3306/verdia', { logging: false });
+  const sequelize = new Sequelize('postgres://user:password@localhost:5432/verdia', { logging: false });
   const Role = initRol(sequelize);
 
   assert.equal(Role.options.timestamps, false);

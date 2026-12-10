@@ -1,10 +1,10 @@
 # Verdia Backend
 
-Node.js + Express + Sequelize + MySQL.
+Node.js + Express + Sequelize + PostgreSQL.
 
 ## Sesiones para producción
 
-La API entrega JWT de sesión en la cookie `verdia_session` (`HttpOnly`, `Secure` en producción) y exige protección CSRF en rutas autenticadas que modifican datos. Define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios y `CORS_ORIGIN` como el origen HTTPS exacto del frontend. Usa `AUTH_COOKIE_SAME_SITE=Lax` cuando frontend y API comparten sitio; usa `None` para sitios distintos, siempre con HTTPS. El token JWT también queda asociado a una sesión en MySQL para permitir revocación inmediata.
+La API entrega JWT de sesión en la cookie `verdia_session` (`HttpOnly`, `Secure` en producción) y exige protección CSRF en rutas autenticadas que modifican datos. Define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios y `CORS_ORIGIN` como el origen HTTPS exacto del frontend. Usa `AUTH_COOKIE_SAME_SITE=Lax` cuando frontend y API comparten sitio. El token JWT queda asociado a una sesión en PostgreSQL para permitir revocación inmediata.
 
 Al actualizar desde el esquema anterior de bearer token, las sesiones existentes deberán iniciar sesión otra vez. El frontend debe apuntar a la API pública mediante `VITE_API_URL`.
 
@@ -12,12 +12,12 @@ Al actualizar desde el esquema anterior de bearer token, las sesiones existentes
 
 La BD se administra desde VS Code mediante:
 
-- `database/schema.sql`: estructura inicial.
-- `database/seed.sql`: datos de demostración bajo IDs reservados `900001+`.
+- `database/schema.sql`: estructura inicial PostgreSQL.
+- `database/seed.sql`: categorías globales idempotentes; no crea usuarios demo.
 - `src/migrations/`: cambios estructurales posteriores.
 - `src/models/`: modelos Sequelize.
 
-`npm run db:setup` también ejecuta el seed de desarrollo. No lo uses sobre una base con datos que quieras conservar: el seed elimina y vuelve a crear los registros de desarrollo de esos rangos, incluidos usuarios y roles.
+`npm run db:setup` aplica esquema, migraciones y categorías globales. Los SQL de MySQL se conservan únicamente como archivos históricos y no se ejecutan.
 
 ### Primera instalación
 
@@ -40,7 +40,7 @@ No usar `sequelize.sync()`.
 
 ### Cierre y restauración de cuenta
 
-El flujo de cuenta ofrece una descarga CSV de la actividad financiera disponible de los últimos tres meses. Al confirmar el cierre, el backend guarda un respaldo cifrado con AES-256-GCM, elimina los datos asociados de las tablas activas y deja una referencia mínima de cuenta en estado `CIERRE_PENDIENTE`. La persona puede restaurarla con sus credenciales durante tres meses; después, el proceso periódico elimina el respaldo y la referencia de cuenta. Esta implementación cubre la base MySQL de la aplicación; el almacenamiento externo, logs y respaldos operativos deben revisarse por separado antes de prometer eliminación integral.
+El flujo de cuenta ofrece una descarga CSV de la actividad financiera disponible de los últimos tres meses. Al confirmar el cierre, el backend guarda un respaldo cifrado con AES-256-GCM, elimina los datos asociados de las tablas activas y deja una referencia mínima de cuenta en estado `CIERRE_PENDIENTE`. La persona puede restaurarla con sus credenciales durante tres meses; después, el proceso periódico elimina el respaldo y la referencia de cuenta. Esta implementación cubre la base PostgreSQL de la aplicación; el almacenamiento externo, logs y respaldos operativos deben revisarse por separado antes de prometer eliminación integral.
 
 Configura `ACCOUNT_CLOSURE_ENCRYPTION_KEY` en el `.env` del backend o en un gestor de secretos con 64 caracteres hexadecimales aleatorios (32 bytes); puedes generarla con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. No la compartas, guardes en el repositorio ni la cambies mientras existan respaldos pendientes: perderla o reemplazarla hace imposible restaurarlos. Aplica la migración con `npm run db:migrate` antes de habilitar el flujo. La tarea de expiración corre al iniciar el backend y luego cada hora.
 
@@ -60,7 +60,7 @@ La tabla de conexiones se crea con `npm run db:migrate`. Sin credenciales OAuth 
 
 ## RAG
 
-El RAG pertenece a Verdia y utiliza Google Drive como origen documental y Google Cloud como infraestructura RAG. MySQL conserva metadata y entidades de aplicación/documentos.
+El RAG pertenece a Verdia y utiliza Google Drive como origen documental y Google Cloud como infraestructura RAG. PostgreSQL conserva metadata y entidades de aplicación/documentos.
 
 ## CRM administrativo
 

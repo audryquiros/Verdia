@@ -6,10 +6,12 @@ export const env = {
   SESSION_JWT_SECRET: process.env.SESSION_JWT_SECRET || '',
   AUTH_COOKIE_SAME_SITE: process.env.AUTH_COOKIE_SAME_SITE || 'Lax',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  DATABASE_URL: process.env.DATABASE_URL || '',
+  DB_SSL: process.env.DB_SSL === 'true',
   DB_HOST: process.env.DB_HOST || 'localhost',
-  DB_PORT: Number(process.env.DB_PORT || 3306),
+  DB_PORT: Number(process.env.DB_PORT || 5432),
   DB_NAME: process.env.DB_NAME || 'verdia',
-  DB_USER: process.env.DB_USER || 'root',
+  DB_USER: process.env.DB_USER || 'postgres',
   DB_PASSWORD: process.env.DB_PASSWORD || '',
   GOOGLE_DRIVE_FOLDER_ID: process.env.GOOGLE_DRIVE_FOLDER_ID || '',
   GOOGLE_APPLICATION_CREDENTIALS: process.env.GOOGLE_APPLICATION_CREDENTIALS || '',
@@ -38,7 +40,8 @@ export const env = {
 };
 
 if (env.NODE_ENV === 'production') {
-  const requiredVariables = ['CORS_ORIGIN', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'GROQ_API_KEY', 'N8N_WEBHOOK_BASE_URL', 'N8N_WEBHOOK_TOKEN', 'SESSION_JWT_SECRET'];
+  const requiredVariables = ['CORS_ORIGIN', 'GROQ_API_KEY', 'N8N_WEBHOOK_BASE_URL', 'N8N_WEBHOOK_TOKEN', 'SESSION_JWT_SECRET'];
+  if (!env.DATABASE_URL) requiredVariables.push('DATABASE_URL');
   const missingVariables = requiredVariables.filter((name) => !process.env[name]?.trim());
   try {
     const frontendOrigin = new URL(env.CORS_ORIGIN);
@@ -82,5 +85,8 @@ if (env.NODE_ENV === 'production') {
 
   if (missingVariables.length) {
     throw new Error(`Configuración de producción incompleta: ${missingVariables.join(', ')}.`);
+  }
+  if (!/^postgres(?:ql)?:\/\//i.test(env.DATABASE_URL)) {
+    throw new Error('Configuración de producción inválida: DATABASE_URL debe apuntar a PostgreSQL.');
   }
 }

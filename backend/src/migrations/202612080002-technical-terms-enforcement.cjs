@@ -6,9 +6,9 @@ module.exports = {
     if (!tables.includes('usuarios')) return;
     const columns = await queryInterface.describeTable('usuarios');
     const additions = {
-      admin_denial_count: { type: Sequelize.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+      admin_denial_count: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       admin_denial_window_at: { type: Sequelize.DATE, allowNull: true },
-      technical_strikes: { type: Sequelize.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+      technical_strikes: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       suspension_until: { type: Sequelize.DATE, allowNull: true },
       pending_security_notice: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
       permanent_ban_at: { type: Sequelize.DATE, allowNull: true },
@@ -20,11 +20,11 @@ module.exports = {
 
     if (!tables.includes('infracciones_tecnicas')) {
       await queryInterface.createTable('infracciones_tecnicas', {
-        id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-        usuario_id: { type: Sequelize.BIGINT.UNSIGNED, allowNull: true },
+        id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
+        usuario_id: { type: Sequelize.BIGINT, allowNull: true },
         correo_hash: { type: Sequelize.STRING(64), allowNull: false },
         senal: { type: Sequelize.STRING(80), allowNull: false },
-        intento_count: { type: Sequelize.INTEGER.UNSIGNED, allowNull: false },
+        intento_count: { type: Sequelize.INTEGER, allowNull: false },
         sancion: { type: Sequelize.STRING(40), allowNull: false },
         suspension_hasta: { type: Sequelize.DATE, allowNull: true },
         created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },

@@ -17,6 +17,7 @@ import { issueCsrfCookie } from './middlewares/csrf.middleware.js';
 const app = express();
 app.locals.db = db;
 app.use(securityHeaders);
+app.get('/healthz', (_req, res) => res.status(200).json({ status: 'ok' }));
 app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '12mb' }));
 app.use('/api', issueCsrfCookie, routes);
@@ -63,10 +64,10 @@ async function startServer() {
     startMonthlyReportScheduler(db);
     app.listen(env.PORT, () => {
       console.log(`Verdia API running on http://localhost:${env.PORT}`);
-      console.log(`MySQL conectado a ${env.DB_NAME}`);
+      console.log(`PostgreSQL conectado${env.DATABASE_URL ? ' mediante DATABASE_URL' : ` a ${env.DB_NAME}`}`);
     });
   } catch (error) {
-    console.error('No se pudo conectar a MySQL:', error.message);
+    console.error('No se pudo conectar a PostgreSQL:', error.message);
     process.exit(1);
   }
 }

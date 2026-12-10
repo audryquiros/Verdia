@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: verdia-api
+    branch: codex/deploy-free-hosting
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run db:setup
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: AUTH_COOKIE_SAME_SITE
+        value: Lax
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SESSION_JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: N8N_WEBHOOK_BASE_URL
+        sync: false
+      - key: N8N_WEBHOOK_TOKEN
+        sync: false
+      - key: ACCOUNT_CLOSURE_ENCRYPTION_KEY
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/google-service-account.json
+      - key: RAG_SPACE_ID
+        sync: false
+      - key: MAIL_OAUTH_STATE_SECRET
+        sync: false
+      - key: MAIL_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: GOOGLE_MAIL_CLIENT_ID
+        sync: false
+      - key: GOOGLE_MAIL_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_MAIL_REDIRECT_URI
+        sync: false
+      - key: MICROSOFT_MAIL_CLIENT_ID
+        sync: false
+      - key: MICROSOFT_MAIL_CLIENT_SECRET
+        sync: false
+      - key: MICROSOFT_MAIL_REDIRECT_URI
+        sync: false
+      - key: OAUTH_STATE_SECRET
+        sync: false
+      - key: GOOGLE_AUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_AUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_AUTH_REDIRECT_URI
+        sync: false
+      - key: MICROSOFT_AUTH_CLIENT_ID
+        sync: false
+      - key: MICROSOFT_AUTH_CLIENT_SECRET
+        sync: false
+      - key: MICROSOFT_AUTHORITY
+        value: common
+      - key: MICROSOFT_AUTH_REDIRECT_URI
+        sync: false

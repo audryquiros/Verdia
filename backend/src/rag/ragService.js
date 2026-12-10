@@ -42,7 +42,7 @@ export async function answerWithRag({ query, spaceId, limit = 5, database = db, 
     : [];
   const context = buildContext(results.slice(0, 5));
   let answer = buildAnswer(results);
-  let provider = 'mysql-full-text-search';
+  let provider = 'postgres-full-text-search';
   let model = null;
   let financeContext = null;
   let movementDraft = null;

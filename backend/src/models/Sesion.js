@@ -2,8 +2,8 @@ import { defineModel, DataTypes } from './_factory.js';
 
 export function initSesion(sequelize) {
   return defineModel(sequelize, 'Sesion', 'sesiones', {
-    id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-    usuario_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+    id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+    usuario_id: { type: DataTypes.BIGINT, allowNull: false },
     token_hash: { type: DataTypes.STRING(255), allowNull: false },
     ip: { type: DataTypes.STRING(45), allowNull: true },
     user_agent: { type: DataTypes.STRING(500), allowNull: true },

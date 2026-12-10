@@ -18,14 +18,14 @@ module.exports = {
 
     const docs = await queryInterface.describeTable('documentos');
     if (!docs.descripcion) await queryInterface.addColumn('documentos', 'descripcion', { type: Sequelize.STRING(500), allowNull: true });
-    if (!docs.subido_por_usuario_id) await queryInterface.addColumn('documentos', 'subido_por_usuario_id', { type: Sequelize.BIGINT.UNSIGNED, allowNull: true });
+    if (!docs.subido_por_usuario_id) await queryInterface.addColumn('documentos', 'subido_por_usuario_id', { type: Sequelize.BIGINT, allowNull: true });
     if (!docs.publicado_at) await queryInterface.addColumn('documentos', 'publicado_at', { type: Sequelize.DATE, allowNull: true });
 
     if (!normalized.includes('casos_soporte')) {
       await queryInterface.createTable('casos_soporte', {
-        id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-        usuario_id: { type: Sequelize.BIGINT.UNSIGNED, allowNull: false, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'CASCADE' },
-        asignado_a_usuario_id: { type: Sequelize.BIGINT.UNSIGNED, allowNull: true, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'SET NULL' },
+        id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
+        usuario_id: { type: Sequelize.BIGINT, allowNull: false, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'CASCADE' },
+        asignado_a_usuario_id: { type: Sequelize.BIGINT, allowNull: true, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'SET NULL' },
         asunto: { type: Sequelize.STRING(180), allowNull: false },
         estado: { type: Sequelize.ENUM('NUEVO','EN_PROGRESO','ESPERANDO_USUARIO','RESUELTO','CERRADO'), allowNull: false, defaultValue: 'NUEVO' },
         prioridad: { type: Sequelize.ENUM('BAJA','NORMAL','ALTA','URGENTE'), allowNull: false, defaultValue: 'NORMAL' },
@@ -33,19 +33,19 @@ module.exports = {
         mensaje_inicial: { type: Sequelize.TEXT, allowNull: false },
         resuelto_at: { type: Sequelize.DATE, allowNull: true },
         created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
-        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
+        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       });
     }
 
     if (!normalized.includes('mensajes_soporte')) {
       await queryInterface.createTable('mensajes_soporte', {
-        id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-        caso_soporte_id: { type: Sequelize.BIGINT.UNSIGNED, allowNull: false, references: { model: 'casos_soporte', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'CASCADE' },
+        id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
+        caso_soporte_id: { type: Sequelize.BIGINT, allowNull: false, references: { model: 'casos_soporte', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'CASCADE' },
         autor_tipo: { type: Sequelize.ENUM('USUARIO','ADMIN','SISTEMA'), allowNull: false },
-        autor_usuario_id: { type: Sequelize.BIGINT.UNSIGNED, allowNull: true, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'SET NULL' },
+        autor_usuario_id: { type: Sequelize.BIGINT, allowNull: true, references: { model: 'usuarios', key: 'id' }, onUpdate: 'CASCADE', onDelete: 'SET NULL' },
         contenido: { type: Sequelize.TEXT, allowNull: false },
         created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
-        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
+        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       });
     }
 

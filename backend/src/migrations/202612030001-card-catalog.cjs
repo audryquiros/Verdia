@@ -6,7 +6,7 @@ module.exports = {
 
     if (!tables.includes('catalogo_tarjetas')) {
       await queryInterface.createTable('catalogo_tarjetas', {
-        id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+        id: { type: Sequelize.BIGINT, autoIncrement: true, primaryKey: true },
         codigo: { type: Sequelize.STRING(120), allowNull: false, unique: true },
         banco: { type: Sequelize.STRING(120), allowNull: false },
         marca: { type: Sequelize.STRING(30), allowNull: false },
@@ -16,14 +16,14 @@ module.exports = {
         imagen_url: { type: Sequelize.STRING(1000), allowNull: true },
         activa: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
         created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
-        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
+        updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       });
     }
 
     const tarjetas = await queryInterface.describeTable('tarjetas');
     if (!tarjetas.catalogo_tarjeta_id) {
       await queryInterface.addColumn('tarjetas', 'catalogo_tarjeta_id', {
-        type: Sequelize.BIGINT.UNSIGNED,
+        type: Sequelize.BIGINT,
         allowNull: true,
         references: { model: 'catalogo_tarjetas', key: 'id' },
         onUpdate: 'CASCADE',

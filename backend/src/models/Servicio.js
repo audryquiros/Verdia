@@ -13,7 +13,7 @@ export function initServicio(sequelize) {
     moneda: { type: DataTypes.CHAR(3), allowNull: false, defaultValue: 'CRC' },
     frecuencia: { type: DataTypes.STRING(30), allowNull: false, defaultValue: 'monthly' },
     fecha_vencimiento: { type: DataTypes.DATEONLY, allowNull: true },
-    dias_recordatorio: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 3 },
+    dias_recordatorio: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 3 },
     url_pago: { type: DataTypes.STRING(1000), allowNull: true },
     activa: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     datos_adicionales: { type: DataTypes.JSON, allowNull: true },
