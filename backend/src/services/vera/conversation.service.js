@@ -388,6 +388,17 @@ export async function sendConversationMessage(db, { userId, message, conversatio
         } : attachment ? { type: 'document', name: attachment.fileName } : null,
       })
       : null;
+  if (emailSourceRow && emailTransferSignal?.signalType === 'movement' && proposal && proposal.kind !== 'transfer') {
+    const metadata = typeof emailSourceRow.metadatos === 'string'
+      ? (() => { try { return JSON.parse(emailSourceRow.metadatos); } catch { return {}; } })()
+      : emailSourceRow.metadatos || {};
+    await emailSourceRow.update({
+      metadatos: {
+        ...metadata,
+        transferSignal: { ...emailTransferSignal, proposalId: proposal.id },
+      },
+    });
+  }
   let proposalOptions = null;
   if (proposal) {
     answer = proposal.type && proposal.type !== 'movement'

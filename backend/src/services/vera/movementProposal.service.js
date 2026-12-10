@@ -159,26 +159,32 @@ function normalizeAccountHint(value) {
 }
 
 export function extractEmailTransferSignal(movementDraft, evidenceText = '') {
-  if (!movementDraft || movementDraft.kind !== 'transfer') return null;
-  const direction = movementDraft.direction;
+  if (!movementDraft || !['transfer', 'income', 'expense'].includes(movementDraft.kind)) return null;
+  const isMovementPair = movementDraft.kind !== 'transfer';
+  const direction = isMovementPair
+    ? movementDraft.kind === 'expense' ? 'outgoing' : 'incoming'
+    : movementDraft.direction;
   const amount = Number(movementDraft.amount);
   const currency = movementDraft.currency;
   const date = String(movementDraft.date || '');
   const confidence = Number(movementDraft.confidence);
   const accountHint = typeof movementDraft.accountHint === 'string' ? movementDraft.accountHint.trim().slice(0, 100) : '';
+  const matchHint = String(accountHint || (isMovementPair ? movementDraft.description || movementDraft.merchant : '') || '').trim().slice(0, 100);
   const normalizedText = normalizeAccountHint(evidenceText);
-  const normalizedHint = normalizeAccountHint(accountHint);
+  const normalizedHint = normalizeAccountHint(matchHint);
   const parsedDate = new Date(`${date}T12:00:00Z`);
   const clearTransfer = /\btransfer(?:encia)?s?\b|\btraspas(?:o|ar)\b|\btraslado entre cuentas\b/i.test(evidenceText);
+  const pairedMovementClue = /\btransfer(?:encia)?s?\b|\btraspas(?:o|ar)\b|\btraslado entre cuentas\b|\brecarg(?:a|ar|o|ado|ada)\b|\bdep[oó]sit(?:o|ar)\b/i.test(evidenceText);
   if (!['incoming', 'outgoing'].includes(direction)
     || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000_000
     || !['CRC', 'USD'].includes(currency)
     || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date
     || isFutureSystemDate(date)
-    || !Number.isFinite(confidence) || confidence < 0.9 || confidence > 1
-    || !accountHint || !normalizedText.includes(normalizedHint)
-    || !clearTransfer || !emailEvidenceSupports(amount, currency, evidenceText)) return null;
-  return { direction, amount, currency, date, confidence, accountHint };
+    || !Number.isFinite(confidence) || confidence < (isMovementPair ? 0.85 : 0.9) || confidence > 1
+    || !matchHint || !normalizedText.includes(normalizedHint)
+    || !(isMovementPair ? pairedMovementClue : clearTransfer)
+    || !emailEvidenceSupports(amount, currency, evidenceText)) return null;
+  return { direction, amount, currency, date, confidence, accountHint, matchHint, ...(isMovementPair ? { signalType: 'movement' } : {}) };
 }
 
 function jsonValue(value) {
@@ -190,7 +196,7 @@ function transferSignalsMatch(first, second) {
   if (!first || !second || first.direction === second.direction
     || first.currency !== second.currency
     || Math.round(Number(first.amount) * 100) !== Math.round(Number(second.amount) * 100)
-    || normalizeAccountHint(first.accountHint) === normalizeAccountHint(second.accountHint)) return false;
+    || normalizeAccountHint(first.matchHint || first.accountHint) === normalizeAccountHint(second.matchHint || second.accountHint)) return false;
   const firstDate = new Date(`${first.date}T00:00:00Z`).getTime();
   const secondDate = new Date(`${second.date}T00:00:00Z`).getTime();
   return Number.isFinite(firstDate) && Number.isFinite(secondDate)
@@ -206,15 +212,29 @@ export async function createPairedEmailTransferProposal(db, { userId, currentSou
       lock: transaction.LOCK.UPDATE,
       transaction,
     });
-    const candidates = recentSources.filter((row) => {
+    const matchingSources = recentSources.filter((row) => {
       if (String(row.id) === String(currentSourceId)) return false;
       const metadata = jsonValue(row.metadatos);
       const priorSignal = metadata.transferSignal;
       return !priorSignal?.matchedProposalId && transferSignalsMatch(priorSignal, signal);
     });
+    const candidates = [];
+    for (const row of matchingSources) {
+      const metadata = jsonValue(row.metadatos);
+      const priorSignal = metadata.transferSignal;
+      const pendingProposal = priorSignal.signalType === 'movement' && priorSignal.proposalId
+        ? await db.PropuestaVera.findOne({
+          where: { id: priorSignal.proposalId, tipo: 'MOVIMIENTO', estado: 'PENDIENTE' },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        })
+        : null;
+      if (priorSignal.signalType === 'movement' && !pendingProposal) continue;
+      candidates.push({ row, pendingProposal });
+    }
     if (candidates.length !== 1) return null;
 
-    const prior = candidates[0];
+    const { row: prior, pendingProposal } = candidates[0];
     const priorMetadata = jsonValue(prior.metadatos);
     const currentMetadata = jsonValue(source.metadata);
     const priorSignal = priorMetadata.transferSignal;
@@ -234,26 +254,37 @@ export async function createPairedEmailTransferProposal(db, { userId, currentSou
       receivedAt: source.receivedAt || null,
       accountHint: signal.accountHint,
     };
-    const proposal = await db.PropuestaVera.create({
-      mensaje_id: messageId,
-      tipo: 'MOVIMIENTO',
-      contenido_estructurado: {
-        kind: 'transfer',
-        amount: signal.amount,
-        currency: signal.currency,
-        date: signal.date,
-        description: 'Transferencia entre tus cuentas',
-        transfer: {
-          originAccountHint: outgoing.accountHint,
-          destinationAccountHint: incoming.accountHint,
-        },
-        source: { type: 'email_transfer', emails: [priorDetails, currentDetails] },
+    const transferDraft = {
+      kind: 'transfer',
+      amount: signal.amount,
+      currency: signal.currency,
+      date: signal.date,
+      description: 'Transferencia entre tus cuentas',
+      transfer: {
+        originAccountHint: outgoing.accountHint,
+        destinationAccountHint: incoming.accountHint,
       },
-      confianza: Math.min(Number(signal.confidence), Number(priorSignal.confidence)),
-      estado: 'PENDIENTE',
-      expira_en: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      version_modelo: 'groq-email-transfer-v1',
-    }, { transaction });
+      source: { type: 'email_transfer', emails: [priorDetails, currentDetails] },
+    };
+    const proposal = pendingProposal
+      ? await pendingProposal.update({
+        contenido_estructurado: transferDraft,
+        confianza: Math.min(Number(signal.confidence), Number(priorSignal.confidence)),
+      }, { transaction })
+      : await db.PropuestaVera.create({
+        mensaje_id: messageId,
+        tipo: 'MOVIMIENTO',
+        contenido_estructurado: transferDraft,
+        confianza: Math.min(Number(signal.confidence), Number(priorSignal.confidence)),
+        estado: 'PENDIENTE',
+        expira_en: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        version_modelo: 'groq-email-transfer-v1',
+      }, { transaction });
+    if (pendingProposal) {
+      await db.Mensaje.update({
+        contenido: 'Vera identificó una posible transferencia junto con otro aviso bancario. Selecciona las cuentas de origen y destino y confirma para registrarla.',
+      }, { where: { id: prior.mensaje_id }, transaction });
+    }
 
     await prior.update({ metadatos: { ...priorMetadata, transferSignal: { ...priorSignal, matchedProposalId: proposal.id } } }, { transaction });
     await db.FuenteMensaje.update({
