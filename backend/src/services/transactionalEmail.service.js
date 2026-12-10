@@ -1,6 +1,9 @@
 import { env } from '../config/env.js';
 import { google } from 'googleapis';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const configured = Boolean(
   env.GMAIL_SENDER_CLIENT_ID
@@ -17,7 +20,7 @@ function createGmailClient() {
 }
 
 const gmail = createGmailClient();
-const brandLogoUrl = `${env.CORS_ORIGIN.replace(/\/+$/, '')}/verdia-email-logo.svg`;
+const brandLogo = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../assets/verdia-email-logo.png'));
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -43,7 +46,7 @@ function brandedEmail({ preheader, greeting, title, body, actionLabel, actionUrl
           <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4ede1;border-radius:18px;overflow:hidden;">
             <tr>
               <td style="padding:22px 30px;background-color:#f3f6ef;border-bottom:1px solid #e4ede1;">
-                <img src="${brandLogoUrl}" alt="Verdia" width="160" style="display:block;width:160px;max-width:100%;height:auto;border:0;">
+                <img src="cid:verdia-email-logo" alt="Verdia" width="160" style="display:block;width:160px;max-width:100%;height:auto;border:0;">
                 <span style="display:block;margin-top:8px;color:#58715f;font-size:12px;line-height:18px;">Tus finanzas, más simples</span>
               </td>
             </tr>
@@ -129,8 +132,8 @@ export function renderTransactionalEmailPreview(event, payload) {
   return messageFor(event, payload).html;
 }
 
-function wrapBase64(value) {
-  const encoded = Buffer.from(value, 'utf8').toString('base64');
+function wrapBase64Buffer(value) {
+  const encoded = value.toString('base64');
   return encoded.match(/.{1,76}/g)?.join('\r\n') || '';
 }
 
@@ -139,7 +142,8 @@ function safeHeader(value) {
 }
 
 function encodeRawMessage(message) {
-  const boundary = `verdia_${randomUUID()}`;
+  const alternativeBoundary = `verdia_alt_${randomUUID()}`;
+  const relatedBoundary = `verdia_related_${randomUUID()}`;
   const sender = safeHeader(env.GMAIL_SENDER_EMAIL);
   const recipient = safeHeader(message.to);
   const subject = `=?UTF-8?B?${Buffer.from(message.subject, 'utf8').toString('base64')}?=`;
@@ -148,19 +152,30 @@ function encodeRawMessage(message) {
     `To: ${recipient}`,
     `Subject: ${subject}`,
     'MIME-Version: 1.0',
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    `Content-Type: multipart/related; boundary="${relatedBoundary}"; type="multipart/alternative"`,
     '',
-    `--${boundary}`,
+    `--${relatedBoundary}`,
+    `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`,
+    '',
+    `--${alternativeBoundary}`,
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    wrapBase64(message.text),
-    `--${boundary}`,
+    wrapBase64Buffer(Buffer.from(message.text, 'utf8')),
+    `--${alternativeBoundary}`,
     'Content-Type: text/html; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    wrapBase64(message.html),
-    `--${boundary}--`,
+    wrapBase64Buffer(Buffer.from(message.html, 'utf8')),
+    `--${alternativeBoundary}--`,
+    `--${relatedBoundary}`,
+    'Content-Type: image/png; name="verdia-email-logo.png"',
+    'Content-Transfer-Encoding: base64',
+    'Content-ID: <verdia-email-logo>',
+    'Content-Disposition: inline; filename="verdia-email-logo.png"',
+    '',
+    wrapBase64Buffer(brandLogo),
+    `--${relatedBoundary}--`,
     '',
   ].join('\r\n');
   return Buffer.from(mime, 'utf8').toString('base64url');
