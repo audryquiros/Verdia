@@ -33,7 +33,7 @@
   font-family: var(--font-heading);
   font-size: 1.6rem;
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   color: var(--graphite);
   margin-top: 3px;
 }
@@ -457,7 +457,7 @@
   font-family: var(--font-heading);
   font-size: 1.6rem;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   color: var(--graphite);
   white-space: nowrap;
 }
@@ -735,6 +735,11 @@
 .stats-grid .stat-card:nth-child(3) .stat-value-row small svg {
   width: 10px;
   height: 10px;
+}
+
+.dashboard .stats-grid .stat-copy strong,
+.dashboard .summary-card .donut strong {
+  letter-spacing: normal;
 }
 
 /* Ingresos del mes — igual al lenguaje visual de Gastos, adaptado al indicador positivo. */

@@ -43,7 +43,7 @@
 .account-stat--yellow .account-stat-icon{color:#8B6A1B}
 .account-stat-copy{min-width:0;display:flex;flex-direction:column}
 .account-stat-copy span{font-size:.6667rem;line-height:1.05;font-weight:500;color:#65736C}
-.account-stat-copy strong{font-family:var(--font-heading);font-size:1.6667rem;line-height:1.04;letter-spacing:-.035em;color:var(--graphite);margin-top:2px;white-space:nowrap}
+.account-stat-copy strong{font-family:var(--font-heading);font-size:1.6667rem;line-height:1.04;letter-spacing:normal;color:var(--graphite);margin-top:2px;white-space:nowrap}
 .account-stat-copy small{font-size:.5333rem;line-height:1.05;font-weight:650;color:var(--muted);margin-top:3px}
 
 :root[data-theme="dark"] .accounts-page .account-stat {
@@ -101,7 +101,7 @@
 .account-card>strong{font-family:var(--font-heading);font-size:1.1333rem;line-height:1.2;color:var(--graphite)}
 .account-type{font-size:.6667rem;color:var(--muted);margin-top:4px}
 .account-financial-row{margin-top:auto;padding-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;min-width:0}
-.account-balance{font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-.035em;color:var(--graphite);line-height:1.05;white-space:nowrap}
+.account-balance{font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:normal;color:var(--graphite);line-height:1.05;white-space:nowrap}
 .account-actions{display:flex;gap:8px;align-items:center;flex:none;margin:0}
 .account-actions .btn{min-height:34px;padding:0 13px;font-size:.6667rem;font-weight:750;border-radius:10px}
 .icon-button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--forest);display:grid;place-items:center;transition:background .15s ease,border-color .15s ease}
