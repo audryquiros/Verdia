@@ -11,5 +11,8 @@
 :root[data-theme="dark"] .guide-bubble,[data-theme="dark"] .guide-bubble{--surface:#1d3027;--text-primary:#eef4eb;--text-secondary:#c2d0c5;--text-muted:#9daf9f;border-color:#405748}.guide-bubble{max-height:calc(100dvh - 32px);overflow:auto}
 @keyframes guide-pop{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1}}
 @media(max-width:600px){.guide-spotlight{border-radius:14px}.guide-bubble{left:16px!important;right:16px!important;top:auto!important;bottom:max(16px,env(safe-area-inset-bottom))!important;width:auto;max-height:min(42dvh,330px);overflow:auto;transform:none!important;padding:16px}.guide-bubble-heading img{width:40px;height:40px}.guide-bubble-heading h2{font-size:16px}.guide-bubble p{font-size:13px;margin:12px 0}.guide-bubble footer{align-items:flex-end}.guide-bubble footer div{gap:5px}.guide-bubble footer button{padding:7px 8px;font-size:11px}}
-@media(max-width:600px){.guide-help-button{right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:46px;padding:0 15px}}
+/* En tablet se separa de las pestañas verticales de Perfil y Configuración. */
+@media(min-width:851px) and (max-width:1050px){.guide-help-button{right:70px;bottom:20px}}
+/* En móvil queda por encima de las pestañas inferiores y de la navegación. */
+@media(max-width:850px){.guide-help-button{right:12px;bottom:calc(66px + max(16px,env(safe-area-inset-bottom)));min-height:46px;padding:0 15px}}
 @media(prefers-reduced-motion:reduce){.guide-progress span,.guide-help-button{transition:none}.guide-bubble{animation:none}}
