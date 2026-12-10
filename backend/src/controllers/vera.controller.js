@@ -96,6 +96,7 @@ export async function confirmProposal(req, res, next) {
         userId: req.auth.user.id,
         accountId: req.body.accountId,
         categoryId: req.body.categoryId,
+        kind: req.body.kind,
         originAccountId: req.body.originAccountId,
         destinationAccountId: req.body.destinationAccountId,
         date: req.body.date,

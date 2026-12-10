@@ -40,6 +40,7 @@ const examples = [
 ];
 
 function MovementProposalCard({ proposal, options, onResolved }) {
+  const [kind, setKind] = useState(proposal.kind);
   const [accountId, setAccountId] = useState('');
   const [originAccountId, setOriginAccountId] = useState('');
   const [destinationAccountId, setDestinationAccountId] = useState('');
@@ -48,12 +49,27 @@ function MovementProposalCard({ proposal, options, onResolved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const eligibleAccounts = (options?.accounts || []).filter((account) => account.moneda === proposal.currency);
-  const eligibleCategories = (options?.categories || []).filter((category) => category.tipo === (proposal.kind === 'income' ? 'INGRESO' : 'GASTO'));
+  const eligibleCategories = (options?.categories || []).filter((category) => category.tipo === (kind === 'income' ? 'INGRESO' : 'GASTO'));
   const isTransfer = proposal.kind === 'transfer';
   const pending = proposal.status === 'PENDIENTE';
   const today = getSystemToday();
   const futureDate = Boolean(date && date > today);
   const amount = new Intl.NumberFormat('es-CR', { style: 'currency', currency: proposal.currency }).format(proposal.amount);
+
+  useEffect(() => {
+    if (isTransfer || !eligibleCategories.length) return;
+    if (!eligibleCategories.some((category) => String(category.id) === categoryId)) {
+      setCategoryId(String(eligibleCategories[0].id));
+    }
+  }, [categoryId, eligibleCategories, isTransfer]);
+
+  function changeKind(nextKind) {
+    setKind(nextKind);
+    const nextCategories = (options?.categories || []).filter((category) => category.tipo === (nextKind === 'income' ? 'INGRESO' : 'GASTO'));
+    setCategoryId((current) => nextCategories.some((category) => String(category.id) === current)
+      ? current
+      : String(nextCategories[0]?.id || ''));
+  }
 
   useEffect(() => {
     if (!isTransfer && !accountId && eligibleAccounts.length) setAccountId(String(eligibleAccounts[0].id));
@@ -77,7 +93,7 @@ function MovementProposalCard({ proposal, options, onResolved }) {
     try {
       await confirmVeraProposal(proposal.id, isTransfer
         ? { originAccountId, destinationAccountId, date }
-        : { accountId, categoryId, date });
+        : { accountId, categoryId, date, kind });
       onResolved(proposal.id, 'CONFIRMADA');
     } catch (err) {
       setError(err.message || 'No se pudo registrar el movimiento.');
@@ -102,7 +118,7 @@ function MovementProposalCard({ proposal, options, onResolved }) {
   return (
     <div className="vera-proposal">
       <strong className="vera-proposal-label">{isTransfer ? 'Revisa la transferencia sugerida' : 'Revisa el movimiento sugerido'}</strong>
-      <p className="vera-proposal-amount">{isTransfer ? 'Transferencia entre cuentas' : proposal.kind === 'income' ? 'Ingreso' : 'Gasto'} · {amount}</p>
+      <p className="vera-proposal-amount">{isTransfer ? 'Transferencia entre cuentas' : kind === 'income' ? 'Ingreso' : 'Gasto'} · {amount}</p>
       <p className="vera-proposal-detail">{proposal.description}{proposal.merchant ? ` · ${proposal.merchant}` : ''}</p>
       {proposal.source?.type === 'email' && [proposal.source].map((source, index) => (
         <p className="vera-proposal-origin" key={`source-${index}`}>
@@ -137,11 +153,14 @@ function MovementProposalCard({ proposal, options, onResolved }) {
             </div>
           ) : <p className="vera-proposal-detail">Necesitas dos cuentas activas en {proposal.currency} para confirmar esta transferencia.</p>) : eligibleAccounts.length > 0 && eligibleCategories.length > 0 ? (
             <div className="vera-proposal-fields">
+              <label>Tipo de movimiento
+                <CustomSelect value={kind} options={[{ value: 'income', label: 'Ingreso' }, { value: 'expense', label: 'Gasto' }]} onChange={changeKind} ariaLabel="Tipo de movimiento" portalMenu />
+              </label>
               <label>Cuenta
                 <CustomSelect value={accountId} options={eligibleAccounts.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setAccountId} ariaLabel="Cuenta del movimiento" portalMenu />
               </label>
-              <label>{proposal.kind === 'income' ? 'Tipo de ingreso' : 'Categoría'}
-                <CustomSelect value={categoryId} options={eligibleCategories.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setCategoryId} ariaLabel={proposal.kind === 'income' ? 'Tipo de ingreso' : 'Categoría del movimiento'} portalMenu />
+              <label>{kind === 'income' ? 'Tipo de ingreso' : 'Categoría'}
+                <CustomSelect value={categoryId} options={eligibleCategories.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setCategoryId} ariaLabel={kind === 'income' ? 'Tipo de ingreso' : 'Categoría del movimiento'} portalMenu />
               </label>
               <label>Fecha
                 <input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} />

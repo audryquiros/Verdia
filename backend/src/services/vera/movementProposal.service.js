@@ -625,7 +625,7 @@ async function findOwnedProposal(db, proposalId, userId, transaction) {
   });
 }
 
-export async function confirmMovementProposal(db, { proposalId, userId, accountId, categoryId, originAccountId, destinationAccountId, date }) {
+export async function confirmMovementProposal(db, { proposalId, userId, accountId, categoryId, kind: requestedKind, originAccountId, destinationAccountId, date }) {
   const result = await db.sequelize.transaction(async (transaction) => {
     const proposal = await findOwnedProposal(db, proposalId, userId, transaction);
     if (!proposal) throw Object.assign(new Error('La propuesta no existe.'), { status: 404 });
@@ -697,7 +697,10 @@ export async function confirmMovementProposal(db, { proposalId, userId, accountI
     if (!account) throw Object.assign(new Error('Selecciona una cuenta activa de tu espacio financiero.'), { status: 400 });
     if (account.moneda !== draft.currency) throw Object.assign(new Error('La moneda de la cuenta no coincide con la del movimiento.'), { status: 400 });
 
-    const kind = draft.kind === 'income' ? 'income' : 'expense';
+    const kind = requestedKind ?? (draft.kind === 'income' ? 'income' : 'expense');
+    if (!['income', 'expense'].includes(kind)) {
+      throw Object.assign(new Error('Selecciona si el movimiento es un ingreso o un gasto.'), { status: 400 });
+    }
     const selectedCategoryId = categoryId || draft.categoryId;
     if (!selectedCategoryId || !/^\d{1,20}$/.test(String(selectedCategoryId))) {
       throw Object.assign(new Error('Selecciona una categoría.'), { status: 400 });
