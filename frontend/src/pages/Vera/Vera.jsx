@@ -140,7 +140,7 @@ function MovementProposalCard({ proposal, options, onResolved }) {
       {pending ? (
         <>
           {isTransfer ? (eligibleAccounts.length >= 2 ? (
-            <div className="vera-proposal-fields">
+            <div className="vera-proposal-fields is-transfer">
               <label>Sale de
                 <CustomSelect value={originAccountId} options={eligibleAccounts.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setOriginAccountId} ariaLabel="Cuenta de origen de la transferencia" portalMenu />
                 {proposal.transfer?.originAccountHint && <small>El aviso menciona: {proposal.transfer.originAccountHint}</small>}
