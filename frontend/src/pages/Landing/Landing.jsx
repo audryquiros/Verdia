@@ -9,6 +9,7 @@ import TermsModal from '../../components/TermsModal/TermsModal.jsx';
 import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
 
 import logo from '../../assets/landing/verdia-logo.svg';
+import darkLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
 import vine from '../../assets/landing/botanical/enredadera-horizontal.png';
 
 export default function Landing() {
@@ -32,7 +33,7 @@ export default function Landing() {
     <div className="landing-page">
       <header className="landing-nav">
         <Link to="/" className="landing-brand" aria-label="Verdia, inicio">
-          <img src={logo} alt="Verdia" />
+          <img src={theme === 'dark' ? darkLogo : logo} alt="Verdia" />
         </Link>
 
         <nav className="landing-links" aria-label="Navegación principal">
