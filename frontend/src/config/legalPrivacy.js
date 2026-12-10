@@ -1,1 +1,1 @@
-export const PRIVACY_NOTICE_VERSION = '2026-12-08-v0.2';
+export const PRIVACY_NOTICE_VERSION = '2026-12-10-v0.3';

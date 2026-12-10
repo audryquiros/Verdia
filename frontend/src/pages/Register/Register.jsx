@@ -22,6 +22,7 @@ export default function Register() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [privacyNoticeRead, setPrivacyNoticeRead] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const passwordRequirements = getPasswordRequirements(password);
   const passwordIsStrong = isStrongPassword(password);
@@ -29,7 +30,24 @@ export default function Register() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitted(true);
     setError('');
+
+    const missing = [];
+    if (!name.trim()) missing.push('nombre');
+    if (!email.trim()) missing.push('correo electrónico');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) missing.push('un correo electrónico válido');
+    if (!password) missing.push('contraseña');
+    else if (!passwordIsStrong) missing.push('cumplir los requisitos de contraseña');
+    if (!confirmPassword) missing.push('confirmación de contraseña');
+    else if (password !== confirmPassword) missing.push('confirmar la misma contraseña');
+    if (!termsAccepted) missing.push('aceptar los Términos y condiciones');
+    if (!privacyNoticeRead) missing.push('confirmar la lectura del Aviso de privacidad');
+    if (!adultConfirmed) missing.push('confirmar que tienes 18 años o más');
+    if (missing.length) {
+      setError(`Revisa lo que falta para crear tu cuenta: ${missing.join('; ')}.`);
+      return;
+    }
 
     if (!termsAccepted) {
       setError('Lee y acepta los Términos y condiciones antes de crear tu cuenta.');
@@ -77,7 +95,7 @@ export default function Register() {
         <Logo />
       </div>
 
-      <form className="auth-card auth-register-card" onSubmit={handleSubmit}>
+      <form className="auth-card auth-register-card" onSubmit={handleSubmit} noValidate>
         <div className="auth-title">
           <h1>Crear cuenta</h1>
           <p>Comienza a organizar tus finanzas</p>
@@ -88,11 +106,13 @@ export default function Register() {
           <input
             placeholder="Nombre completo"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => { setName(event.target.value); if (submitted) setError(''); }}
             autoComplete="name"
             required
+            aria-invalid={submitted && !name.trim()}
           />
         </label>
+        {submitted && !name.trim() && <p className="register-field-error" role="alert">Escribe tu nombre completo.</p>}
 
         <label>
           <Mail size={17} aria-hidden="true" />
@@ -100,11 +120,13 @@ export default function Register() {
             placeholder="Correo electrónico"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => { setEmail(event.target.value); if (submitted) setError(''); }}
             autoComplete="email"
             required
+            aria-invalid={submitted && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))}
           />
         </label>
+        {submitted && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) && <p className="register-field-error" role="alert">{email.trim() ? 'Escribe un correo electrónico válido.' : 'Escribe tu correo electrónico.'}</p>}
 
         <label>
           <LockKeyhole size={17} aria-hidden="true" />
@@ -112,11 +134,12 @@ export default function Register() {
             placeholder="Contraseña"
             type={showPassword ? 'text' : 'password'}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => { setPassword(event.target.value); if (submitted) setError(''); }}
             autoComplete="new-password"
             minLength={12}
             aria-describedby="register-password-rules"
             required
+            aria-invalid={submitted && (!password || !passwordIsStrong)}
           />
           <button
             type="button"
@@ -126,6 +149,7 @@ export default function Register() {
             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </label>
+        {submitted && (!password || !passwordIsStrong) && <p className="register-field-error" role="alert">{password ? 'La contraseña todavía no cumple todos los requisitos.' : 'Crea una contraseña.'}</p>}
 
         <ul className="register-password-rules" id="register-password-rules" aria-label="Requisitos de la contraseña">
           {passwordRequirements.map((requirement) => (
@@ -142,9 +166,10 @@ export default function Register() {
             placeholder="Confirmar contraseña"
             type={showConfirmPassword ? 'text' : 'password'}
             value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
+            onChange={(event) => { setConfirmPassword(event.target.value); if (submitted) setError(''); }}
             autoComplete="new-password"
             required
+            aria-invalid={submitted && (!confirmPassword || password !== confirmPassword)}
           />
           <button
             type="button"
@@ -154,10 +179,11 @@ export default function Register() {
             {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </label>
+        {submitted && (!confirmPassword || password !== confirmPassword) && <p className="register-field-error" role="alert">{confirmPassword ? 'Las contraseñas no coinciden.' : 'Confirma tu contraseña.'}</p>}
 
         {error && <p className="auth-error" role="alert">{error}</p>}
 
-        <div className={`register-terms-consent ${termsAccepted ? 'is-accepted' : ''}`}>
+        <div className={`register-terms-consent ${termsAccepted ? 'is-accepted' : ''} ${submitted && !termsAccepted ? 'needs-attention' : ''}`}>
           <span className="register-terms-icon" aria-hidden="true">
             {termsAccepted ? <CheckCircle2 size={19} /> : <FileText size={19} />}
           </span>
@@ -169,17 +195,20 @@ export default function Register() {
             {termsAccepted ? 'Leer de nuevo' : 'Leer términos'}
           </button>
         </div>
-        <label className="register-age-confirm">
-          <input type="checkbox" checked={privacyNoticeRead} onChange={(event) => setPrivacyNoticeRead(event.target.checked)} />
+        {submitted && !termsAccepted && <p className="register-field-error" role="alert">Lee y acepta los Términos y condiciones.</p>}
+        <label className={`register-age-confirm ${submitted && !privacyNoticeRead ? 'needs-attention' : ''}`}>
+          <input type="checkbox" checked={privacyNoticeRead} onChange={(event) => { setPrivacyNoticeRead(event.target.checked); if (submitted) setError(''); }} aria-invalid={submitted && !privacyNoticeRead} />
           <span>Leí el <Link to="/privacidad" target="_blank" rel="noreferrer">Aviso de privacidad</Link>.</span>
         </label>
+        {submitted && !privacyNoticeRead && <p className="register-field-error" role="alert">Confirma que leíste el Aviso de privacidad.</p>}
 
-        <label className="register-age-confirm">
-          <input type="checkbox" checked={adultConfirmed} onChange={(event) => setAdultConfirmed(event.target.checked)} />
+        <label className={`register-age-confirm ${submitted && !adultConfirmed ? 'needs-attention' : ''}`}>
+          <input type="checkbox" checked={adultConfirmed} onChange={(event) => { setAdultConfirmed(event.target.checked); if (submitted) setError(''); }} aria-invalid={submitted && !adultConfirmed} />
           <span>Confirmo que tengo 18 años o más.</span>
         </label>
+        {submitted && !adultConfirmed && <p className="register-field-error" role="alert">Confirma que tienes 18 años o más.</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit" disabled={loading || !termsAccepted || !adultConfirmed || !privacyNoticeRead || !passwordIsStrong}>
+        <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
           {loading ? 'Creando cuenta…' : 'Registrarme'}
         </button>
 
@@ -189,7 +218,7 @@ export default function Register() {
           ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
         </p>
       </form>
-      {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} onAccept={() => setTermsAccepted(true)} />}
+      {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} onAccept={() => { setTermsAccepted(true); if (submitted) setError(''); }} />}
     </AuthLayout>
   );
 }

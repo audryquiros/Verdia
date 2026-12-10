@@ -464,6 +464,20 @@
   border-radius: 12px;
   background: #f8faf7;
 }
+.auth-register-card > label:has(input[aria-invalid="true"]),
+.register-terms-consent.needs-attention,
+.register-age-confirm.needs-attention {
+  border-color: #c75050;
+}
+.register-field-error {
+  margin: -7px 0 8px;
+  color: #a63737;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+:root[data-theme="dark"] .register-field-error {
+  color: #ffaaa3;
+}
 .register-age-confirm {
   display: flex;
   align-items: center;
