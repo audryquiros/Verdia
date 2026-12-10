@@ -1,17 +1,22 @@
-import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import { google } from 'googleapis';
+import { randomUUID } from 'node:crypto';
 
-const configured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && env.MAIL_FROM);
-const transport = configured ? nodemailer.createTransport({
-  host: env.SMTP_HOST,
-  port: env.SMTP_PORT,
-  secure: env.SMTP_SECURE,
-  requireTLS: !env.SMTP_SECURE,
-  auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-  connectionTimeout: 10000,
-  greetingTimeout: 10000,
-  socketTimeout: 15000,
-}) : null;
+const configured = Boolean(
+  env.GMAIL_SENDER_CLIENT_ID
+  && env.GMAIL_SENDER_CLIENT_SECRET
+  && env.GMAIL_SENDER_REFRESH_TOKEN
+  && env.GMAIL_SENDER_EMAIL,
+);
+
+function createGmailClient() {
+  if (!configured) return null;
+  const auth = new google.auth.OAuth2(env.GMAIL_SENDER_CLIENT_ID, env.GMAIL_SENDER_CLIENT_SECRET);
+  auth.setCredentials({ refresh_token: env.GMAIL_SENDER_REFRESH_TOKEN });
+  return google.gmail({ version: 'v1', auth });
+}
+
+const gmail = createGmailClient();
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -43,14 +48,52 @@ function messageFor(event, payload) {
   throw new Error('Evento de correo transaccional no reconocido.');
 }
 
+function wrapBase64(value) {
+  const encoded = Buffer.from(value, 'utf8').toString('base64');
+  return encoded.match(/.{1,76}/g)?.join('\r\n') || '';
+}
+
+function safeHeader(value) {
+  return String(value || '').replace(/[\r\n]/g, ' ').trim();
+}
+
+function encodeRawMessage(message) {
+  const boundary = `verdia_${randomUUID()}`;
+  const sender = safeHeader(env.GMAIL_SENDER_EMAIL);
+  const recipient = safeHeader(message.to);
+  const subject = `=?UTF-8?B?${Buffer.from(message.subject, 'utf8').toString('base64')}?=`;
+  const mime = [
+    `From: Verdia <${sender}>`,
+    `To: ${recipient}`,
+    `Subject: ${subject}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrapBase64(message.text),
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrapBase64(message.html),
+    `--${boundary}--`,
+    '',
+  ].join('\r\n');
+  return Buffer.from(mime, 'utf8').toString('base64url');
+}
+
 export function isTransactionalEmailConfigured() { return configured; }
 
 export async function sendTransactionalEmail(event, payload) {
-  if (!transport) {
-    if (env.NODE_ENV === 'production') console.warn(`No se envió el correo transaccional (${event}): falta configurar SMTP.`);
+  if (!configured) {
+    if (env.NODE_ENV === 'production') console.warn(`No se envió el correo transaccional (${event}): falta autorizar la cuenta emisora de Gmail.`);
     return { configured: false, delivered: false };
   }
-  await transport.sendMail({ from: env.MAIL_FROM, ...messageFor(event, payload) });
+  const message = messageFor(event, payload);
+  await gmail.users.messages.send({ userId: 'me', requestBody: { raw: encodeRawMessage(message) } });
   return { configured: true, delivered: true };
 }
 

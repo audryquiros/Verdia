@@ -19,12 +19,10 @@ export const env = {
   RAG_SPACE_ID: process.env.RAG_SPACE_ID || '',
   GROQ_API_KEY: process.env.GROQ_API_KEY || '',
   GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
-  SMTP_HOST: process.env.SMTP_HOST || '',
-  SMTP_PORT: Number(process.env.SMTP_PORT || 587),
-  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
-  SMTP_USER: process.env.SMTP_USER || '',
-  SMTP_PASS: process.env.SMTP_PASS || '',
-  MAIL_FROM: process.env.MAIL_FROM || '',
+  GMAIL_SENDER_CLIENT_ID: process.env.GMAIL_SENDER_CLIENT_ID || '',
+  GMAIL_SENDER_CLIENT_SECRET: process.env.GMAIL_SENDER_CLIENT_SECRET || '',
+  GMAIL_SENDER_REFRESH_TOKEN: process.env.GMAIL_SENDER_REFRESH_TOKEN || '',
+  GMAIL_SENDER_EMAIL: process.env.GMAIL_SENDER_EMAIL || '',
   ACCOUNT_CLOSURE_ENCRYPTION_KEY: process.env.ACCOUNT_CLOSURE_ENCRYPTION_KEY || '',
   MAIL_OAUTH_STATE_SECRET: process.env.MAIL_OAUTH_STATE_SECRET || '',
   MAIL_TOKEN_ENCRYPTION_KEY: process.env.MAIL_TOKEN_ENCRYPTION_KEY || '',
@@ -58,12 +56,9 @@ if (env.NODE_ENV === 'production') {
     missingVariables.push('CORS_ORIGIN (debe ser un origen HTTPS válido)');
   }
 
-  const smtpValues = [env.SMTP_HOST, env.SMTP_USER, env.SMTP_PASS, env.MAIL_FROM];
-  if (smtpValues.some(Boolean) && !smtpValues.every(Boolean)) {
-    missingVariables.push('correo transaccional (configura SMTP_HOST, SMTP_USER, SMTP_PASS y MAIL_FROM juntos)');
-  }
-  if (!Number.isInteger(env.SMTP_PORT) || env.SMTP_PORT < 1 || env.SMTP_PORT > 65535) {
-    missingVariables.push('SMTP_PORT (debe ser un puerto válido)');
+  const gmailSenderValues = [env.GMAIL_SENDER_CLIENT_ID, env.GMAIL_SENDER_CLIENT_SECRET, env.GMAIL_SENDER_REFRESH_TOKEN, env.GMAIL_SENDER_EMAIL];
+  if (gmailSenderValues.some(Boolean) && !gmailSenderValues.every(Boolean)) {
+    missingVariables.push('correo transaccional de Gmail (configura las cuatro variables GMAIL_SENDER_*)');
   }
   if (!/^[a-f\d]{64}$/i.test(env.SESSION_JWT_SECRET) && !missingVariables.includes('SESSION_JWT_SECRET')) {
     missingVariables.push('SESSION_JWT_SECRET (debe ser una clave aleatoria de 32 bytes en hexadecimal, 64 caracteres)');

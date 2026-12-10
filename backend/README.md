@@ -52,7 +52,16 @@ Rutas: `GET /api/account/closure-report`, `POST /api/account/closure` (requiere 
 
 ### Integración de correo
 
-Los correos transaccionales de bienvenida, recuperación de contraseña y reporte mensual opcional salen directamente desde el backend por SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). Configura estas credenciales en el `.env` local o en el gestor de secretos del hosting. Si no están configuradas, el backend no entrega esos correos y registra el fallo sin exponer tokens ni contenido financiero. Los workflows n8n previos están documentados como referencia histórica en `src/services/n8nWebhook.README.md`; ya no se ejecutan.
+Los correos transaccionales de bienvenida, recuperación de contraseña y reporte mensual opcional salen desde el backend mediante Gmail API por HTTPS, compatible con Render Free. La cuenta emisora se autoriza una sola vez con un cliente OAuth en **Personal mode**, separado del login de usuarios y de la lectura de correos bancarios. Solo solicita el alcance `gmail.send`; no puede leer la bandeja. Los workflows n8n previos están documentados como referencia histórica en `src/services/n8nWebhook.README.md`; ya no se ejecutan.
+
+#### Configurar la cuenta emisora
+
+1. En Google Cloud, crea una aplicación nueva en **Personal mode** para la misma cuenta Gmail que enviará los mensajes. No reutilices ni cambies el proyecto OAuth externo de Verdia; Personal mode queda limitado permanentemente a una sola cuenta.
+2. Crea un cliente OAuth de tipo **Desktop app**, habilita Gmail API en ese proyecto y guarda su Client ID, Client Secret y correo emisor en `backend/.env` como `GMAIL_SENDER_CLIENT_ID`, `GMAIL_SENDER_CLIENT_SECRET` y `GMAIL_SENDER_EMAIL`.
+3. Desde la carpeta `backend`, ejecuta `npm run mail:authorize-sender`. Abre el enlace que imprime, autoriza con esa misma cuenta y vuelve al terminal. El script guarda el refresh token en `backend/.env`; no lo imprime.
+4. En Render, configura `GMAIL_SENDER_CLIENT_ID`, `GMAIL_SENDER_CLIENT_SECRET`, `GMAIL_SENDER_REFRESH_TOKEN` y `GMAIL_SENDER_EMAIL` con esos valores. Nunca publiques el archivo `.env` ni compartas el refresh token.
+
+El usuario final no da permiso a Gmail: la autorización pertenece únicamente a la cuenta de Verdia que envía los mensajes. Si la cuenta revoca el permiso, vuelve a ejecutar el script y actualiza el refresh token en Render. Gmail mantiene sus propios límites diarios de envío.
 
 La conexión a Gmail y Outlook usa OAuth con permiso de lectura. Antes de habilitarla, configura en el `.env` del backend `MAIL_OAUTH_STATE_SECRET` y `MAIL_TOKEN_ENCRYPTION_KEY` como claves aleatorias de 32 bytes codificadas en hexadecimal (64 caracteres), además de los IDs y secretos OAuth de cada proveedor. Puedes generar cada clave ejecutando `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` desde `backend`; agrega el resultado directamente al `.env`, no lo compartas ni lo guardes en el repositorio. Estas credenciales OAuth son independientes de la cuenta de servicio de Google Drive para el RAG. Los URI de callback locales están en `backend/.env.example`; los de producción se registran bajo el dominio Vercel según `DEPLOY.md`.
 

@@ -15,6 +15,7 @@
     "db:migrate:undo:all": "sequelize-cli db:migrate:undo:all",
     "db:status": "sequelize-cli db:migrate:status",
     "db:docs": "node scripts/generate-database-docs.js",
+    "mail:authorize-sender": "node scripts/authorize-gmail-sender.js",
     "rag:sync-drive": "node scripts/sync-google-drive.js",
     "rag:test-drive": "node scripts/test-google-drive.js"
   },
@@ -25,7 +26,6 @@
     "express": "latest",
     "googleapis": "^190.0.0",
     "mammoth": "^1.9.1",
-    "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "sequelize": "latest",
     "sequelize-cli": "latest",

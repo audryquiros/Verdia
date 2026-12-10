@@ -28,7 +28,7 @@ Los tokens OAuth se almacenan cifrados. Al desconectar la integración, Verdia e
 
 ## Proveedores y transferencias
 
-El código del servicio integra Groq para Vera, Google Drive para sincronizar conocimiento, Gmail y Microsoft Graph para correo opcional, MySQL para datos y la API del Ministerio de Hacienda de Costa Rica para tipos de cambio. Las ubicaciones exactas de hosting, base de datos, procesamiento, soporte y copias de seguridad dependen del despliegue y aún deben verificarse. Algunos proveedores pueden procesar datos en otros países.
+El código del servicio integra Groq para Vera, Google Drive para sincronizar conocimiento, Gmail y Microsoft Graph para correo opcional, Gmail API para enviar correos transaccionales desde la cuenta emisora de Verdia, PostgreSQL para datos y la API del Ministerio de Hacienda de Costa Rica para tipos de cambio. Las ubicaciones exactas de hosting, base de datos, procesamiento, soporte y copias de seguridad dependen del despliegue y aún deben verificarse. Algunos proveedores pueden procesar datos en otros países.
 
 ## Plazos de conservación
 

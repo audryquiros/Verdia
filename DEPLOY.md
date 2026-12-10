@@ -22,7 +22,7 @@ El Blueprint está conectado a `codex/deploy-free-hosting`. Vercel y Render debe
 - **Login social:** `OAUTH_STATE_SECRET` y las credenciales OAuth Google/Microsoft con sus respectivos URI de callback.
 - **Lectura de correo:** `MAIL_OAUTH_STATE_SECRET`, `MAIL_TOKEN_ENCRYPTION_KEY` y credenciales OAuth Google/Microsoft de correo, si se habilita esta función.
 - **RAG con Drive:** `GOOGLE_DRIVE_FOLDER_ID`, `RAG_SPACE_ID` y un Secret File con la cuenta de servicio en `/etc/secrets/google-service-account.json`.
-- **Correo transaccional del backend:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM`. Son necesarios para entregar bienvenida, recuperación de contraseña y reporte mensual opcional. Configura credenciales SMTP de un proveedor de correo; no son las credenciales OAuth usadas para leer Gmail/Outlook.
+- **Correo transaccional del backend:** `GMAIL_SENDER_CLIENT_ID`, `GMAIL_SENDER_CLIENT_SECRET`, `GMAIL_SENDER_REFRESH_TOKEN` y `GMAIL_SENDER_EMAIL`. Usa Gmail API por HTTPS con un cliente OAuth Personal mode separado, dedicado a la cuenta emisora. No son los tokens OAuth que cada usuario conecta para analizar sus propios correos. Sigue `backend/README.md` para autorizar la cuenta y proteger estas variables.
 
 Genera cada secreto criptográfico como valor aleatorio independiente. No reutilices las claves de cifrado entre propósitos ni las guardes en el repositorio.
 
