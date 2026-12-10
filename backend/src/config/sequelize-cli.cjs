@@ -1,7 +1,16 @@
 require('dotenv').config();
+const fs = require('node:fs');
 
 const ssl = process.env.DB_SSL === 'true' || process.env.NODE_ENV === 'production'
-  ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: true } } }
+  ? {
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: true,
+        ...(process.env.DB_SSL_CA ? { ca: fs.readFileSync(process.env.DB_SSL_CA, 'utf8') } : {}),
+      },
+    },
+  }
   : {};
 
 const connection = (environment) => {

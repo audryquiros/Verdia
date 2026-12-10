@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import pg from 'pg';
 import 'dotenv/config';
 
@@ -18,7 +19,12 @@ const connection = new Client({
       database: process.env.DB_NAME || 'verdia',
     }),
   ...(process.env.DB_SSL === 'true' || process.env.NODE_ENV === 'production'
-    ? { ssl: { rejectUnauthorized: true } }
+    ? {
+      ssl: {
+        rejectUnauthorized: true,
+        ...(process.env.DB_SSL_CA ? { ca: fsSync.readFileSync(process.env.DB_SSL_CA, 'utf8') } : {}),
+      },
+    }
     : {}),
 });
 

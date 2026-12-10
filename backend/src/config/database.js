@@ -1,10 +1,19 @@
 import { Sequelize } from 'sequelize';
+import fs from 'node:fs';
 import { env } from './env.js';
+
+const ssl = env.DB_SSL || env.NODE_ENV === 'production'
+  ? {
+    require: true,
+    rejectUnauthorized: true,
+    ...(env.DB_SSL_CA ? { ca: fs.readFileSync(env.DB_SSL_CA, 'utf8') } : {}),
+  }
+  : undefined;
 
 const connectionOptions = {
   dialect: 'postgres',
-  ...(env.DB_SSL || env.NODE_ENV === 'production'
-    ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: true } } }
+  ...(ssl
+    ? { dialectOptions: { ssl } }
     : {}),
   logging: false,
   define: { underscored: true },

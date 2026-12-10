@@ -8,6 +8,7 @@ export const env = {
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
   DATABASE_URL: process.env.DATABASE_URL || '',
   DB_SSL: process.env.DB_SSL === 'true',
+  DB_SSL_CA: process.env.DB_SSL_CA || '',
   DB_HOST: process.env.DB_HOST || 'localhost',
   DB_PORT: Number(process.env.DB_PORT || 5432),
   DB_NAME: process.env.DB_NAME || 'verdia',
@@ -40,7 +41,7 @@ export const env = {
 };
 
 if (env.NODE_ENV === 'production') {
-  const requiredVariables = ['CORS_ORIGIN', 'GROQ_API_KEY', 'N8N_WEBHOOK_BASE_URL', 'N8N_WEBHOOK_TOKEN', 'SESSION_JWT_SECRET'];
+  const requiredVariables = ['CORS_ORIGIN', 'GROQ_API_KEY', 'SESSION_JWT_SECRET'];
   if (!env.DATABASE_URL) requiredVariables.push('DATABASE_URL');
   const missingVariables = requiredVariables.filter((name) => !process.env[name]?.trim());
   try {
@@ -53,14 +54,20 @@ if (env.NODE_ENV === 'production') {
     missingVariables.push('CORS_ORIGIN (debe ser un origen HTTPS válido)');
   }
 
-  try {
-    const n8nUrl = new URL(env.N8N_WEBHOOK_BASE_URL);
-    if (n8nUrl.protocol !== 'https:') missingVariables.push('N8N_WEBHOOK_BASE_URL (debe usar HTTPS en producción)');
-  } catch {
-    if (!missingVariables.includes('N8N_WEBHOOK_BASE_URL')) missingVariables.push('N8N_WEBHOOK_BASE_URL (URL no válida)');
-  }
-  if (env.N8N_WEBHOOK_TOKEN.length < 32 && !missingVariables.includes('N8N_WEBHOOK_TOKEN')) {
-    missingVariables.push('N8N_WEBHOOK_TOKEN (debe tener al menos 32 caracteres)');
+  if (env.N8N_WEBHOOK_BASE_URL || env.N8N_WEBHOOK_TOKEN) {
+    if (!env.N8N_WEBHOOK_BASE_URL || !env.N8N_WEBHOOK_TOKEN) {
+      missingVariables.push('n8n (configura URL y token juntos)');
+    } else {
+      try {
+        const n8nUrl = new URL(env.N8N_WEBHOOK_BASE_URL);
+        if (n8nUrl.protocol !== 'https:') missingVariables.push('N8N_WEBHOOK_BASE_URL (debe usar HTTPS en producción)');
+      } catch {
+        missingVariables.push('N8N_WEBHOOK_BASE_URL (URL no válida)');
+      }
+      if (env.N8N_WEBHOOK_TOKEN.length < 32) {
+        missingVariables.push('N8N_WEBHOOK_TOKEN (debe tener al menos 32 caracteres)');
+      }
+    }
   }
   if (!/^[a-f\d]{64}$/i.test(env.SESSION_JWT_SECRET) && !missingVariables.includes('SESSION_JWT_SECRET')) {
     missingVariables.push('SESSION_JWT_SECRET (debe ser una clave aleatoria de 32 bytes en hexadecimal, 64 caracteres)');
