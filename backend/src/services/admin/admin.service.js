@@ -396,7 +396,7 @@ export async function acceptAdminInvitation(db, { token, nombre, apellido, passw
   if (!isStrongPassword(password)) throw Object.assign(new Error(PASSWORD_POLICY_MESSAGE), { status: 400 });
   const transaction = await db.sequelize.transaction();
   try {
-    const invite = await db.InvitacionAdmin.findOne({ where: { token_hash: inviteTokenHash(token), aceptada_at: null, revocada_at: null, expira_at: { [Op.gt]: new Date() } }, include: [{ model: db.Rol, attributes: ['id', 'nombre'] }], transaction, lock: transaction.LOCK.UPDATE });
+    const invite = await db.InvitacionAdmin.findOne({ where: { token_hash: inviteTokenHash(token), aceptada_at: null, revocada_at: null, expira_at: { [Op.gt]: new Date() } }, include: [{ model: db.Rol, attributes: ['id', 'nombre'] }], transaction, lock: { level: transaction.LOCK.UPDATE, of: db.InvitacionAdmin } });
     if (!invite) throw Object.assign(new Error('La invitación no es válida, venció o ya fue utilizada.'), { status: 410 });
     const existingUser = await db.Usuario.findOne({ where: { email: invite.email }, transaction, lock: transaction.LOCK.UPDATE });
     if (await isPermanentlyBlockedEmail(db, invite.email, transaction)) throw Object.assign(new Error('Este correo no está disponible para una cuenta administrativa.'), { status: 403 });
@@ -418,7 +418,7 @@ export async function acceptAdminInvitation(db, { token, nombre, apellido, passw
 export async function revokeAdminInvitation(db, { invitationId, adminId, ip }) {
   const transaction = await db.sequelize.transaction();
   try {
-    const invite = await db.InvitacionAdmin.findOne({ where: { id: invitationId, aceptada_at: null, revocada_at: null }, include: [{ model: db.Rol, attributes: ['nombre'] }], transaction, lock: transaction.LOCK.UPDATE });
+    const invite = await db.InvitacionAdmin.findOne({ where: { id: invitationId, aceptada_at: null, revocada_at: null }, include: [{ model: db.Rol, attributes: ['nombre'] }], transaction, lock: { level: transaction.LOCK.UPDATE, of: db.InvitacionAdmin } });
     if (!invite) throw Object.assign(new Error('La invitación ya no está pendiente.'), { status: 404 });
     await invite.update({ revocada_at: new Date() }, { transaction });
     await db.Auditoria.create({ usuario_id: adminId, accion: 'ADMIN_TEAM_INVITATION_REVOKED', entidad: 'invitaciones_admin', entidad_id: invite.id, detalle: { email: invite.email, rol: invite.Rol?.nombre || null }, ip: ip || null, resultado: 'OK' }, { transaction });
@@ -492,7 +492,7 @@ export async function updateUserAccessStatus(db, { userId, status, reason, admin
       attributes: ['id', 'email', 'nombre', 'apellido', 'rol_id', 'estado', 'createdAt', 'updatedAt', 'permanent_ban_at'],
       include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'], where: { nombre: 'USUARIO' }, required: true }],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      lock: { level: transaction.LOCK.UPDATE, of: db.Usuario },
     });
     if (!user) throw Object.assign(new Error('Usuario no encontrado.'), { status: 404 });
     if (!['ACTIVO', 'BLOQUEADO'].includes(user.estado)) {

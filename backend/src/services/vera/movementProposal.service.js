@@ -384,7 +384,7 @@ export async function confirmEntityProposal(db, { proposalId, userId, accountId 
       where: { id: proposalId, tipo: { [Op.in]: [...ENTITY_PROPOSAL_TYPES].map((type) => type.toUpperCase()) } },
       include: [{ model: db.Mensaje, required: true, include: [{ model: db.Conversacion, required: true, where: { usuario_id: userId } }] }],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      lock: { level: transaction.LOCK.UPDATE, of: db.PropuestaVera },
     });
     if (!proposal) throw Object.assign(new Error('La propuesta no existe.'), { status: 404 });
     if (proposal.estado !== 'PENDIENTE') throw Object.assign(new Error('La propuesta ya fue resuelta.'), { status: 409 });
@@ -462,7 +462,7 @@ export async function confirmServiceProposal(db, { proposalId, userId }) {
       where: { id: proposalId, tipo: 'SERVICIO' },
       include: [{ model: db.Mensaje, required: true, include: [{ model: db.Conversacion, required: true, where: { usuario_id: userId } }] }],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      lock: { level: transaction.LOCK.UPDATE, of: db.PropuestaVera },
     });
     if (!proposal) throw Object.assign(new Error('La propuesta no existe.'), { status: 404 });
     if (proposal.estado !== 'PENDIENTE') throw Object.assign(new Error('La propuesta ya fue resuelta.'), { status: 409 });
@@ -602,7 +602,7 @@ async function findOwnedProposal(db, proposalId, userId, transaction) {
       include: [{ model: db.Conversacion, required: true, where: { usuario_id: userId } }],
     }],
     transaction,
-    lock: transaction?.LOCK.UPDATE,
+    lock: transaction ? { level: transaction.LOCK.UPDATE, of: db.PropuestaVera } : undefined,
   });
 }
 

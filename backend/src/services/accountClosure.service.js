@@ -269,7 +269,7 @@ export async function requestAccountClosure({ userId, db }) {
     const user = await db.Usuario.findByPk(userId, {
       include: [{ model: db.Rol, as: 'role', attributes: ['nombre'] }],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      lock: { level: transaction.LOCK.UPDATE, of: db.Usuario },
     });
     if (!user || user.estado !== 'ACTIVO') {
       const error = new Error('La cuenta no está disponible para iniciar el cierre.'); error.status = 409; throw error;

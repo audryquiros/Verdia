@@ -180,7 +180,8 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
     const identity = await db.IdentidadOAuth.findOne({
       where: { proveedor: providerKey, subject: profile.subject },
       include: [{ model: db.Usuario, include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'] }] }],
-      transaction, lock: transaction.LOCK.UPDATE,
+      transaction,
+      lock: { level: transaction.LOCK.UPDATE, of: db.IdentidadOAuth },
     });
     let user = identity?.Usuario || null;
     if (identity && (
@@ -193,7 +194,8 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
       user = await db.Usuario.findOne({
         where: { email: profile.email },
         include: [{ model: db.Rol, as: 'role', attributes: ['id', 'nombre'] }],
-        transaction, lock: transaction.LOCK.UPDATE,
+        transaction,
+        lock: { level: transaction.LOCK.UPDATE, of: db.Usuario },
       });
       if (user && !profile.emailVerified) fail('Ya existe una cuenta con este correo. Inicia sesión con tu método actual; por seguridad, Verdia no vincula cuentas automáticamente.', 409);
       if (user?.permanent_ban_at && user.estado === 'BLOQUEADO') return { intent: 'permanent_ban_report', userId: user.id };
