@@ -86,6 +86,7 @@ export default function Topbar({ onMenu, dashboardPeriod }) {
             value={dashboardPeriod.value}
             onChange={dashboardPeriod.onChange}
             options={dashboardPeriod.options}
+            portalMenu
           />
           <time>{dashboardPeriod.date}</time>
         </div>

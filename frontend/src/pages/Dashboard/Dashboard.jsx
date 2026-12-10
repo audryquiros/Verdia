@@ -172,6 +172,7 @@ export default function Dashboard() {
             value={selectedPeriod}
             onChange={handlePeriodChange}
             options={periods}
+            portalMenu
           />
           <time className="dashboard-current-date">{todayLabel}</time>
         </div>
