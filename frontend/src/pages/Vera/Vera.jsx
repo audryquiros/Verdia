@@ -140,8 +140,8 @@ function MovementProposalCard({ proposal, options, onResolved }) {
               <label>Cuenta
                 <CustomSelect value={accountId} options={eligibleAccounts.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setAccountId} ariaLabel="Cuenta del movimiento" portalMenu />
               </label>
-              <label>Categoría
-                <CustomSelect value={categoryId} options={eligibleCategories.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setCategoryId} ariaLabel="Categoría del movimiento" portalMenu />
+              <label>{proposal.kind === 'income' ? 'Tipo de ingreso' : 'Categoría'}
+                <CustomSelect value={categoryId} options={eligibleCategories.map((item) => ({ value: String(item.id), label: item.nombre }))} onChange={setCategoryId} ariaLabel={proposal.kind === 'income' ? 'Tipo de ingreso' : 'Categoría del movimiento'} portalMenu />
               </label>
               <label>Fecha
                 <input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} />
