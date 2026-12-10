@@ -15,7 +15,6 @@ const sectionInfo = {
   '/servicios': ['Pagos de servicios', 'Gestiona tus servicios desde Verdia.'],
   '/reportes': ['Reportes', 'Analiza tus finanzas y toma mejores decisiones.'],
   '/vera': ['Vera ✨', 'Tu asistente financiera.'],
-  '/guia': ['Guía de uso', 'Aprende a usar Verdia paso a paso con Vera.'],
   '/perfil': ['Mi perfil', 'Gestiona tu información personal en Verdia.'],
   '/ajustes': ['Configuración', 'Personaliza tu experiencia en Verdia.'],
   '/correo': ['Integración con correo', 'Revisa las conexiones de tu correo.'],

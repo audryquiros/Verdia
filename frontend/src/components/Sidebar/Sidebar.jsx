@@ -19,7 +19,7 @@ const items = [
   ['/servicios', 'Pagos de servicios', ReceiptText],
   ['/reportes', 'Reportes', BarChart3],
   ['/vera', 'Vera', Bot],
-  ['/guia', 'Guía de uso', BookOpen],
+  ['/inicio?guia=1', 'Recorrido con Vera', BookOpen],
 ];
 
 export default function Sidebar({ open, onClose }) {
