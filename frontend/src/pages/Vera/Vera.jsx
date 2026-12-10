@@ -391,8 +391,9 @@ export default function Vera() {
           role: item.rol === 'USUARIO' ? 'user' : item.rol === 'SISTEMA' ? 'system' : 'vera',
           text: item.contenido,
           proposal: item.proposal,
+          proposals: item.proposals || (item.proposal ? [item.proposal] : []),
         })));
-        if (latest.messages?.some((item) => item.proposal?.status === 'PENDIENTE')) {
+        if (latest.messages?.some((item) => (item.proposals || (item.proposal ? [item.proposal] : [])).some((proposal) => proposal.status === 'PENDIENTE'))) {
           setProposalOptions(await getVeraProposalOptions());
         }
       } catch (err) {
@@ -429,11 +430,11 @@ export default function Vera() {
       setMessages((current) => [
         ...(startsFreshThread ? [] : current),
         { role: 'user', text: attachment ? `${text}\n📎 ${attachment.name}` : text },
-        { role: 'vera', text: result.message?.content || 'Puedo ayudarte con esa consulta.', proposal: result.proposal, navigation: result.navigation },
+        { role: 'vera', text: result.message?.content || 'Puedo ayudarte con esa consulta.', proposal: result.proposal, proposals: result.proposals || (result.proposal ? [result.proposal] : []), navigation: result.navigation },
       ]);
       setConversationId(result.conversationClosed ? null : result.conversationId);
       if (result.proposalOptions) setProposalOptions(result.proposalOptions);
-      if (result.proposal) {
+      if (result.proposal || result.proposals?.length) {
         window.dispatchEvent(new CustomEvent('verdia:vera-proposals-updated'));
         refreshProposals();
       }
@@ -489,9 +490,11 @@ export default function Vera() {
   }
 
   function updateProposalStatus(proposalId, status) {
-    setMessages((current) => current.map((message) => message.proposal?.id === proposalId
-      ? { ...message, proposal: { ...message.proposal, status } }
-      : message));
+    setMessages((current) => current.map((message) => {
+      const proposals = message.proposals?.map((proposal) => proposal.id === proposalId ? { ...proposal, status } : proposal);
+      const proposal = message.proposal?.id === proposalId ? { ...message.proposal, status } : message.proposal;
+      return proposals || proposal !== message.proposal ? { ...message, ...(proposals ? { proposals } : {}), proposal } : message;
+    }));
     setPendingProposals((current) => current.filter((proposal) => String(proposal.id) !== String(proposalId)));
     window.dispatchEvent(new CustomEvent('verdia:vera-proposals-updated'));
   }
@@ -565,9 +568,9 @@ export default function Vera() {
                   {message.role === 'vera' ? (
                     <div className="vera-answer"><strong>Vera</strong><VeraResponse text={message.text} /></div>
                   ) : <p>{message.text}</p>}
-                  {message.role === 'vera' && message.proposal && (
-                    <VeraProposalCard proposal={message.proposal} options={proposalOptions} onResolved={updateProposalStatus} />
-                  )}
+                  {message.role === 'vera' && (message.proposals?.length ? message.proposals : message.proposal ? [message.proposal] : []).map((proposal) => (
+                    <VeraProposalCard key={proposal.id} proposal={proposal} options={proposalOptions} onResolved={updateProposalStatus} />
+                  ))}
                   {message.role === 'vera' && message.navigation && <Link className="btn btn-primary vera-navigation-action" to={message.navigation.to}>{message.navigation.label}</Link>}
                 </div>
               </div>

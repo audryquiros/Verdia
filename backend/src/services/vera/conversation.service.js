@@ -157,21 +157,25 @@ export async function getConversation(db, { conversationId, userId }) {
   const proposals = messages.length ? await db.PropuestaVera.findAll({
     where: { mensaje_id: messages.map((message) => message.id), tipo: ['MOVIMIENTO', 'SERVICIO', 'ACCOUNT', 'DEBT', 'GOAL', 'BUDGET'] },
     attributes: ['id', 'mensaje_id', 'tipo', 'contenido_estructurado', 'estado', 'expira_en'],
+    order: [['id', 'ASC']],
     raw: true,
   }) : [];
-  const proposalsByMessage = new Map(proposals.map((proposal) => {
+  const proposalsByMessage = new Map();
+  for (const proposal of proposals) {
     let content = proposal.contenido_estructurado || {};
     if (typeof content === 'string') {
       try { content = JSON.parse(content); } catch { content = {}; }
     }
-    return [String(proposal.mensaje_id), {
+    const item = {
       id: proposal.id,
       type: ({ SERVICIO: 'service', ACCOUNT: 'account', DEBT: 'debt', GOAL: 'goal', BUDGET: 'budget' })[proposal.tipo] || 'movement',
       status: proposal.estado,
       expiresAt: proposal.expira_en,
       ...(content && typeof content === 'object' && !Array.isArray(content) ? content : {}),
-    }];
-  }));
+    };
+    const key = String(proposal.mensaje_id);
+    proposalsByMessage.set(key, [...(proposalsByMessage.get(key) || []), item]);
+  }
   const legacyEmailActivity = (content) => {
     if (!/^Analiza este aviso (?:de un remitente bancario|bancario)/i.test(content || '')) return null;
     const details = String(content).match(/Remitente:\s*(.*?)\.\s*Asunto:\s*(.*?)\.\s*Fecha de recepción:\s*(.*?)(?:\.\s*\[Documento adjunto|$)/s);
@@ -186,7 +190,8 @@ export async function getConversation(db, { conversationId, userId }) {
         item.rol = 'SISTEMA';
         item.contenido = activity;
       }
-      return { ...item, proposal: proposalsByMessage.get(String(message.id)) || null };
+      const messageProposals = proposalsByMessage.get(String(message.id)) || [];
+      return { ...item, proposal: messageProposals[0] || null, proposals: messageProposals };
     }),
   };
 }
@@ -388,6 +393,20 @@ export async function sendConversationMessage(db, { userId, message, conversatio
         } : attachment ? { type: 'document', name: attachment.fileName } : null,
       })
       : null;
+  let documentProposals = proposal ? [proposal] : [];
+  if (!proposal && result.agent?.id === 'document_finance_ingestor' && Array.isArray(result.movementDrafts) && result.movementDrafts.length) {
+    for (const movementDraft of result.movementDrafts.slice(0, 150)) {
+      const created = await createDocumentMovementProposal(db, {
+        movementDraft,
+        messageId: veraMessage.id,
+        spaceId: space.id,
+        evidenceText: documentText,
+        source: attachment ? { type: 'document', name: attachment.fileName } : null,
+      });
+      if (created) documentProposals.push(created);
+    }
+  }
+  if (!proposal && documentProposals.length === 1) proposal = documentProposals[0];
   if (emailSourceRow && emailTransferSignal?.signalType === 'movement' && proposal && proposal.kind !== 'transfer') {
     const metadata = typeof emailSourceRow.metadatos === 'string'
       ? (() => { try { return JSON.parse(emailSourceRow.metadatos); } catch { return {}; } })()
@@ -400,7 +419,11 @@ export async function sendConversationMessage(db, { userId, message, conversatio
     });
   }
   let proposalOptions = null;
-  if (proposal) {
+  if (documentProposals.length > 1) {
+    answer = `Revisé el documento y preparé ${documentProposals.length} propuestas de movimiento. Cada una necesita tu revisión y confirmación; puedes corregir el tipo, la cuenta, la categoría o la fecha antes de agregarla.`;
+    await veraMessage.update({ contenido: answer });
+    proposalOptions = await getMovementProposalOptions(db, space.id);
+  } else if (proposal) {
     answer = proposal.type && proposal.type !== 'movement'
       ? 'Preparé el servicio con los datos que me diste. Revísalos y confirma para agregarlo a Verdia.'
       : proposal.kind === 'transfer'
@@ -440,7 +463,8 @@ export async function sendConversationMessage(db, { userId, message, conversatio
     model: result.model,
     needsSupport: result.needsSupport,
     supportCase: supportCase ? { id: supportCase.id, status: supportCase.estado } : null,
-    proposal,
+    proposal: documentProposals[0] || null,
+    proposals: documentProposals,
     proposalOptions,
     navigation,
   };

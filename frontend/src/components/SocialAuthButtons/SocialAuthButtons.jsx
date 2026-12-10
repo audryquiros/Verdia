@@ -1,6 +1,6 @@
 import { beginOAuth } from '../../services/auth.js';
 
-export default function SocialAuthButtons({ disabled = false, termsVersion, adultConfirmed = false, privacyNoticeVersion }) {
+export default function SocialAuthButtons({ disabled = false, disabledReason = '', termsVersion, adultConfirmed = false, privacyNoticeVersion }) {
   return (
     <>
       <div className="or" aria-hidden="true">
@@ -17,6 +17,7 @@ export default function SocialAuthButtons({ disabled = false, termsVersion, adul
           <span>Continuar con Microsoft</span>
         </button>
       </div>
+      {disabledReason && <p className="social-auth-reason" role="status">{disabledReason}</p>}
     </>
   );
 }

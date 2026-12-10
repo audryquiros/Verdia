@@ -26,6 +26,14 @@ export default function Register() {
   const [termsOpen, setTermsOpen] = useState(false);
   const passwordRequirements = getPasswordRequirements(password);
   const passwordIsStrong = isStrongPassword(password);
+  const socialSignupMissing = [
+    !termsAccepted && 'acepta los Términos y condiciones',
+    !privacyNoticeRead && 'confirma la lectura del Aviso de privacidad',
+    !adultConfirmed && 'confirma que tienes 18 años o más',
+  ].filter(Boolean);
+  const socialSignupReason = socialSignupMissing.length
+    ? `Para continuar con Google o Microsoft, ${socialSignupMissing.join('; ')}.`
+    : '';
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
@@ -38,7 +46,7 @@ export default function Register() {
     if (!email.trim()) missing.push('correo electrónico');
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) missing.push('un correo electrónico válido');
     if (!password) missing.push('contraseña');
-    else if (!passwordIsStrong) missing.push('cumplir los requisitos de contraseña');
+    else if (!passwordIsStrong) missing.push(`completar la contraseña: ${passwordRequirements.filter((item) => !item.met).map((item) => item.label.toLowerCase()).join(', ')}`);
     if (!confirmPassword) missing.push('confirmación de contraseña');
     else if (password !== confirmPassword) missing.push('confirmar la misma contraseña');
     if (!termsAccepted) missing.push('aceptar los Términos y condiciones');
@@ -149,7 +157,7 @@ export default function Register() {
             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </label>
-        {submitted && (!password || !passwordIsStrong) && <p className="register-field-error" role="alert">{password ? 'La contraseña todavía no cumple todos los requisitos.' : 'Crea una contraseña.'}</p>}
+        {submitted && (!password || !passwordIsStrong) && <p className="register-field-error" role="alert">{password ? `A la contraseña le falta: ${passwordRequirements.filter((item) => !item.met).map((item) => item.label.toLowerCase()).join(', ')}.` : 'Crea una contraseña.'}</p>}
 
         <ul className="register-password-rules" id="register-password-rules" aria-label="Requisitos de la contraseña">
           {passwordRequirements.map((requirement) => (
@@ -212,7 +220,7 @@ export default function Register() {
           {loading ? 'Creando cuenta…' : 'Registrarme'}
         </button>
 
-        <SocialAuthButtons disabled={!termsAccepted || !adultConfirmed || !privacyNoticeRead} termsVersion={termsAccepted ? TERMS_VERSION : undefined} adultConfirmed={adultConfirmed} privacyNoticeVersion={privacyNoticeRead ? PRIVACY_NOTICE_VERSION : undefined} />
+        <SocialAuthButtons disabled={Boolean(socialSignupReason)} disabledReason={socialSignupReason} termsVersion={termsAccepted ? TERMS_VERSION : undefined} adultConfirmed={adultConfirmed} privacyNoticeVersion={privacyNoticeRead ? PRIVACY_NOTICE_VERSION : undefined} />
 
         <p className="auth-footer">
           ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>

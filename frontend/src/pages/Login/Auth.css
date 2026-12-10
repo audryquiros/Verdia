@@ -316,6 +316,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.social-auth-reason {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
 
 .socials .btn {
   height: 46px;
