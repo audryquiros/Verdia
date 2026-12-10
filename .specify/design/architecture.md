@@ -4,10 +4,10 @@
 React + Vite.
 
 ## Backend
-Node.js + Express + Sequelize + MySQL + Sequelize CLI.
+Node.js + Express + Sequelize + PostgreSQL + Sequelize CLI.
 
 ## Separación
-Frontend → REST API → Routes → Controllers → Services → Sequelize → MySQL.
+Frontend → REST API → Routes → Controllers → Services → Sequelize → PostgreSQL.
 
 La lógica de negocio debe permanecer principalmente en services.
 

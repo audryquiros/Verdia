@@ -839,3 +839,72 @@
     padding-top: 12px;
   }
 }
+
+:root[data-theme="dark"] .crm-profile {
+  background: linear-gradient(145deg, var(--surface), var(--surface-soft) 78%, #293b2f) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .crm-profile-head {
+  background: rgba(32, 46, 37, .96) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme="dark"] .crm-profile-head h2,
+:root[data-theme="dark"] .crm-profile-head p,
+:root[data-theme="dark"] .crm-profile-head .admin-kicker,
+:root[data-theme="dark"] .crm-info strong,
+:root[data-theme="dark"] .crm-activation-heading h3,
+:root[data-theme="dark"] .crm-section-heading h3,
+:root[data-theme="dark"] .crm-support-heading h3,
+:root[data-theme="dark"] .crm-case strong,
+:root[data-theme="dark"] .crm-access-panel strong {
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .crm-info,
+:root[data-theme="dark"] .crm-activation,
+:root[data-theme="dark"] .crm-usage,
+:root[data-theme="dark"] .crm-activation-step,
+:root[data-theme="dark"] .crm-access-panel,
+:root[data-theme="dark"] .crm-access-reason,
+:root[data-theme="dark"] .crm-access-confirm,
+:root[data-theme="dark"] .crm-case {
+  background: rgba(38, 55, 44, .76) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .crm-avatar,
+:root[data-theme="dark"] .crm-activation-step > span {
+  background: #304b37 !important;
+  color: #b7dfa7 !important;
+}
+:root[data-theme="dark"] .crm-stage-badge,
+:root[data-theme="dark"] .crm-case-count,
+:root[data-theme="dark"] .crm-case-status {
+  background: #304638 !important;
+  border-color: #49634f !important;
+  color: #dcebdc !important;
+}
+:root[data-theme="dark"] .crm-activation-step strong {
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .crm-access-closure-note {
+  background: #403823 !important;
+  border-color: #665936 !important;
+  color: #f0d99a !important;
+}
+:root[data-theme="dark"] .crm-close,
+:root[data-theme="dark"] .crm-access-button {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .crm-activation-step small,
+:root[data-theme="dark"] .crm-info small,
+:root[data-theme="dark"] .crm-case small,
+:root[data-theme="dark"] .crm-access-panel small,
+:root[data-theme="dark"] .crm-section-heading p,
+:root[data-theme="dark"] .crm-support-heading p,
+:root[data-theme="dark"] .crm-access-reason p,
+:root[data-theme="dark"] .crm-access-reason small {
+  color: var(--muted) !important;
+}

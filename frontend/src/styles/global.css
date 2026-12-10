@@ -425,9 +425,9 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 }
 
 :root[data-theme="dark"] .admin-page :is(
-  .analytics-activation-row, .analytics-mini-metric, .analytics-method-note,
-  .analytics-chart-empty, .audit-empty-state, .security-privacy-note,
-  .admin-alert, .support-empty, .support-select-empty,
+  .analytics-activation-row, .analytics-mini-metric,
+  .audit-empty-state, .security-privacy-note,
+  .admin-alert, .support-empty,
   .admin-team-notice, .admin-team-notice-inline,
   .admin-role-card, .case-item-meta
 ),
@@ -1250,8 +1250,8 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 :root[data-theme="dark"] .admin-content :is(
   .admin-kpi, .admin-dashboard-page .section-card, .admin-dashboard-page .admin-vera-strip,
   .admin-pipeline-row, .admin-recent-user, .admin-recent-case, .admin-ops-metric,
-  .admin-users-directory, .user-row, .crm-profile, .crm-case, .crm-usage,
-  .admin-team-card, .admin-role-card, .admin-invite-form, .admin-invitation-row,
+  .admin-users-directory, .user-row, .crm-case, .crm-usage,
+  .admin-team-card, .admin-role-card, .admin-invitation-row,
   .analytics-kpi, .analytics-card, .audit-kpi, .audit-card, .audit-event, .audit-empty-state,
   .support-inbox-card, .support-detail-card, .case-item, .case-conversation,
   .security-metric, .security-status-section, .security-detail, .security-privacy-note, .admin-security-section,
@@ -1294,7 +1294,7 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 
 :root[data-theme="dark"] .admin-content :is(
   .admin-users-search, .admin-users-status-select, .audit-search, .support-search,
-  .support-compose textarea, .admin-invite-email, .admin-invite-role,
+  .support-compose textarea, .admin-invite-email input, .admin-invite-role .custom-select-trigger,
   .admin-account-fields input, .admin-account-readonly-field, .admin-account-password-form input
 ) {
   background-color: var(--surface-soft) !important;
@@ -1463,7 +1463,7 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   .section-card, .card, .admin-kpi, .admin-users-directory, .analytics-card,
   .analytics-kpi, .audit-card, .audit-kpi, .audit-event, .support-inbox-card,
   .support-detail-card, .security-metric, .security-status-section, .security-detail,
-  .admin-team-card, .admin-team-kpi, .admin-invite-form, .admin-invitation-row,
+  .admin-team-card, .admin-team-kpi, .admin-invitation-row,
   .admin-account-card, .admin-account-login-methods, .admin-account-password-form
 ) {
   background: rgba(32, 46, 37, .76) !important;
@@ -1512,7 +1512,7 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   .section-card, .card, .admin-kpi, .admin-users-directory, .analytics-card,
   .analytics-kpi, .audit-card, .audit-kpi, .audit-event, .support-inbox-card,
   .support-detail-card, .security-metric, .security-status-section, .security-detail,
-  .admin-team-card, .admin-team-kpi, .admin-invite-form, .admin-invitation-row,
+  .admin-team-card, .admin-team-kpi, .admin-invitation-row,
   .admin-account-card, .admin-account-login-methods, .admin-account-password-form
 ) {
   background-color: rgba(32, 46, 37, .66) !important;

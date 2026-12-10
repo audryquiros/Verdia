@@ -444,6 +444,27 @@
 .admin-role-card li {
   font-size: 0.66rem;
 }
+:root[data-theme="dark"] .admin-invite-form,
+:root[data-theme="dark"] .admin-invite-form label {
+  background: transparent !important;
+}
+:root[data-theme="dark"] .admin-invite-form label {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] .admin-invite-email input {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .admin-invite-role .custom-select-trigger {
+  background: var(--surface-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--graphite) !important;
+}
+:root[data-theme="dark"] .admin-invite-submit {
+  background: var(--soft-green);
+  color: #173326;
+}
 @media (max-width: 760px) {
   .admin-invite-form {
     grid-template-columns: minmax(0, 1fr) minmax(190px, 0.7fr);

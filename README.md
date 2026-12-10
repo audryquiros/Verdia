@@ -1,74 +1,49 @@
-# Verdia — Base + RAG documental + mini chat
+# Verdia
 
-Esta versión mantiene la arquitectura de Verdia:
+Verdia es una aplicación de finanzas personales para organizar cuentas, movimientos, presupuestos, tarjetas, deudas, metas y pagos de servicios. Vera ayuda a consultar la información y prepara propuestas que la persona revisa antes de confirmar.
 
-- React + Vite
-- Node.js + Express
-- Sequelize + MySQL
-- Google Drive como origen documental
-- MySQL para documentos, versiones y fragmentos
-- MySQL Full-Text Search para recuperación documental
-- Mini chat de Vera para probar la recuperación
+## Arquitectura
 
-## Arranque rápido
+- **Frontend:** React + Vite, publicado como sitio estático en Vercel.
+- **API:** Node.js + Express + Sequelize, desplegada en Render.
+- **Base de datos:** PostgreSQL en Supabase.
+- **Autenticación:** JWT firmado en cookie `HttpOnly`, con sesiones revocables en PostgreSQL.
+- **RAG documental:** Google Drive y Google Cloud; sus credenciales viven solo en el backend.
 
-### Backend
+## Desarrollo local
+
+Requiere Node.js y una base PostgreSQL. Consulta `backend/README.md` para variables de entorno, migraciones e integraciones.
 
 ```bash
 cd backend
-npm install
+npm ci
+cp .env.example .env
+npm run db:setup
+npm run dev
+```
+
+En otra terminal:
+
+```bash
+cd frontend
+npm ci
 cp .env.example .env
 npm run dev
 ```
 
-### Frontend
+Vite sirve el frontend localmente; configura `VITE_API_URL` en `frontend/.env` para apuntar a la API local.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## Despliegue
 
-## RAG
+La configuración del servicio API está en `render.yaml`; Vercel usa `frontend/` como directorio raíz y `frontend/vercel.json` redirige `/api/*` al backend. Consulta [DEPLOY.md](./DEPLOY.md) para la topología y configuración de producción.
 
-Lee primero:
+## Documentación
 
-```text
-backend/src/rag/README.md
-```
+- `AGENTS.md`: reglas de colaboración e interfaz vigentes.
+- `.specify/`: arquitectura, decisiones, especificaciones y tareas del producto.
+- `backend/README.md`: API, base de datos, autenticación e integraciones.
+- `backend/src/rag/README.md`: flujo del RAG.
+- `docs/pagos-de-servicios.md`: alcance y catálogo inicial de pagos de servicios.
+- `backend/database/README.md`: esquema PostgreSQL y documentación histórica de MySQL.
 
-Flujo:
-
-```text
-Google Drive
-→ extracción
-→ documentos y versiones
-→ fragmentos
-→ MySQL Full-Text Search
-→ contexto recuperado
-→ mini chat de Vera
-```
-
-El módulo RAG ya no depende de servicios externos de generación administrados.
-
-## Mini chat
-
-El componente está en:
-
-```text
-frontend/src/components/RagChatWidget/
-```
-
-y se monta globalmente desde:
-
-```text
-frontend/src/app/App.jsx
-```
-
-Endpoint:
-
-```text
-POST /api/rag/query
-```
-
-El backend nunca expone las credenciales de Google Drive al frontend.
+Los archivos `backend/database/schema.mysql.sql`, `seed.mysql.sql`, `seed.dev.mysql.sql`, `DER.md` y `diccionario-de-datos.md` son material histórico del sistema anterior; no describen la base de producción PostgreSQL.

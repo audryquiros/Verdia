@@ -10,7 +10,7 @@ El comando aplica `schema.sql`, las migraciones y `seed.sql`. El seed solo agreg
 
 ## Archivos históricos de MySQL
 
-`schema.mysql.sql`, `seed.mysql.sql` y `seed.dev.mysql.sql` se conservan como referencia del sistema anterior. No forman parte de los comandos de la aplicación ni del deploy.
+`schema.mysql.sql`, `seed.mysql.sql`, `seed.dev.mysql.sql`, `DER.md` y `diccionario-de-datos.md` describen o conservan referencias del sistema MySQL anterior. No forman parte de los comandos de la aplicación ni del deploy y no son documentación del esquema PostgreSQL actual. El generador `npm run db:docs` puede producir documentación de la base configurada en `DATABASE_URL`; ejecútalo solo después de conectar al entorno correcto.
 
 ## CRM, RAG y soporte
 

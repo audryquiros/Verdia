@@ -20,3 +20,11 @@
 @media(max-width:1020px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.analytics-content-grid{grid-template-columns:1fr}.analytics-card .section-title h2{font-size:1.2rem}.analytics-chart{height:170px}}
 @media(max-width:520px){.analytics-kpis{gap:8px}.analytics-kpi{min-height:78px;padding:8px;gap:8px;border-radius:14px}.analytics-kpi-icon{width:34px;height:34px}.analytics-kpi strong{font-size:1.2rem}.analytics-kpi small{font-size:.61rem}.analytics-kpi em{font-size:.53rem}.analytics-card{padding:18px 15px}.analytics-card .section-title{gap:9px}.analytics-card .section-title h2{font-size:1.08rem}.analytics-card .section-title p{font-size:.68rem}.analytics-period-control{min-width:120px}.analytics-chart{height:150px;grid-template-columns:22px minmax(0,1fr)}.analytics-chart-gridlines{left:28px}.analytics-chart-column small{font-size:.49rem}.analytics-chart-legend{gap:11px;font-size:.6rem}.analytics-response-times{grid-template-columns:1fr}.analytics-method-note{font-size:.58rem}}
+
+:root[data-theme="dark"] .analytics-chart-gridlines i {
+  background: var(--line) !important;
+}
+:root[data-theme="dark"] .analytics-method-note,
+:root[data-theme="dark"] .analytics-chart-empty {
+  background: transparent !important;
+}

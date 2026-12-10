@@ -445,6 +445,14 @@
   line-height: 1.5;
 }
 
+:root[data-theme="dark"] .support-select-empty {
+  background: transparent !important;
+}
+:root[data-theme="dark"] .support-select-empty svg {
+  background: #304b37 !important;
+  color: #b7dfa7 !important;
+}
+
 @media (max-width: 1050px) {
   .support-layout {
     grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);

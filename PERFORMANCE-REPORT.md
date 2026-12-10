@@ -1,4 +1,6 @@
-# Verdia — optimización de rendimiento y accesibilidad
+# Verdia — informe histórico de rendimiento y accesibilidad
+
+> Registro de mediciones y cambios realizados hasta el 9 de diciembre de 2026. No es un estado vivo: las cifras de bundle y las pruebas deben volver a ejecutarse para representar el checkout actual.
 
 ## Diagnóstico previo
 
@@ -20,7 +22,7 @@
 7. Imágenes de Vera con `width`/`height` explícitos.
 8. Modal mediante `createPortal`, foco inicial, retorno de foco, Escape y trampa de Tab.
 9. Foco visible global y zonas táctiles ampliadas para botones de acciones en dispositivos táctiles.
-10. Backend: cabeceras de seguridad y rate limit básico para login. La sesión se entrega como JWT `HttpOnly` en cookie, se mantiene revocable en MySQL y las mutaciones autenticadas validan CSRF.
+10. Backend: cabeceras de seguridad y rate limit básico para login. La sesión se entrega como JWT `HttpOnly` en cookie, y se registra una huella del token en PostgreSQL para validar y revocar la sesión; las mutaciones autenticadas validan CSRF.
 11. Contraste mejorado en colores de texto detectados por debajo de 4.5:1.
 
 ## Medición
@@ -55,8 +57,8 @@ No se presentan como completados los puntos que no pudieron verificarse de forma
 
 - `npm run build` en frontend se ejecutó correctamente. Vite aún muestra un chunk de entrada de 534.61 KB (135.93 KB gzip); `vendor-react` reporta 81.50 KB gzip y el módulo RAG 5.19 KB gzip. Hace falta medir la carga inicial real en navegador antes de evaluar el objetivo de ~100 KB gzip.
 - Se añadieron cabeceras CSP restrictivas para la API, HSTS en producción y validación de que `CORS_ORIGIN` sea un origen HTTPS público exacto. Esto es una primera protección; falta auditar todos los endpoints y validar la política CSP con la infraestructura final.
-- Revisión de autenticación: el sistema **no usa JWT**. Emite un token opaco aleatorio de 32 bytes, conserva su SHA-256 en la tabla de sesiones y comprueba estado, revocación y vencimiento en cada petición. Esto permite revocación inmediata sin secreto de firma JWT.
-- El token de sesión ya no queda en `localStorage`; al desplegar, define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios. Usa `AUTH_COOKIE_SAME_SITE=Lax` para frontend/API del mismo sitio, o `None` si están en sitios distintos (ambos requieren HTTPS en producción).
+- Revisión de autenticación: la API firma JWT HS256 con `SESSION_JWT_SECRET`, los entrega en cookie `HttpOnly` y guarda el hash SHA-256 en la tabla de sesiones de PostgreSQL. Cada solicitud valida firma, vencimiento, estado y revocación de la sesión. El token no se guarda en `localStorage`.
+- En producción, define `SESSION_JWT_SECRET` como 64 caracteres hexadecimales aleatorios. Usa `AUTH_COOKIE_SAME_SITE=Lax` con el proxy same-origin configurado en `frontend/vercel.json`; ambos proveedores usan HTTPS.
 - El rate limiter actual usa memoria del proceso. En despliegues con varias instancias no comparte contadores; conviene moverlo a un almacén compartido o aplicar límites equivalentes en el proxy/WAF. Detrás de proxy también debe configurarse `trust proxy` con el número de saltos correcto.
 - `npm audit` de frontend y backend no pudo consultar advisories porque el entorno no resolvió `registry.npmjs.org`; quedan pendientes hasta disponer de red.
 - La CSP completa, la autorización por objeto en cada endpoint, las pruebas automatizadas/visuales y la auditoría de imágenes/animaciones continúan pendientes.
