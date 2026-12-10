@@ -1,17 +1,33 @@
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import { ArrowRight, WalletCards, CircleDollarSign, CreditCard, ReceiptText, Mail } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, WalletCards, CircleDollarSign, CreditCard, ReceiptText, Mail, Moon, Sun } from 'lucide-react';
 import './Landing.css';
 import FeatureExplorer from '../../components/FeatureExplorer/FeatureExplorer';
 import SecuritySection from '../../components/SecuritySection/SecuritySection';
 import HelpSection from '../../components/HelpSection/HelpSection';
 import TermsModal from '../../components/TermsModal/TermsModal.jsx';
+import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
 
 import logo from '../../assets/landing/verdia-logo.svg';
 import vine from '../../assets/landing/botanical/enredadera-horizontal.png';
 
 export default function Landing() {
   const [termsOpen, setTermsOpen] = useState(false);
+  const [theme, setTheme] = useState(() => readSettingsPreferences().theme);
+
+  useEffect(() => {
+    const syncTheme = () => setTheme(readSettingsPreferences().theme);
+    window.addEventListener('verdia:preferences-updated', syncTheme);
+    return () => window.removeEventListener('verdia:preferences-updated', syncTheme);
+  }, []);
+
+  function toggleTheme() {
+    const preferences = readSettingsPreferences();
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    saveSettingsPreferences({ ...preferences, theme: nextTheme });
+    setTheme(nextTheme);
+  }
+
   return (
     <div className="landing-page">
       <header className="landing-nav">
@@ -83,6 +99,16 @@ export default function Landing() {
         <Link to="/privacidad">Aviso de privacidad</Link>
         <button type="button" onClick={() => setTermsOpen(true)}>Términos y condiciones</button>
       </footer>
+      <button
+        className="landing-theme-toggle"
+        type="button"
+        onClick={toggleTheme}
+        aria-label={`Activar modo ${theme === 'dark' ? 'claro' : 'oscuro'}`}
+        aria-pressed={theme === 'dark'}
+      >
+        {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+        <span>Modo {theme === 'dark' ? 'claro' : 'oscuro'}</span>
+      </button>
       {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} />}
     </div>
   );
