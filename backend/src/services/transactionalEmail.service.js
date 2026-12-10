@@ -24,28 +24,109 @@ function escapeHtml(value = '') {
   })[character]);
 }
 
+function brandedEmail({ preheader, greeting, title, body, actionLabel, actionUrl, note }) {
+  return `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>${title}</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f3f6ef;font-family:Arial,Helvetica,sans-serif;color:#26342b;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f6ef;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4ede1;border-radius:18px;overflow:hidden;">
+            <tr>
+              <td style="padding:22px 30px;background-color:#285e45;">
+                <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#a9d29a;color:#183b2b;font-size:17px;font-weight:700;">V</span>
+                <span style="display:inline-block;vertical-align:middle;margin-left:9px;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.4px;">Verdia</span>
+                <span style="display:block;margin:7px 0 0 40px;color:#dcebdd;font-size:12px;line-height:18px;">Tus finanzas, más simples</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:34px 30px 30px;">
+                <p style="margin:0 0 9px;color:#58715f;font-size:15px;line-height:23px;">${greeting}</p>
+                <h1 style="margin:0 0 18px;color:#26342b;font-size:26px;line-height:32px;letter-spacing:-0.5px;">${title}</h1>
+                <div style="margin:0 0 25px;color:#4e6255;font-size:16px;line-height:25px;">${body}</div>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;">
+                  <tr>
+                    <td align="center" style="border-radius:10px;background-color:#285e45;">
+                      <a href="${actionUrl}" style="display:inline-block;padding:14px 22px;border:1px solid #285e45;border-radius:10px;color:#ffffff;font-size:15px;font-weight:700;line-height:20px;text-decoration:none;">${actionLabel}</a>
+                    </td>
+                  </tr>
+                </table>
+                <div style="padding:14px 16px;border:1px solid #e4ede1;border-left:4px solid #a9d29a;border-radius:8px;background-color:#f7f9f5;color:#58715f;font-size:13px;line-height:20px;">${note}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 30px;border-top:1px solid #e4ede1;color:#718176;font-size:12px;line-height:18px;">
+                <strong style="color:#285e45;">Verdia</strong><br>
+                Tus finanzas, más simples e inteligentes.
+              </td>
+            </tr>
+          </table>
+          <p style="margin:14px 0 0;color:#839187;font-size:11px;line-height:17px;text-align:center;">Este mensaje fue enviado automáticamente por Verdia.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
 function messageFor(event, payload) {
   const name = escapeHtml(payload.name || '');
   const greeting = name ? `Hola, ${name}:` : 'Hola:';
   if (event === 'welcome') return {
     to: payload.email,
     subject: 'Te damos la bienvenida a Verdia',
-    text: `Te damos la bienvenida a Verdia. Organiza tus cuentas, movimientos y metas en un solo lugar. Entra a tu cuenta: ${payload.appUrl}`,
-    html: `<p>${greeting}</p><p>Te damos la bienvenida a <strong>Verdia</strong>. Organiza tus cuentas, movimientos y metas en un solo lugar.</p><p><a href="${escapeHtml(payload.appUrl)}">Ir a Verdia</a></p>`,
+    text: `${greeting}\n\nTe damos la bienvenida a Verdia. Organiza tus cuentas, movimientos y metas en un solo lugar.\n\nEntra a Verdia: ${payload.appUrl}`,
+    html: brandedEmail({
+      preheader: 'Tu espacio para organizar cuentas, movimientos y metas ya está listo.',
+      greeting,
+      title: '¡Te damos la bienvenida!',
+      body: '<p style="margin:0 0 12px;">Nos alegra tenerte en Verdia. Aquí puedes organizar tus cuentas, registrar movimientos y dar seguimiento a tus metas desde un solo lugar.</p><p style="margin:0;">Cuando quieras, entra y empieza a poner tus finanzas en orden.</p>',
+      actionLabel: 'Ir a Verdia',
+      actionUrl: escapeHtml(payload.appUrl),
+      note: 'Puedes volver a Verdia cuando quieras para revisar y actualizar tu información financiera.',
+    }),
   };
   if (event === 'passwordReset') return {
     to: payload.email,
     subject: 'Restablece tu contraseña de Verdia',
-    text: `Recibimos una solicitud para cambiar tu contraseña. Este enlace vence en 30 minutos y solo se puede usar una vez: ${payload.resetUrl}\nSi no solicitaste el cambio, ignora este correo.`,
-    html: `<p>${greeting}</p><p>Recibimos una solicitud para cambiar tu contraseña.</p><p><a href="${escapeHtml(payload.resetUrl)}">Restablecer contraseña</a></p><p>El enlace vence en 30 minutos y solo se puede usar una vez. Si no solicitaste el cambio, ignora este correo.</p>`,
+    text: `${greeting}\n\nRecibimos una solicitud para cambiar tu contraseña de Verdia.\n\nRestablecer contraseña: ${payload.resetUrl}\n\nEl enlace vence en 30 minutos y solo se puede usar una vez. Si no solicitaste el cambio, ignora este correo.`,
+    html: brandedEmail({
+      preheader: 'Usa el enlace seguro para crear una contraseña nueva para tu cuenta.',
+      greeting,
+      title: 'Restablece tu contraseña',
+      body: '<p style="margin:0;">Recibimos una solicitud para cambiar la contraseña de tu cuenta de Verdia. Usa el botón para elegir una contraseña nueva.</p>',
+      actionLabel: 'Restablecer contraseña',
+      actionUrl: escapeHtml(payload.resetUrl),
+      note: '<strong>El enlace vence en 30 minutos y solo se puede usar una vez.</strong><br>Si no solicitaste este cambio, ignora este correo. Tu contraseña no cambiará.',
+    }),
   };
   if (event === 'monthlyReport') return {
     to: payload.email,
     subject: `Tu resumen de Verdia está listo · ${escapeHtml(payload.period)}`,
-    text: `Ya puedes consultar tu resumen mensual de Verdia (${payload.period}): ${payload.reportUrl}`,
-    html: `<p>${greeting}</p><p>Ya puedes consultar tu resumen mensual de Verdia.</p><p><a href="${escapeHtml(payload.reportUrl)}">Ver resumen de ${escapeHtml(payload.period)}</a></p>`,
+    text: `${greeting}\n\nTu resumen mensual de Verdia para ${payload.period} está listo.\n\nVer resumen: ${payload.reportUrl}`,
+    html: brandedEmail({
+      preheader: `Tu resumen financiero de ${escapeHtml(payload.period)} ya está disponible.`,
+      greeting,
+      title: 'Tu resumen está listo',
+      body: `<p style="margin:0;">Ya puedes revisar el resumen mensual de tus finanzas para <strong style="color:#285e45;">${escapeHtml(payload.period)}</strong>.</p>`,
+      actionLabel: `Ver resumen de ${escapeHtml(payload.period)}`,
+      actionUrl: escapeHtml(payload.reportUrl),
+      note: 'Entra a Verdia para consultar tus cifras y revisar los movimientos incluidos en el periodo.',
+    }),
   };
   throw new Error('Evento de correo transaccional no reconocido.');
+}
+
+export function renderTransactionalEmailPreview(event, payload) {
+  return messageFor(event, payload).html;
 }
 
 function wrapBase64(value) {
