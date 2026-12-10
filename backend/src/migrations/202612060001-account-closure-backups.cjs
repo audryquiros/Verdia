@@ -2,11 +2,17 @@
 
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.changeColumn('usuarios', 'estado', {
-      type: Sequelize.ENUM('ACTIVO', 'BLOQUEADO', 'ELIMINADO', 'CIERRE_PENDIENTE'),
-      allowNull: false,
-      defaultValue: 'ACTIVO',
-    });
+    // PostgreSQL's schema.sql already defines this column as VARCHAR with a
+    // CHECK constraint that includes CIERRE_PENDIENTE. Converting it to a
+    // native ENUM makes PostgreSQL reject the existing VARCHAR default.
+    // MySQL still needs its native ENUM extended.
+    if (queryInterface.sequelize.getDialect() === 'mysql') {
+      await queryInterface.changeColumn('usuarios', 'estado', {
+        type: Sequelize.ENUM('ACTIVO', 'BLOQUEADO', 'ELIMINADO', 'CIERRE_PENDIENTE'),
+        allowNull: false,
+        defaultValue: 'ACTIVO',
+      });
+    }
 
     const tables = (await queryInterface.showAllTables()).map((table) => String(table).toLowerCase());
     if (!tables.includes('respaldos_cierre_cuenta')) {
@@ -31,10 +37,12 @@ module.exports = {
     const tables = (await queryInterface.showAllTables()).map((table) => String(table).toLowerCase());
     if (tables.includes('respaldos_cierre_cuenta')) await queryInterface.dropTable('respaldos_cierre_cuenta');
     await queryInterface.sequelize.query("UPDATE usuarios SET estado = 'ELIMINADO' WHERE estado = 'CIERRE_PENDIENTE'");
-    await queryInterface.changeColumn('usuarios', 'estado', {
-      type: Sequelize.ENUM('ACTIVO', 'BLOQUEADO', 'ELIMINADO'),
-      allowNull: false,
-      defaultValue: 'ACTIVO',
-    });
+    if (queryInterface.sequelize.getDialect() === 'mysql') {
+      await queryInterface.changeColumn('usuarios', 'estado', {
+        type: Sequelize.ENUM('ACTIVO', 'BLOQUEADO', 'ELIMINADO'),
+        allowNull: false,
+        defaultValue: 'ACTIVO',
+      });
+    }
   },
 };
