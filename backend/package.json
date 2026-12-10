@@ -27,11 +27,11 @@
     "mammoth": "^1.9.1",
     "pg": "^8.23.1",
     "sequelize": "latest",
+    "sequelize-cli": "latest",
     "unpdf": "^1.3.3"
   },
   "devDependencies": {
-    "nodemon": "latest",
-    "sequelize-cli": "latest"
+    "nodemon": "latest"
   },
   "overrides": {
     "cross-spawn": "^7.1.1",
