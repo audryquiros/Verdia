@@ -238,9 +238,6 @@ html {
 :root[data-theme="dark"] .hero-device-art {
   background-image: url('../../assets/landing/hero/landing-dashboard-dark.png');
 }
-:root[data-theme="dark"] .landing-brand img {
-  filter: brightness(0) invert(1);
-}
 :root[data-theme="dark"] .landing-nav {
   background: rgba(18, 35, 27, 0.96);
   border-bottom: 1px solid var(--line-soft);
