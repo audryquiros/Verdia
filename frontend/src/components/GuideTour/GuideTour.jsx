@@ -40,35 +40,30 @@ export default function GuideTour({ open, onFinish }) {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
   const step = steps[index];
-  const targetSelector = useMemo(() => step?.selector.split(', ').find((selector) => document.querySelector(selector)), [step]);
+  const targetSelector = step?.selector;
 
   const measure = useCallback(() => {
     const target = targetSelector ? document.querySelector(targetSelector) : null;
     if (!target) { setRect(null); return false; }
     const bounds = target.getBoundingClientRect();
-    setRect({ x: Math.max(8, bounds.left - 8), y: Math.max(8, bounds.top - 8), w: Math.min(window.innerWidth - 16, bounds.width + 16), h: Math.min(window.innerHeight - 16, bounds.height + 16) });
+    const next = { x: Math.max(8, bounds.left - 8), y: Math.max(8, bounds.top - 8), w: Math.min(window.innerWidth - 16, bounds.width + 16), h: Math.min(window.innerHeight - 16, bounds.height + 16) };
+    setRect((current) => current && Object.keys(next).every((key) => Math.abs(current[key] - next[key]) < 1) ? current : next);
     return true;
   }, [targetSelector]);
 
   useEffect(() => {
     if (!open || !step) return;
     if (location.pathname !== step.path) { navigate(step.path); return; }
-    let attempts = 0;
-    let timer;
-    const findTarget = () => {
-      const target = targetSelector ? document.querySelector(targetSelector) : null;
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        window.setTimeout(measure, 220);
-        return;
-      }
-      if (++attempts < 20) timer = window.setTimeout(findTarget, 100);
-      else { setRect(null); }
-    };
-    findTarget();
+    const selectors = targetSelector.split(',').map((selector) => selector.trim());
+    const target = selectors.map((selector) => document.querySelector(selector)).find(Boolean);
+    if (!target) { setRect(null); return; }
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top < 8 || bounds.bottom > window.innerHeight - 8) {
+      target.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+    }
+    const frame = requestAnimationFrame(measure);
     window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, true);
-    return () => { window.clearTimeout(timer); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', measure); };
   }, [index, location.pathname, measure, navigate, open, step, targetSelector]);
 
   useEffect(() => { if (open) setIndex(0); }, [open]);

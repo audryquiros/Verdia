@@ -1,5 +1,6 @@
 import {Outlet, useLocation, useNavigate} from 'react-router-dom';
 import {useEffect, useState} from 'react';
+import { CircleHelp } from 'lucide-react';
 import Sidebar from '../Sidebar/Sidebar.jsx';
 import Topbar from '../Topbar/Topbar.jsx';
 import SecurityNotice from '../SecurityNotice/SecurityNotice.jsx';
@@ -62,6 +63,7 @@ export default function AppShell(){
           <Outlet context={{onMenu:()=>setOpen(true)}}/>
         </main>
       </div>
+      {!guideOpen && <button className="guide-help-button" type="button" onClick={() => navigate('/inicio?guia=1')} aria-label="Ayuda: iniciar recorrido con Vera" title="Ayuda y recorrido con Vera"><CircleHelp size={20}/><span>Ayuda</span></button>}
       <GuideTour open={guideOpen} onFinish={finishGuide}/>
     </div>
     </DashboardPeriodContext.Provider>
