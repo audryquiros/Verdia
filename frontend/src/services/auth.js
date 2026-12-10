@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, API_URL } from './api.js';
 import { saveSettingsPreferences } from '../utils/settingsPreferences.js';
 import { isAdminRole } from '../utils/adminPermissions.js';
 const SESSION_KEY = 'verdia_session';
@@ -12,13 +12,12 @@ function saveSession(data) {
 function saveAuthenticatedSession(data) { if (data?.user?.preferencias) saveSettingsPreferences(data.user.preferencias); return saveSession(data); }
 export async function beginOAuth(provider, { termsVersion, adultConfirmed = false, privacyNoticeVersion } = {}) {
   if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
-  const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
   const params = new URLSearchParams();
   if (termsVersion) params.set('termsVersion', termsVersion);
   if (adultConfirmed) params.set('adultConfirmed', 'true');
   if (privacyNoticeVersion) params.set('privacyNoticeVersion', privacyNoticeVersion);
   const query = params.size ? `?${params.toString()}` : '';
-  window.location.assign(`${apiBase}/auth/oauth/${provider}${query}`);
+  window.location.assign(`${API_URL}/auth/oauth/${provider}${query}`);
 }
 export async function beginOAuthLink(provider) {
   if (!['google', 'microsoft'].includes(provider)) throw new Error('Proveedor de acceso no válido.');
