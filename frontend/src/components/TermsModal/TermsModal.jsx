@@ -7,7 +7,7 @@ import './TermsModal.css';
 
 export const TERMS_VERSION = '2026-12-08-v2';
 
-export default function TermsModal({ onClose, onAccept, signupConsent = false, errorMessage = '' }) {
+export default function TermsModal({ onClose, onAccept, signupConsent = false, errorMessage = '', submitting = false }) {
   const documentRef = useRef(null);
   const [hasRead, setHasRead] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -24,16 +24,17 @@ export default function TermsModal({ onClose, onAccept, signupConsent = false, e
     if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 8) setHasRead(true);
   }
 
-  function acceptTerms() {
-    if (!hasRead || !checked || !onAccept || (signupConsent && (!privacyRead || !adultConfirmed))) return;
-    onAccept(signupConsent ? { termsVersion: TERMS_VERSION, privacyNoticeVersion: PRIVACY_NOTICE_VERSION, adultConfirmed } : TERMS_VERSION);
+  async function acceptTerms() {
+    if (!hasRead || !checked || !onAccept || submitting || (signupConsent && (!privacyRead || !adultConfirmed))) return;
+    const result = await onAccept(signupConsent ? { termsVersion: TERMS_VERSION, privacyNoticeVersion: PRIVACY_NOTICE_VERSION, adultConfirmed } : TERMS_VERSION);
+    if (result === false) return;
     onClose();
   }
 
   return (
     <Modal
       title="Términos y condiciones"
-      description={signupConsent ? 'Lee y acepta la información necesaria para crear tu cuenta con el proveedor.' : `Versión ${TERMS_VERSION} · Actualizados el 8 de diciembre de 2026`}
+      description={signupConsent ? 'El proveedor comparte datos básicos de tu perfil, como nombre y correo. Verdia solo los guardará cuando aceptes y creemos tu cuenta.' : `Versión ${TERMS_VERSION} · Actualizados el 8 de diciembre de 2026`}
       onClose={onClose}
       size="large"
       className="terms-modal"
@@ -89,8 +90,8 @@ export default function TermsModal({ onClose, onAccept, signupConsent = false, e
           {!hasRead && <small className="terms-modal-hint">Desplázate hasta el final para habilitar la aceptación.</small>}
           <div className="terms-modal-actions">
             <button type="button" className="btn btn-outline" onClick={onClose}>Ahora no</button>
-            <button type="button" className="btn btn-primary" disabled={!hasRead || !checked || (signupConsent && (!privacyRead || !adultConfirmed))} onClick={acceptTerms}>
-              <Check size={16} /> {signupConsent ? 'Aceptar y crear cuenta' : 'Aceptar términos'}
+            <button type="button" className="btn btn-primary" disabled={!hasRead || !checked || submitting || (signupConsent && (!privacyRead || !adultConfirmed))} onClick={acceptTerms}>
+              <Check size={16} /> {submitting ? 'Creando cuenta…' : signupConsent ? 'Aceptar y crear cuenta' : 'Aceptar términos'}
             </button>
           </div>
         </div>

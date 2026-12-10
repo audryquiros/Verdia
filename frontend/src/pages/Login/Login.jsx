@@ -28,7 +28,8 @@ export default function Login() {
     account_unavailable: 'Esta cuenta no está disponible. Contacta soporte si necesitas ayuda.',
     temporary_suspension: 'Tu acceso está suspendido durante 24 horas por reincidencia en intentos de acceso administrativo no autorizado.',
     email_exists: 'Ya existe una cuenta con este correo. Ingresa con tu método actual y luego vincula Google o Microsoft desde Perfil → Seguridad.',
-    terms_required: 'Para crear una cuenta con Google o Microsoft, ve a Registro y acepta primero los Términos y condiciones.',
+    terms_required: 'Para crear una cuenta con Google o Microsoft, completa la aceptación de términos, privacidad y edad.',
+    signup_expired: 'El registro venció antes de aceptar los avisos. Inicia sesión con Google o Microsoft para intentarlo de nuevo.',
     login_failed: 'No se pudo validar tu cuenta con el proveedor. Inténtalo de nuevo.',
     start_failed: 'No se pudo iniciar la conexión con el proveedor.',
   };

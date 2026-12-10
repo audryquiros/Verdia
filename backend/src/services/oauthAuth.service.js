@@ -231,19 +231,10 @@ async function createOrLoadUserAndSession(db, providerKey, profile, req, termsVe
         if (user.permanent_ban_at && user.estado === 'BLOQUEADO') return { intent: 'permanent_ban_report', userId: user.id };
         fail('Ya existe una cuenta con este correo. Inicia sesión con tu método actual y vincula el proveedor desde Perfil → Seguridad.', 409);
       }
-      if (user?.permanent_ban_at && user.estado === 'BLOQUEADO') return { intent: 'permanent_ban_report', userId: user.id };
-      if (user?.suspension_until && new Date(user.suspension_until) > new Date()) {
-        const error = new Error('Tu acceso está suspendido temporalmente. Intenta de nuevo cuando termine el plazo de 24 horas.'); error.status = 403; error.code = 'TEMPORARY_TERMS_SUSPENSION'; throw error;
-      }
-      if (user?.suspension_until) await user.update({ suspension_until: null }, { transaction });
-      if (user && user.estado !== 'ACTIVO') fail('Esta cuenta no está disponible para iniciar sesión.', 403);
       if (!user) {
         if (termsVersion !== CURRENT_TERMS_VERSION || privacyNoticeVersion !== CURRENT_PRIVACY_NOTICE_VERSION || adultConfirmed !== true) {
           return { intent: 'signup_required', signupTicket: createRegistrationTicket(providerKey, profile) };
         }
-        if (termsVersion !== CURRENT_TERMS_VERSION) fail('Antes de crear tu cuenta, lee y acepta los Términos y condiciones.', 400);
-        if (privacyNoticeVersion !== CURRENT_PRIVACY_NOTICE_VERSION) fail('Antes de crear tu cuenta, confirma que leíste el Aviso de privacidad vigente.', 400);
-        if (adultConfirmed !== true) fail('Confirma que tienes 18 años o más antes de crear tu cuenta.', 400);
         const role = await db.Rol.findOne({ where: { nombre: 'USUARIO', organizacion_id: null }, transaction });
         if (!role) fail('La base de datos no tiene configurado el rol de usuario.', 503);
         user = await db.Usuario.create({
@@ -391,11 +382,9 @@ export async function registerWithOAuthTicket({ db, req, ticket, termsVersion, p
   const { providerKey, profile } = readRegistrationTicket(ticket);
   return db.sequelize.transaction(async (transaction) => {
     if (await isPermanentlyBlockedEmail(db, profile.email, transaction)) fail('Esta cuenta no está disponible para registrarse.', 403);
-    const [identity, existingUser, role] = await Promise.all([
-      db.IdentidadOAuth.findOne({ where: { proveedor: providerKey, subject: profile.subject }, transaction, lock: transaction.LOCK.UPDATE }),
-      db.Usuario.findOne({ where: { email: profile.email }, transaction, lock: transaction.LOCK.UPDATE }),
-      db.Rol.findOne({ where: { nombre: 'USUARIO', organizacion_id: null }, transaction }),
-    ]);
+    const identity = await db.IdentidadOAuth.findOne({ where: { proveedor: providerKey, subject: profile.subject }, transaction, lock: transaction.LOCK.UPDATE });
+    const existingUser = await db.Usuario.findOne({ where: { email: profile.email }, transaction, lock: transaction.LOCK.UPDATE });
+    const role = await db.Rol.findOne({ where: { nombre: 'USUARIO', organizacion_id: null }, transaction });
     if (identity || existingUser) fail('Ya existe una cuenta con esta identidad o correo. Inicia sesión con tu método actual.', 409);
     if (!role) fail('La base de datos no tiene configurado el rol de usuario.', 503);
     const user = await db.Usuario.create({

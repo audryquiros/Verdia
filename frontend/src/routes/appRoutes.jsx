@@ -4,6 +4,7 @@ import Login from '../pages/Login/Login.jsx';
 import PasswordRecovery from '../pages/PasswordRecovery/PasswordRecovery.jsx';
 import Register from '../pages/Register/Register.jsx';
 import AuthCallback from '../pages/AuthCallback/AuthCallback.jsx';
+import SocialSignup from '../pages/SocialSignup/SocialSignup.jsx';
 import AdminInvitationAccept from '../pages/AdminInvitationAccept/AdminInvitationAccept.jsx';
 import PrivacyNotice from '../pages/PrivacyNotice/PrivacyNotice.jsx';
 import ErrorPage from '../pages/ErrorPage/ErrorPage.jsx';
@@ -17,6 +18,7 @@ const routes = [
   { path: '/registro', element: <Register /> },
   { path: '/privacidad', element: <PrivacyNotice /> },
   { path: '/auth/callback', element: <AuthCallback /> },
+  { path: '/auth/registro-social', element: <SocialSignup /> },
   { path: '/admin/invitacion/:token', element: <AdminInvitationAccept /> },
   { path: '/401', element: <ErrorPage status={401} /> },
   { path: '/403', element: <ErrorPage status={403} /> },
