@@ -25,6 +25,7 @@
     "express": "latest",
     "googleapis": "^190.0.0",
     "mammoth": "^1.9.1",
+    "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "sequelize": "latest",
     "sequelize-cli": "latest",

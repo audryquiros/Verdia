@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 import { env } from '../config/env.js';
 import { hashPassword, hashSessionToken } from '../utils/password.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy.js';
-import { dispatchN8nWebhookSafely } from './n8nWebhook.service.js';
+import { sendTransactionalEmailSafely } from './transactionalEmail.service.js';
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 const GENERIC_MESSAGE = 'Si existe una cuenta activa con ese correo, recibirás instrucciones para recuperar el acceso.';
@@ -24,7 +24,7 @@ export async function requestPasswordRecovery(email, db) {
   });
 
   const resetUrl = `${env.CORS_ORIGIN.replace(/\/$/, '')}/restablecer?token=${encodeURIComponent(rawToken)}`;
-  await dispatchN8nWebhookSafely('passwordReset', {
+  await sendTransactionalEmailSafely('passwordReset', {
     email: user.email,
     name: [user.nombre, user.apellido].filter(Boolean).join(' '),
     resetUrl,

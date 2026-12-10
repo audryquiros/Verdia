@@ -4,7 +4,7 @@ import { env } from '../config/env.js';
 import { getPermanentBanReport, getPermanentBanReportForVerifiedUser } from '../services/accountClosure.service.js';
 import { acceptAdminInvitation, getAdminInvitation } from '../services/admin/admin.service.js';
 import { requestPasswordRecovery, resetPassword } from '../services/passwordRecovery.service.js';
-import { dispatchN8nWebhookSafely } from '../services/n8nWebhook.service.js';
+import { sendTransactionalEmailSafely } from '../services/transactionalEmail.service.js';
 import { clearSessionCookie, setSessionCookie } from '../utils/authCookies.js';
 import { readCsrfCookie } from '../middlewares/csrf.middleware.js';
 export async function loginController(req, res, next) { try { const result = await login({ email: req.body?.email, password: req.body?.password, ip: req.ip, userAgent: req.get('user-agent') }, req.app.locals.db); setSessionCookie(res, result.token); const { token, ...body } = result; return res.status(200).json(body); } catch (error) { next(error); } }
@@ -21,7 +21,7 @@ export async function blockedAccountReportController(req, res, next) {
 export async function registerController(req, res, next) {
   try {
     const result = await register({ email: req.body?.email, password: req.body?.password, nombre: req.body?.nombre, apellido: req.body?.apellido, termsVersion: req.body?.termsVersion, privacyNoticeVersion: req.body?.privacyNoticeVersion, adultConfirmed: req.body?.adultConfirmed }, req.app.locals.db);
-    void dispatchN8nWebhookSafely('welcome', {
+    void sendTransactionalEmailSafely('welcome', {
       email: result.user.email,
       name: [result.user.nombre, result.user.apellido].filter(Boolean).join(' '),
       appUrl: frontUrl(),
@@ -142,7 +142,7 @@ export async function oauthSignupController(req, res, next) {
     const result = await registerWithOAuthTicket({ db: req.app.locals.db, req, ...req.body });
     setSessionCookie(res, result.token);
     const { token, ...body } = result;
-    void dispatchN8nWebhookSafely('welcome', { email: result.user.email, name: [result.user.nombre, result.user.apellido].filter(Boolean).join(' '), appUrl: frontUrl() });
+    void sendTransactionalEmailSafely('welcome', { email: result.user.email, name: [result.user.nombre, result.user.apellido].filter(Boolean).join(' '), appUrl: frontUrl() });
     return res.status(201).json(body);
   } catch (error) { return next(error); }
 }

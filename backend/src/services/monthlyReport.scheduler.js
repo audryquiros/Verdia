@@ -1,5 +1,5 @@
 import { env } from '../config/env.js';
-import { dispatchN8nWebhook } from './n8nWebhook.service.js';
+import { isTransactionalEmailConfigured, sendTransactionalEmail } from './transactionalEmail.service.js';
 
 const TIME_ZONE = 'America/Costa_Rica';
 const INTERVAL_MS = 60 * 60 * 1000;
@@ -24,7 +24,7 @@ export function startMonthlyReportScheduler(db) {
   const sendMonthlyReports = async () => {
     if (running) return;
     const { year, month, day, hour } = getCostaRicaMonthParts();
-    if (day !== '01' || Number(hour) < 9 || !env.N8N_WEBHOOK_BASE_URL || !env.N8N_WEBHOOK_TOKEN) return;
+    if (day !== '01' || Number(hour) < 9 || !isTransactionalEmailConfigured()) return;
     running = true;
     const period = `${year}-${month}`;
     try {
@@ -37,13 +37,13 @@ export function startMonthlyReportScheduler(db) {
         const notifications = preferences.notifications || {};
         if (notifications.monthlyReport !== true || user.reporte_mensual_ultimo_periodo === period) continue;
         try {
-          const result = await dispatchN8nWebhook('monthlyReport', {
+          const result = await sendTransactionalEmail('monthlyReport', {
             email: user.email,
             name: [user.nombre, user.apellido].filter(Boolean).join(' '),
             period,
             reportUrl: `${env.CORS_ORIGIN.replace(/\/$/, '')}/reportes`,
           });
-          if (!result.configured) continue;
+          if (!result.delivered) continue;
           await user.update({ reporte_mensual_ultimo_periodo: period });
         } catch (error) {
           console.warn(`No se pudo programar el reporte mensual de una cuenta para ${period}: ${error.message}`);

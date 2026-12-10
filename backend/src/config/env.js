@@ -19,8 +19,12 @@ export const env = {
   RAG_SPACE_ID: process.env.RAG_SPACE_ID || '',
   GROQ_API_KEY: process.env.GROQ_API_KEY || '',
   GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
-  N8N_WEBHOOK_BASE_URL: process.env.N8N_WEBHOOK_BASE_URL || '',
-  N8N_WEBHOOK_TOKEN: process.env.N8N_WEBHOOK_TOKEN || '',
+  SMTP_HOST: process.env.SMTP_HOST || '',
+  SMTP_PORT: Number(process.env.SMTP_PORT || 587),
+  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
+  SMTP_USER: process.env.SMTP_USER || '',
+  SMTP_PASS: process.env.SMTP_PASS || '',
+  MAIL_FROM: process.env.MAIL_FROM || '',
   ACCOUNT_CLOSURE_ENCRYPTION_KEY: process.env.ACCOUNT_CLOSURE_ENCRYPTION_KEY || '',
   MAIL_OAUTH_STATE_SECRET: process.env.MAIL_OAUTH_STATE_SECRET || '',
   MAIL_TOKEN_ENCRYPTION_KEY: process.env.MAIL_TOKEN_ENCRYPTION_KEY || '',
@@ -54,20 +58,12 @@ if (env.NODE_ENV === 'production') {
     missingVariables.push('CORS_ORIGIN (debe ser un origen HTTPS válido)');
   }
 
-  if (env.N8N_WEBHOOK_BASE_URL || env.N8N_WEBHOOK_TOKEN) {
-    if (!env.N8N_WEBHOOK_BASE_URL || !env.N8N_WEBHOOK_TOKEN) {
-      missingVariables.push('n8n (configura URL y token juntos)');
-    } else {
-      try {
-        const n8nUrl = new URL(env.N8N_WEBHOOK_BASE_URL);
-        if (n8nUrl.protocol !== 'https:') missingVariables.push('N8N_WEBHOOK_BASE_URL (debe usar HTTPS en producción)');
-      } catch {
-        missingVariables.push('N8N_WEBHOOK_BASE_URL (URL no válida)');
-      }
-      if (env.N8N_WEBHOOK_TOKEN.length < 32) {
-        missingVariables.push('N8N_WEBHOOK_TOKEN (debe tener al menos 32 caracteres)');
-      }
-    }
+  const smtpValues = [env.SMTP_HOST, env.SMTP_USER, env.SMTP_PASS, env.MAIL_FROM];
+  if (smtpValues.some(Boolean) && !smtpValues.every(Boolean)) {
+    missingVariables.push('correo transaccional (configura SMTP_HOST, SMTP_USER, SMTP_PASS y MAIL_FROM juntos)');
+  }
+  if (!Number.isInteger(env.SMTP_PORT) || env.SMTP_PORT < 1 || env.SMTP_PORT > 65535) {
+    missingVariables.push('SMTP_PORT (debe ser un puerto válido)');
   }
   if (!/^[a-f\d]{64}$/i.test(env.SESSION_JWT_SECRET) && !missingVariables.includes('SESSION_JWT_SECRET')) {
     missingVariables.push('SESSION_JWT_SECRET (debe ser una clave aleatoria de 32 bytes en hexadecimal, 64 caracteres)');

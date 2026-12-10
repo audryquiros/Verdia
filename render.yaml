@@ -23,9 +23,17 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: N8N_WEBHOOK_BASE_URL
+      - key: SMTP_HOST
         sync: false
-      - key: N8N_WEBHOOK_TOKEN
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
         sync: false
       - key: ACCOUNT_CLOSURE_ENCRYPTION_KEY
         sync: false
