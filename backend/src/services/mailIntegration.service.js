@@ -9,6 +9,19 @@ const providers = { google: { key: 'GMAIL', label: 'Gmail' }, outlook: { key: 'O
 const activeMailMessages = new Set();
 const MAX_EMAIL_ANALYSES_PER_DAY = 30;
 const MAX_EMAIL_ANALYSES_PER_SCAN = 10;
+const BUSINESS_TIME_ZONE = 'America/Costa_Rica';
+
+function currentMonthStartInCostaRica(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  // Costa Rica uses UTC−06:00 year-round; anchor the cutoff at local midnight.
+  return new Date(`${year}-${month}-01T00:00:00-06:00`);
+}
 
 function emailMessageKey(row, messageId) {
   return createHash('sha256').update(`${row.usuario_id}:${row.proveedor}:${messageId}`).digest('hex');
@@ -253,7 +266,8 @@ async function fetchGmailMessages(accessToken, allowlist) {
   client.setCredentials({ access_token: accessToken });
   const gmail = google.gmail({ version: 'v1', auth: client });
   // Busca en todo el correo normal (incluye archivados), pero deja fuera Spam y Papelera.
-  const query = `newer_than:30d {${allowlist.map((sender) => `from:${sender.startsWith('@') ? sender.slice(1) : sender}`).join(' ')}}`;
+  const monthStart = Math.floor(currentMonthStartInCostaRica().getTime() / 1000);
+  const query = `after:${monthStart} {${allowlist.map((sender) => `from:${sender.startsWith('@') ? sender.slice(1) : sender}`).join(' ')}}`;
   try {
     const listed = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 100 });
     const messages = await Promise.all((listed.data.messages || []).map(async ({ id }) => {
@@ -280,7 +294,7 @@ async function graphRequest(accessToken, url) {
   return data;
 }
 async function fetchOutlookMessages(accessToken, allowlist) {
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const since = currentMonthStartInCostaRica().toISOString();
   const query = new URLSearchParams({ '$select': 'id,from,subject,receivedDateTime,bodyPreview', '$filter': `receivedDateTime ge ${since}`, '$orderby': 'receivedDateTime desc', '$top': '100' });
   const listed = await graphRequest(accessToken, `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?${query}`);
   return (listed.value || []).filter((message) => senderAllowed(outlookSender(message), allowlist)).map((message) => ({ id: message.id, sender: outlookSender(message), subject: message.subject || '(Sin asunto)', date: message.receivedDateTime, snippet: message.bodyPreview || '' }));
