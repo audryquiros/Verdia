@@ -24,8 +24,8 @@ const steps = [
   { path: '/tarjetas', selector: '.cards-view, .wallet-view, .list-view-wrap, .cards-page', title: 'Consulta sus detalles', text: 'Aquí verás las tarjetas registradas y sus datos principales. Puedes cambiar su vista y administrar cada una.' },
   { path: '/deudas', selector: '.debts-page-actions', title: 'Deudas y cuentas por cobrar', text: 'Registra lo que debes o lo que te deben para seguir el saldo pendiente y su evolución.' },
   { path: '/deudas', selector: '.debt-list-card, .debt-cards-grid', title: 'Revisa el progreso', text: 'Las deudas muestran el monto pendiente y el avance de sus pagos o cobros.' },
-  { path: '/metas', selector: '.goals-page-actions', title: 'Crea una meta', text: 'Define qué quieres alcanzar, cuánto necesitas y para cuándo. Puedes asociar una cuenta para seguir el ahorro.' },
-  { path: '/metas', selector: '.goals-list-card, .goals-cards-grid', title: 'Sigue tu avance', text: 'Aquí puedes revisar cuánto has ahorrado y cuánto te falta para cada meta.' },
+  { path: '/metas', selector: '.goals-new-button', title: 'Crea una meta', text: 'Define qué quieres alcanzar, cuánto necesitas y para cuándo. Puedes asociar una cuenta para seguir el ahorro.' },
+  { path: '/metas', selector: '.goal-card, .goal-item, .goals-new-button', title: 'Sigue tu avance', text: 'Aquí puedes revisar cuánto has ahorrado y cuánto te falta para cada meta.' },
   { path: '/servicios', selector: '.services-heading-row', title: 'Organiza tus pagos', text: 'Registra servicios y vencimientos para tenerlos presentes y planificar sus pagos.' },
   { path: '/servicios', selector: '.services-workspace', title: 'Pagos e historial', text: 'Consulta próximos pagos, servicios y pagos anteriores. Los comprobantes quedan pendientes hasta que los confirmes.' },
   { path: '/reportes', selector: '.reports-toolbar', title: 'Elige qué periodo revisar', text: 'Los reportes te ayudan a explorar tus finanzas por mes y consultar la información que necesitas.' },
@@ -41,21 +41,36 @@ export default function GuideTour({ open, onFinish }) {
   const [rect, setRect] = useState(null);
   const step = steps[index];
   const targetSelector = step?.selector;
+  const goalCardsExist = location.pathname === '/metas' && Boolean(document.querySelector('.goal-card, .goal-item'));
+  const stepTitle = step?.title === 'Sigue tu avance' && !goalCardsExist ? 'Aquí aparecerá tu avance' : step?.title;
+  const stepText = step?.title === 'Sigue tu avance' && !goalCardsExist
+    ? 'Cuando crees tu primera meta, su progreso aparecerá aquí. Selecciona “Nueva meta” para empezar.'
+    : step?.text;
+
+  const findTarget = useCallback(() => {
+    if (!targetSelector) return null;
+    return targetSelector.split(',').map((selector) => selector.trim())
+      .map((selector) => ({ selector, element: document.querySelector(selector) }))
+      .find(({ element }) => {
+        if (!element || !element.getClientRects().length) return false;
+        const bounds = element.getBoundingClientRect();
+        return bounds.width > 1 && bounds.height > 1;
+      })?.element || null;
+  }, [targetSelector]);
 
   const measure = useCallback(() => {
-    const target = targetSelector ? document.querySelector(targetSelector) : null;
+    const target = findTarget();
     if (!target) { setRect(null); return false; }
     const bounds = target.getBoundingClientRect();
     const next = { x: Math.max(8, bounds.left - 8), y: Math.max(8, bounds.top - 8), w: Math.min(window.innerWidth - 16, bounds.width + 16), h: Math.min(window.innerHeight - 16, bounds.height + 16) };
     setRect((current) => current && Object.keys(next).every((key) => Math.abs(current[key] - next[key]) < 1) ? current : next);
     return true;
-  }, [targetSelector]);
+  }, [findTarget]);
 
   useEffect(() => {
     if (!open || !step) return;
     if (location.pathname !== step.path) { navigate(step.path); return; }
-    const selectors = targetSelector.split(',').map((selector) => selector.trim());
-    const target = selectors.map((selector) => document.querySelector(selector)).find(Boolean);
+    const target = findTarget();
     if (!target) { setRect(null); return; }
     const bounds = target.getBoundingClientRect();
     if (bounds.top < 8 || bounds.bottom > window.innerHeight - 8) {
@@ -64,7 +79,7 @@ export default function GuideTour({ open, onFinish }) {
     const frame = requestAnimationFrame(measure);
     window.addEventListener('resize', measure);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', measure); };
-  }, [index, location.pathname, measure, navigate, open, step, targetSelector]);
+  }, [findTarget, index, location.pathname, measure, navigate, open, step]);
 
   useEffect(() => { if (open) setIndex(0); }, [open]);
   if (!open || !step) return null;
@@ -86,8 +101,8 @@ export default function GuideTour({ open, onFinish }) {
     </>}
     <section className="guide-bubble" style={bubbleStyle}>
       <button type="button" className="guide-close" onClick={onFinish} aria-label="Cerrar guía"><X size={17}/></button>
-      <div className="guide-bubble-heading"><img src="/vera-robot-saludando.png" alt=""/><div><span>Vera te guía</span><h2 id="guide-tour-title">{step.title}</h2></div></div>
-      <p>{step.text}</p>
+      <div className="guide-bubble-heading"><img src="/vera-robot-saludando.png" alt=""/><div><span>Vera te guía</span><h2 id="guide-tour-title">{stepTitle}</h2></div></div>
+      <p>{stepText}</p>
       {!rect && <small className="guide-loading">Preparando esta parte…</small>}
       <div className="guide-progress"><span style={{ width: `${((index + 1) / steps.length) * 100}%` }}/></div>
       <footer><span>{index + 1} de {steps.length}</span><div><button type="button" className="guide-skip" onClick={onFinish}>Salir</button><button type="button" className="guide-back" onClick={() => move(index - 1)} disabled={!index}><ArrowLeft size={15}/> Atrás</button><button type="button" className="guide-next" onClick={() => move(index + 1)}>{index === steps.length - 1 ? 'Terminar' : 'Siguiente'}{index < steps.length - 1 && <ArrowRight size={15}/>}</button></div></footer>
