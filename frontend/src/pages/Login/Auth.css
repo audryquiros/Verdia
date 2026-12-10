@@ -449,6 +449,10 @@
   font-size: 0.9rem;
 }
 
+.auth-card .auth-success + .auth-submit {
+  margin-top: 14px;
+}
+
 .register-terms-consent {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
