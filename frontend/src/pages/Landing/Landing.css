@@ -232,11 +232,11 @@ html {
   width: min(1000px, 135%);
   aspect-ratio: 3780 / 2497;
   transform: translate(28px, 0);
-  background: url('../../assets/landing/hero/landing-dashboard-light.svg') center / contain no-repeat;
+  background: url('../../assets/landing/hero/landing-dashboard-light.png') center / contain no-repeat;
 }
 
 :root[data-theme="dark"] .hero-device-art {
-  background-image: url('../../assets/landing/hero/landing-dashboard-dark.svg');
+  background-image: url('../../assets/landing/hero/landing-dashboard-dark.png');
 }
 .features {
   position: absolute;
