@@ -226,15 +226,18 @@ html {
   transform: none;
 }
 
-.hero-devices {
+.hero-device-art {
   position: relative;
-  z-index: 5;
+  flex: 0 0 auto;
   width: min(1000px, 135%);
-  height: auto;
-  display: block;
+  aspect-ratio: 3780 / 2497;
   transform: translate(28px, 0);
+  background: url('../../assets/landing/hero/landing-dashboard-light.svg') center / contain no-repeat;
 }
 
+:root[data-theme="dark"] .hero-device-art {
+  background-image: url('../../assets/landing/hero/landing-dashboard-dark.svg');
+}
 .features {
   position: absolute;
   z-index: 12;
@@ -330,7 +333,7 @@ html {
     font-size: 3.3333rem;
     max-width: 700px;
   }
-  .hero-devices {
+  .hero-device-art {
     width: 900px;
     transform: translate(18px, 0);
   }
@@ -426,7 +429,7 @@ html {
     height: 360px;
     margin-top: 30px;
   }
-  .hero-devices {
+  .hero-device-art {
     width: min(760px, 108%);
     transform: none;
   }
@@ -506,7 +509,7 @@ html {
     height: 248px;
     margin-top: 16px;
   }
-  .hero-devices {
+  .hero-device-art {
     width: 105%;
     max-width: 500px;
   }

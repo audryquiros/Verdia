@@ -6,22 +6,27 @@ const QUESTIONS = [
   {
     question: '¿Qué es Verdia?',
     answer:
-      'Verdia es una aplicación para organizar tus finanzas, entender mejor tus movimientos y tomar decisiones con mayor claridad.',
+      'Verdia es una aplicación para organizar tus finanzas personales mes a mes. Agregas tus cuentas y movimientos; Verdia calcula tus saldos y te muestra ingresos, gastos y resúmenes. También puedes llevar presupuestos, tarjetas, deudas, metas de ahorro y pagos de servicios. Incluye a Vera, una asistente financiera virtual que te ayuda a entender esa información.',
   },
   {
-    question: '¿Cómo me ayuda Vera?',
+    question: '¿Quién es Vera y cómo puede ayudarme?',
     answer:
-      'Vera puede analizar información, ayudarte a identificar datos relevantes y proponerte acciones. Vera propone; tú confirmas.',
+      'Vera es la asistente financiera virtual de Verdia. Puedes preguntarle por tus gastos, movimientos, presupuestos o metas. Si conectas tu correo, que es opcional, puede revisar los mensajes que autorizas y preparar propuestas de movimientos. Tú revisas y confirmas cada propuesta antes de agregarla.',
   },
   {
-    question: '¿Verdia toma decisiones por mí?',
+    question: '¿Tengo que conectar mi correo para usar Verdia?',
     answer:
-      'No. Las decisiones sobre tu dinero permanecen bajo tu control. Las propuestas de Vera requieren tu confirmación cuando corresponda.',
+      'No. Puedes empezar agregando tus cuentas y movimientos manualmente. Conectar Gmail u Outlook es opcional; si lo haces, autorizas qué cuenta usar y puedes desconectarla después.',
   },
   {
-    question: '¿Puedo empezar sin complicarme?',
+    question: '¿Verdia o Vera toman decisiones por mí?',
     answer:
-      'Sí. La experiencia de Verdia está pensada para mostrar primero lo importante y ayudarte a entender tu situación financiera sin pasos innecesarios.',
+      'No. Verdia organiza y muestra la información que registras. Vera puede ayudarte a analizarla y preparar propuestas, pero tú decides qué confirmar y qué hacer con tu dinero.',
+  },
+  {
+    question: '¿Cómo empiezo?',
+    answer:
+      'Crea tu espacio financiero, agrega una cuenta con su saldo inicial y registra tus movimientos. Con eso Verdia puede mostrarte un resumen del mes. Luego, si quieres, crea presupuestos o metas y pregúntale a Vera lo que quieras revisar.',
   },
 ];
 
@@ -55,8 +60,8 @@ export default function HelpSection() {
               <MessageCircleQuestion size={20} strokeWidth={1.8} />
             </span>
             <span className="help-contact-copy">
-              <strong>¿Quieres conocer cómo funciona Verdia?</strong>
-              <span>Te mostramos lo esencial en unos pasos.</span>
+              <strong>¿Es tu primera vez en Verdia?</strong>
+              <span>Conoce la app, a Vera y cómo empezar.</span>
             </span>
             <span className={`help-contact-arrow ${showGuide ? 'is-open' : ''}`} aria-hidden="true">
               <ArrowRight size={18} strokeWidth={1.9} />
@@ -66,24 +71,24 @@ export default function HelpSection() {
           {showGuide && (
             <div id="verdia-guide" className="help-guide">
               <div className="help-guide-head">
-                <span>ASÍ FUNCIONA VERDIA</span>
+                <span>EMPIEZA CON VERDIA</span>
                 <button type="button" onClick={() => setShowGuide(false)}>Cerrar</button>
               </div>
               <div className="help-guide-steps">
                 <div>
                   <b>01</b>
-                  <strong>Organiza</strong>
-                  <p>Reúne tus movimientos y tu información financiera en un solo lugar.</p>
+                  <strong>Prepara tu espacio</strong>
+                  <p>Agrega una cuenta y su saldo inicial para empezar tu resumen financiero.</p>
                 </div>
                 <div>
                   <b>02</b>
-                  <strong>Entiende</strong>
-                  <p>Visualiza en qué estás gastando, tus metas y lo que está pasando con tu dinero.</p>
+                  <strong>Registra y revisa</strong>
+                  <p>Anota tus movimientos y consulta tus gastos, presupuestos y metas del mes.</p>
                 </div>
                 <div>
                   <b>03</b>
-                  <strong>Decide</strong>
-                  <p>Vera puede ayudarte a analizar y proponer; tú mantienes la decisión final.</p>
+                  <strong>Conoce a Vera</strong>
+                  <p>Pregúntale por tus finanzas. Si propone un movimiento, tú lo revisas y decides si lo confirmas.</p>
                 </div>
               </div>
             </div>

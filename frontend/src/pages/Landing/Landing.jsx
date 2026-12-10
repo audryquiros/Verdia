@@ -8,7 +8,6 @@ import HelpSection from '../../components/HelpSection/HelpSection';
 import TermsModal from '../../components/TermsModal/TermsModal.jsx';
 
 import logo from '../../assets/landing/verdia-logo.svg';
-import heroDevices from '../../assets/landing/hero/img-landing.svg';
 import vine from '../../assets/landing/botanical/enredadera-horizontal.png';
 
 export default function Landing() {
@@ -61,8 +60,8 @@ export default function Landing() {
             </div>
           </div>
 
-          <div className="hero-visual" aria-label="Vista previa de Verdia en computadora y teléfono">
-            <img className="hero-devices" src={heroDevices} alt="Computadora y teléfono con una vista previa de Verdia" />
+          <div className="hero-visual" role="img" aria-label="Vista previa del dashboard de Verdia en computadora y teléfono">
+            <div className="hero-device-art" />
           </div>
         </section>
 
