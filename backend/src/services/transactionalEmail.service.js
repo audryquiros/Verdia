@@ -17,6 +17,7 @@ function createGmailClient() {
 }
 
 const gmail = createGmailClient();
+const brandLogoUrl = `${env.CORS_ORIGIN.replace(/\/+$/, '')}/verdia-email-logo.svg`;
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -41,10 +42,9 @@ function brandedEmail({ preheader, greeting, title, body, actionLabel, actionUrl
         <td align="center" style="padding:32px 16px;">
           <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4ede1;border-radius:18px;overflow:hidden;">
             <tr>
-              <td style="padding:22px 30px;background-color:#285e45;">
-                <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#a9d29a;color:#183b2b;font-size:17px;font-weight:700;">V</span>
-                <span style="display:inline-block;vertical-align:middle;margin-left:9px;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.4px;">Verdia</span>
-                <span style="display:block;margin:7px 0 0 40px;color:#dcebdd;font-size:12px;line-height:18px;">Tus finanzas, más simples</span>
+              <td style="padding:22px 30px;background-color:#f3f6ef;border-bottom:1px solid #e4ede1;">
+                <img src="${brandLogoUrl}" alt="Verdia" width="160" style="display:block;width:160px;max-width:100%;height:auto;border:0;">
+                <span style="display:block;margin-top:8px;color:#58715f;font-size:12px;line-height:18px;">Tus finanzas, más simples</span>
               </td>
             </tr>
             <tr>
@@ -83,12 +83,12 @@ function messageFor(event, payload) {
   if (event === 'welcome') return {
     to: payload.email,
     subject: 'Te damos la bienvenida a Verdia',
-    text: `${greeting}\n\nTe damos la bienvenida a Verdia. Organiza tus cuentas, movimientos y metas en un solo lugar.\n\nEntra a Verdia: ${payload.appUrl}`,
+    text: `${greeting}\n\n¡Qué gusto tenerte en Verdia! Soy Vera, tu asistente financiera. Aquí puedes organizar tus cuentas, revisar movimientos y avanzar con tus metas.\n\nCuando quieras, entra. Te acompaño paso a paso: ${payload.appUrl}`,
     html: brandedEmail({
       preheader: 'Tu espacio para organizar cuentas, movimientos y metas ya está listo.',
       greeting,
       title: '¡Te damos la bienvenida!',
-      body: '<p style="margin:0 0 12px;">Nos alegra tenerte en Verdia. Aquí puedes organizar tus cuentas, registrar movimientos y dar seguimiento a tus metas desde un solo lugar.</p><p style="margin:0;">Cuando quieras, entra y empieza a poner tus finanzas en orden.</p>',
+      body: '<p style="margin:0 0 12px;">¡Qué gusto tenerte en Verdia! Soy Vera, tu asistente financiera. Aquí puedes organizar tus cuentas, revisar movimientos y avanzar con tus metas.</p><p style="margin:0;">Cuando quieras, entra. Te acompaño paso a paso.</p>',
       actionLabel: 'Ir a Verdia',
       actionUrl: escapeHtml(payload.appUrl),
       note: 'Puedes volver a Verdia cuando quieras para revisar y actualizar tu información financiera.',
@@ -97,12 +97,12 @@ function messageFor(event, payload) {
   if (event === 'passwordReset') return {
     to: payload.email,
     subject: 'Restablece tu contraseña de Verdia',
-    text: `${greeting}\n\nRecibimos una solicitud para cambiar tu contraseña de Verdia.\n\nRestablecer contraseña: ${payload.resetUrl}\n\nEl enlace vence en 30 minutos y solo se puede usar una vez. Si no solicitaste el cambio, ignora este correo.`,
+    text: `${greeting}\n\nSoy Vera, tu asistente de Verdia. Recibí una solicitud para cambiar la contraseña de tu cuenta. Puedes elegir una nueva aquí: ${payload.resetUrl}\n\nEl enlace vence en 30 minutos y solo se puede usar una vez. Si no solicitaste este cambio, ignora este correo. Tu contraseña no cambiará.`,
     html: brandedEmail({
       preheader: 'Usa el enlace seguro para crear una contraseña nueva para tu cuenta.',
       greeting,
       title: 'Restablece tu contraseña',
-      body: '<p style="margin:0;">Recibimos una solicitud para cambiar la contraseña de tu cuenta de Verdia. Usa el botón para elegir una contraseña nueva.</p>',
+      body: '<p style="margin:0;">Soy Vera, tu asistente de Verdia. Recibí una solicitud para cambiar la contraseña de tu cuenta. Toca el botón y podrás elegir una nueva.</p>',
       actionLabel: 'Restablecer contraseña',
       actionUrl: escapeHtml(payload.resetUrl),
       note: '<strong>El enlace vence en 30 minutos y solo se puede usar una vez.</strong><br>Si no solicitaste este cambio, ignora este correo. Tu contraseña no cambiará.',
@@ -111,12 +111,12 @@ function messageFor(event, payload) {
   if (event === 'monthlyReport') return {
     to: payload.email,
     subject: `Tu resumen de Verdia está listo · ${escapeHtml(payload.period)}`,
-    text: `${greeting}\n\nTu resumen mensual de Verdia para ${payload.period} está listo.\n\nVer resumen: ${payload.reportUrl}`,
+    text: `${greeting}\n\nSoy Vera, y ya tengo listo tu resumen financiero de ${payload.period}. Entra para revisarlo con calma: ${payload.reportUrl}`,
     html: brandedEmail({
       preheader: `Tu resumen financiero de ${escapeHtml(payload.period)} ya está disponible.`,
       greeting,
       title: 'Tu resumen está listo',
-      body: `<p style="margin:0;">Ya puedes revisar el resumen mensual de tus finanzas para <strong style="color:#285e45;">${escapeHtml(payload.period)}</strong>.</p>`,
+      body: `<p style="margin:0;">Soy Vera, y ya tengo listo tu resumen financiero de <strong style="color:#285e45;">${escapeHtml(payload.period)}</strong>. Entra para revisarlo con calma.</p>`,
       actionLabel: `Ver resumen de ${escapeHtml(payload.period)}`,
       actionUrl: escapeHtml(payload.reportUrl),
       note: 'Entra a Verdia para consultar tus cifras y revisar los movimientos incluidos en el periodo.',
@@ -144,7 +144,7 @@ function encodeRawMessage(message) {
   const recipient = safeHeader(message.to);
   const subject = `=?UTF-8?B?${Buffer.from(message.subject, 'utf8').toString('base64')}?=`;
   const mime = [
-    `From: Verdia <${sender}>`,
+    `From: Vera de Verdia <${sender}>`,
     `To: ${recipient}`,
     `Subject: ${subject}`,
     'MIME-Version: 1.0',
