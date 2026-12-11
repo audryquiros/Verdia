@@ -364,10 +364,6 @@
     #102b20;
 }
 
-:root[data-theme="dark"] .auth-logo .brand-logo {
-  filter: brightness(0) invert(1);
-}
-
 :root[data-theme="dark"] .auth-title h1,
 :root[data-theme="dark"] .check,
 :root[data-theme="dark"] .auth-card > label {

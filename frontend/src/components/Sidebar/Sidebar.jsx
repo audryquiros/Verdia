@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Home, ArrowLeftRight, Wallet, WalletCards, CreditCard, HandCoins, Target, ReceiptText, BarChart3, Bot, X, RefreshCw, Shield } from 'lucide-react';
-import sidebarLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
+import sidebarLogo from '../../assets/landing/verdia-logo-color.svg';
 import { api } from '../../services/api.js';
 import { getSession, setWorkspaceMode } from '../../services/auth.js';
 import { useNavigate } from 'react-router-dom';

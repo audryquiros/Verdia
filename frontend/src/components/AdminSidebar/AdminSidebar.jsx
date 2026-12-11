@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, LayoutDashboard, Users, UserCog, BarChart3, Sparkles, LifeBuoy, Shield, ClipboardList, X } from 'lucide-react';
 import { getSession, setWorkspaceMode } from '../../services/auth.js';
 import { hasAdminPermission } from '../../utils/adminPermissions.js';
-import sidebarLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
+import sidebarLogo from '../../assets/landing/verdia-logo-color.svg';
 import './AdminSidebar.css';
 
 const items = [

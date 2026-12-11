@@ -1023,10 +1023,6 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
   border-bottom: 1px solid var(--line-soft);
 }
 
-:root[data-theme="dark"] .landing-brand img {
-  filter: brightness(0) invert(1);
-}
-
 :root[data-theme="dark"] .landing-links a,
 :root[data-theme="dark"] .hero h1,
 :root[data-theme="dark"] .feature,
