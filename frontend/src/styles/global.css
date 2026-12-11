@@ -1587,6 +1587,22 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 :root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(30) { left: 47%; top: 51%; }
 :root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(31) { left: 72%; top: 62%; }
 :root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(32) { left: 92%; top: 75%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(33) { left: 8%; top: 61%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(34) { left: 27%; top: 73%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(35) { left: 46%; top: 66%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(36) { left: 68%; top: 78%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(37) { left: 88%; top: 69%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(38) { left: 15%; top: 88%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(39) { left: 38%; top: 92%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(40) { left: 58%; top: 86%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(41) { left: 79%; top: 94%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(42) { left: 97%; top: 84%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(43) { left: 20%; top: 57%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(44) { left: 53%; top: 72%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(45) { left: 73%; top: 89%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(46) { left: 32%; top: 83%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(47) { left: 83%; top: 59%; }
+:root:not([data-theme="dark"]) .app-shell-fireflies span:nth-child(48) { left: 5%; top: 96%; }
 
 :root:not([data-theme="dark"]) .admin-shell-fireflies span:nth-child(9) { left: 12%; top: 10%; }
 :root:not([data-theme="dark"]) .admin-shell-fireflies span:nth-child(10) { left: 36%; top: 24%; }

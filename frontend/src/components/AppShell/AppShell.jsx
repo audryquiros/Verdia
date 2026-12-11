@@ -58,6 +58,8 @@ export default function AppShell(){
           <span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/>
           <span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/>
           <span/><span/><span/><span/><span/><span/><span/><span/>
+          <span/><span/><span/><span/><span/><span/><span/><span/>
+          <span/><span/><span/><span/><span/><span/><span/><span/>
         </div>
         {isDashboard && <Topbar onMenu={()=>setOpen(true)} dashboardPeriod={dashboardPeriodControl}/>}
         <main className="content">
