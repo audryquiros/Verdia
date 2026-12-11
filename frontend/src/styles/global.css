@@ -1572,6 +1572,24 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 :root:not([data-theme="dark"]) .profile-fireflies span:nth-child(6) { left: 21%; top: 79%; animation-delay: -4s; }
 :root:not([data-theme="dark"]) .profile-fireflies span:nth-child(7) { left: 61%; top: 85%; animation-delay: -8s; }
 :root:not([data-theme="dark"]) .profile-fireflies span:nth-child(8) { left: 43%; top: 61%; animation-delay: -12s; }
+
+/* Deja que la decoración de fondo se perciba a través de las superficies de tarjeta. */
+:root:not([data-theme="dark"]) #root .content :is(
+  .card, .section-card, .panel-card, .list-card, .empty-state,
+  .table-container, .movement-table, .movement-row,
+  .account-summary-card, .budget-summary-card, .debt-summary-card,
+  .goal-summary-card, .service-card, .report-card, .chart-card,
+  .profile-account-detail, .profile-notification-row,
+  .settings-panel, .settings-preference-card, .settings-info-row, .profile-card
+) {
+  background-color: rgba(255, 255, 255, .88) !important;
+}
+
+:root:not([data-theme="dark"]) #root .content .settings-preference-card,
+:root:not([data-theme="dark"]) #root .content .settings-info-row {
+  background-color: rgba(250, 253, 249, .78) !important;
+}
+
 :root:not([data-theme="dark"]) .sidebar-fireflies span:nth-child(n+5),
 :root:not([data-theme="dark"]) .admin-sidebar-fireflies span:nth-child(n+5) { display: none; }
 

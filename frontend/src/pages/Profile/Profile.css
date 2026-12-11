@@ -2,7 +2,7 @@
   position: relative;
   min-height: calc(100vh - 1px);
   padding-bottom: 18px;
-  background: var(--cream, #f3f6ef);
+  background: transparent;
 }
 .profile-content {
   position: relative;

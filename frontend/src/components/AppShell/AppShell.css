@@ -132,6 +132,7 @@
   .shell-main:has(.services-page),
   .shell-main:has(.reports-page),
   .shell-main:has(.profile-page),
+  .shell-main:has(.settings-page),
   .shell-main:has(.support-page),
   .shell-main:has(.mail-provider) {
     height: 100vh;
@@ -145,6 +146,7 @@
   .shell-main:has(.services-page) > .content,
   .shell-main:has(.reports-page) > .content,
   .shell-main:has(.profile-page) > .content,
+  .shell-main:has(.settings-page) > .content,
   .shell-main:has(.support-page) > .content,
   .shell-main:has(.mail-provider) > .content {
     height: 100vh;
@@ -168,6 +170,16 @@
   .content:has(.mail-provider) .simple-page { padding-bottom: 0; }
 
   .content:has(.profile-page) .profile-page {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .shell-main:has(.settings-page) > .content {
+    padding-bottom: 0;
+    scrollbar-gutter: stable;
+  }
+
+  .content:has(.settings-page) .settings-page {
     min-height: 0;
     padding-bottom: 0;
   }
