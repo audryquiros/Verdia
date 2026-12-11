@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Eye, ArrowRight, CreditCard, Pencil, Trash2, ChevronDown, ChevronUp, Check, X, ExternalLink, Paperclip } from 'lucide-react';
+import { Plus, Eye, ArrowRight, CreditCard, Pencil, Trash2, ChevronDown, ChevronUp, Check, X, ExternalLink, Paperclip, ImagePlus } from 'lucide-react';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import ViewSwitcher from '../../components/ViewSwitcher/ViewSwitcher.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
@@ -24,6 +24,29 @@ const BRAND_OPTIONS=[
 ];
 const BRAND_LOGOS=Object.fromEntries(BRAND_OPTIONS.map((item)=>[item.value,item.logo]));
 const emptyForm={banco:'BAC',catalogId:'',marca:'VISA',tipo:'Crédito',moneda:'CRC',alias:'',otroBanco:'',ultimosCuatro:'',limiteCredito:'',pagoPeriodo:'',pagoMinimo:'',fechaCorte:'',fechaVencimiento:'',vencimientoMes:'',vencimientoAnio:''};
+const CARD_IMAGE_MAX_BYTES=600*1024;
+function compressCardImage(file){return new Promise((resolve,reject)=>{
+  if(!['image/jpeg','image/png','image/webp'].includes(file?.type)){reject(new Error('Usa una imagen JPG, PNG o WebP.'));return;}
+  if(file.size>12*1024*1024){reject(new Error('La imagen debe pesar menos de 12 MB.'));return;}
+  const objectUrl=URL.createObjectURL(file); const image=new Image();
+  image.onload=async()=>{
+    URL.revokeObjectURL(objectUrl);
+    const canvas=document.createElement('canvas'); const scale=Math.min(1,1400/image.naturalWidth,900/image.naturalHeight);
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const context=canvas.getContext('2d'); if(!context){reject(new Error('No se pudo procesar la imagen.'));return;}
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    for(let attempt=0;attempt<5;attempt++){
+      const blob=await new Promise((done)=>canvas.toBlob(done,'image/webp',Math.max(.55,.82-attempt*.07)));
+      if(!blob){reject(new Error('No se pudo procesar la imagen.'));return;}
+      if(blob.size<=CARD_IMAGE_MAX_BYTES){
+        const reader=new FileReader(); reader.onload=()=>resolve(String(reader.result)); reader.onerror=()=>reject(new Error('No se pudo leer la imagen.')); reader.readAsDataURL(blob); return;
+      }
+      canvas.width=Math.max(1,Math.round(canvas.width*.82)); canvas.height=Math.max(1,Math.round(canvas.height*.82)); context.drawImage(image,0,0,canvas.width,canvas.height);
+    }
+    reject(new Error('No se pudo reducir la imagen lo suficiente. Prueba con otra más pequeña.'));
+  };
+  image.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(new Error('No se pudo abrir la imagen.'));}; image.src=objectUrl;
+});}
 const localDateISO=()=>{const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;};
 const BANK_PAYMENT_URLS={
   'BAC':'https://ayuda.baccredomatic.com/tarjetas_de_credito/funcionamiento_y_uso/como-pagar-mi-tarjeta-de-credito?country=es-cr',
@@ -42,7 +65,7 @@ function brandLogo(brand){return BRAND_LOGOS[brand] || null;}
 function catalogFromApi(item){return {...item,imageUrl:item.imagen_url||'',category:item.categoria||'Naturales'};}
 
 function CreditCardVisual({card,compact=false,index=0,catalog=null}){
-  const imageUrl=catalog?.imageUrl || card.imageUrl;
+  const imageUrl=card.customImageUrl || catalog?.imageUrl || card.imageUrl;
   const logo=brandLogo(card.marca);
   const updateLiquidTilt=(event)=>{
     if(compact||event.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -118,6 +141,7 @@ export default function Cards(){
   const [view,setView]=useState('wallet');
   const [modal,setModal]=useState(null);
   const [form,setForm]=useState(emptyForm);
+  const [cardImageError,setCardImageError]=useState('');
   const [pendingCardChanges,setPendingCardChanges]=useState(null);
   const [activeIndex,setActiveIndex]=useState(0);
   const [designOpen,setDesignOpen]=useState(false);
@@ -169,8 +193,9 @@ export default function Cards(){
     return()=>{window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);};
   },[designOpen]);
 
-  const openCreate=()=>{setPendingCardChanges(null);setForm({...emptyForm});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'create'});};
-  const openEdit=c=>{setPendingCardChanges(null);setForm({...emptyForm,...c,catalogId:c.catalogId||''});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'edit',id:c.id,original:{...c}});};
+  const openCreate=()=>{setPendingCardChanges(null);setCardImageError('');setForm({...emptyForm,customImageUrl:''});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'create'});};
+  const openEdit=c=>{setPendingCardChanges(null);setCardImageError('');setForm({...emptyForm,...c,customImageUrl:c.customImageUrl||'',catalogId:c.catalogId||''});setDesignCategory('Todos');setDesignOpen(false);setModal({mode:'edit',id:c.id,original:{...c}});};
+  const handleCardImage=async(file)=>{setCardImageError('');if(!file)return;try{const customImageUrl=await compressCardImage(file);setForm((current)=>({...current,customImageUrl}));}catch(error){setCardImageError(error.message||'No se pudo procesar la imagen.');}};
   const fieldLabels={alias:'Nombre de la tarjeta',banco:'Banco',marca:'Marca',ultimosCuatro:'Últimos 4 dígitos',limiteCredito:'Límite de crédito',moneda:'Moneda',pagoMinimo:'Pago mínimo',fechaCorte:'Día de corte',fechaVencimiento:'Día límite de pago',vencimientoMes:'Mes de vencimiento',vencimientoAnio:'Año de vencimiento'};
   const normalizeValue=(key,value)=>key==='limiteCredito'||key==='pagoMinimo'?String(Number(value)||0):String(value??'');
   const saveCardChanges=()=>{
@@ -189,6 +214,7 @@ export default function Cards(){
     const chosenCatalog=catalog.find((item)=>String(item.id)===String(form.catalogId));
     const original=modal.mode==='edit'?modal.original:null;
     const designChanged=!!original && String(original.catalogId||'')!==String(payload.catalogId||'');
+    payload.customImageUrl=form.customImageUrl||'';
     if(chosenCatalog){payload.imageUrl=chosenCatalog.imageUrl||'';payload.catalogNombre=chosenCatalog.nombre||'';payload.catalogCategoria=chosenCatalog.category||'';}
     else if(original&&!designChanged){payload.imageUrl=original.imageUrl||'';payload.catalogNombre=original.catalogNombre||'';payload.catalogCategoria=original.catalogCategoria||'';}
     const changes=[];
@@ -381,6 +407,12 @@ export default function Cards(){
                 </div>
                 {!filteredCatalog.length&&<div className="card-design-empty">No hay diseños en esta categoría.</div>}
               </div>,document.body)}
+            </div>
+            <div className="card-image-upload">
+              <label className="card-image-upload__button"><ImagePlus size={17}/><span>{form.customImageUrl?'Cambiar imagen':'Subir imagen propia'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>{handleCardImage(event.target.files?.[0]);event.target.value='';}}/></label>
+              {form.customImageUrl&&<button type="button" className="card-image-upload__remove" onClick={()=>{setForm((current)=>({...current,customImageUrl:''}));setCardImageError('');}}>Quitar</button>}
+              <span className="card-image-upload__hint">JPG, PNG o WebP · se ajusta automáticamente. No subas una foto que muestre el número de la tarjeta.</span>
+              {cardImageError&&<p className="card-catalog-error" role="alert">{cardImageError}</p>}
             </div>
             {catalogError&&<p className="card-catalog-error">{catalogError}</p>}
             <div className="card-derived-info card-derived-info--preview"><div><span>Saldo usado</span><strong>Se calcula con tus movimientos</strong></div><div><span>Disponible</span><strong>Se calcula con tus movimientos</strong></div></div>

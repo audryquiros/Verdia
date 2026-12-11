@@ -76,6 +76,12 @@ async function ensureCategory(db, spaceId, name, kind, transaction) {
 }
 
 export async function replaceFinanceState({ userId, data, db, transaction }) {
+  for (const card of data?.cards || []) {
+    const image = card?.customImageUrl;
+    if (image && (typeof image !== 'string' || image.length > 850_000 || !/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(image))) {
+      throw Object.assign(new Error('La imagen de la tarjeta no tiene un formato válido o supera el tamaño permitido.'), { status: 400 });
+    }
+  }
   for (const movement of data?.movements || []) {
     const validation = validateConfirmedMovementDate(movement);
     if (!validation.valid) throw Object.assign(new Error(validation.message), { status: 400 });
@@ -114,7 +120,7 @@ export async function replaceFinanceState({ userId, data, db, transaction }) {
       vencimiento_mes: Number(row.vencimientoMes) || null, vencimiento_anio: Number(row.vencimientoAnio) || null,
       cuenta_id: accounts.ids.get(String(row.accountId)) || null,
       catalogo_tarjeta_id: catalogEntry?.id || null, catalogo_codigo: catalogEntry?.codigo || null,
-      datos_adicionales: { imageUrl: row.imageUrl || null, color: row.color || null, pagoPeriodo: row.pagoPeriodo || null },
+      datos_adicionales: { imageUrl: row.imageUrl || null, customImageUrl: row.customImageUrl || null, color: row.color || null, pagoPeriodo: row.pagoPeriodo || null },
       activa: true,
     };
   }, transaction);
