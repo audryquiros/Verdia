@@ -9,7 +9,7 @@ import TermsModal from '../../components/TermsModal/TermsModal.jsx';
 import { readSettingsPreferences, saveSettingsPreferences } from '../../utils/settingsPreferences.js';
 
 import logo from '../../assets/landing/verdia-logo.svg';
-import darkLogo from '../../assets/brand/logos/verdia-sidebar-logo.png';
+import darkLogo from '../../assets/landing/verdia-logo-color.svg';
 import vine from '../../assets/landing/botanical/enredadera-horizontal.png';
 
 export default function Landing() {
