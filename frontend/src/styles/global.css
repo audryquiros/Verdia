@@ -1522,6 +1522,72 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0}
 ) {
   background-color: rgba(38, 55, 44, .58) !important;
 }
+:root:not([data-theme="dark"]) .app-shell-fireflies,
+:root:not([data-theme="dark"]) .sidebar-fireflies,
+:root:not([data-theme="dark"]) .profile-fireflies,
+:root:not([data-theme="dark"]) .admin-shell-fireflies,
+:root:not([data-theme="dark"]) .admin-sidebar-fireflies {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root:not([data-theme="dark"]) .app-shell-fireflies,
+:root:not([data-theme="dark"]) .admin-shell-fireflies {
+  z-index: 0;
+}
+
+:root:not([data-theme="dark"]) .sidebar-fireflies,
+:root:not([data-theme="dark"]) .admin-sidebar-fireflies {
+  z-index: 1;
+}
+
+:root:not([data-theme="dark"]) .profile-fireflies {
+  z-index: 0;
+}
+
+:root:not([data-theme="dark"]) :is(.app-shell-fireflies, .sidebar-fireflies, .profile-fireflies, .admin-shell-fireflies, .admin-sidebar-fireflies) span {
+  position: absolute;
+  display: block;
+  width: 11px;
+  height: 7px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(145deg, #f5d9df 4%, #e6aebd 58%, #d88fa4 100%);
+  box-shadow: 0 1px 4px rgba(121, 64, 83, .16);
+  opacity: 0;
+  animation: verdia-petal-drift 18s ease-in-out infinite;
+}
+
+:root:not([data-theme="dark"]) :is(.app-shell-fireflies, .sidebar-fireflies, .profile-fireflies, .admin-shell-fireflies, .admin-sidebar-fireflies) span:nth-child(3n) {
+  background: linear-gradient(145deg, #edf3df 4%, #c5d9a9 58%, #a9c78b 100%);
+}
+
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(1) { left: 12%; top: 17%; animation-delay: -5s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(2) { left: 31%; top: 34%; animation-delay: -9s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(3) { left: 53%; top: 21%; animation-delay: -2s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(4) { left: 78%; top: 42%; animation-delay: -7s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(5) { left: 89%; top: 68%; animation-delay: -10s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(6) { left: 21%; top: 79%; animation-delay: -4s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(7) { left: 61%; top: 85%; animation-delay: -8s; }
+:root:not([data-theme="dark"]) .profile-fireflies span:nth-child(8) { left: 43%; top: 61%; animation-delay: -12s; }
+
+@keyframes verdia-petal-drift {
+  0% { opacity: 0; transform: translate3d(0, -18px, 0) rotate(-20deg); }
+  18% { opacity: .62; }
+  52% { opacity: .42; transform: translate3d(18px, 48px, 0) rotate(110deg); }
+  82% { opacity: .5; }
+  100% { opacity: 0; transform: translate3d(-8px, 96px, 0) rotate(220deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-theme="dark"]) :is(.app-shell-fireflies, .sidebar-fireflies, .profile-fireflies, .admin-shell-fireflies, .admin-sidebar-fireflies) span {
+    animation: none;
+    opacity: .38;
+  }
+}
+
 :root[data-fireflies="false"] .app-shell-fireflies,
 :root[data-fireflies="false"] .sidebar-fireflies,
 :root[data-fireflies="false"] .admin-shell-fireflies,

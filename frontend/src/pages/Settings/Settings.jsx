@@ -131,8 +131,8 @@ export default function Settings() {
               </div>
               <div className="settings-accessibility-row settings-fireflies-row">
                 <span className="settings-preference-icon"><Sparkles size={20}/></span>
-                <span className="settings-accessibility-copy"><strong>Luciérnagas de fondo</strong><small>Activa o apaga la animación del fondo y del sidebar.</small></span>
-                <label className="settings-switch"><input type="checkbox" checked={preferences.fireflies} onChange={(event) => update('fireflies', event.target.checked)} aria-label="Mostrar luciérnagas de fondo" /><span/></label>
+                <span className="settings-accessibility-copy"><strong>Detalles flotantes</strong><small>Pétalos en modo claro y luciérnagas en modo oscuro.</small></span>
+                <label className="settings-switch"><input type="checkbox" checked={preferences.fireflies} onChange={(event) => update('fireflies', event.target.checked)} aria-label="Mostrar detalles flotantes" /><span/></label>
               </div>
               <div className="settings-section-title settings-subsection-title">
                 <h3>Tamaño del texto</h3>
