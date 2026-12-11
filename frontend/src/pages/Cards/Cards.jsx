@@ -393,6 +393,7 @@ export default function Cards(){
           <section className="card-preview-column">
             <div className="card-preview-heading"><div><span className="card-preview-eyebrow">Vista previa</span><h3>Así se verá en tu Wallet</h3></div></div>
             <CreditCardVisual card={previewCard} index={0} catalog={selectedCatalog}/>
+            <div className="card-design-row">
             <div className="card-design-select">
               <button ref={designTriggerRef} type="button" className={`card-design-trigger ${designOpen?'is-open':''}`} onClick={()=>setDesignOpen(value=>!value)} aria-expanded={designOpen}>
                 <span className="card-design-trigger__thumb">{selectedCatalog?.imageUrl?<img src={selectedCatalog.imageUrl} alt=""/>:<span className="card-catalog-option__fallback">Diseño</span>}</span>
@@ -409,11 +410,11 @@ export default function Cards(){
               </div>,document.body)}
             </div>
             <div className="card-image-upload">
-              <label className="card-image-upload__button"><ImagePlus size={17}/><span>{form.customImageUrl?'Cambiar imagen':'Subir imagen propia'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>{handleCardImage(event.target.files?.[0]);event.target.value='';}}/></label>
-              {form.customImageUrl&&<button type="button" className="card-image-upload__remove" onClick={()=>{setForm((current)=>({...current,customImageUrl:''}));setCardImageError('');}}>Quitar</button>}
-              <span className="card-image-upload__hint">JPG, PNG o WebP · se ajusta automáticamente. No subas una foto que muestre el número de la tarjeta.</span>
-              {cardImageError&&<p className="card-catalog-error" role="alert">{cardImageError}</p>}
+              <label className="card-image-upload__button" title={form.customImageUrl?'Cambiar imagen propia':'Subir imagen propia'} aria-label={form.customImageUrl?'Cambiar imagen propia':'Subir imagen propia'}><ImagePlus size={20}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>{handleCardImage(event.target.files?.[0]);event.target.value='';}}/></label>
+              {form.customImageUrl&&<button type="button" className="card-image-upload__remove" title="Quitar imagen propia" aria-label="Quitar imagen propia" onClick={()=>{setForm((current)=>({...current,customImageUrl:''}));setCardImageError('');}}><X size={17}/></button>}
             </div>
+            </div>
+            <div className="card-image-upload__details"><span className="card-image-upload__hint">JPG, PNG o WebP · se ajusta automáticamente. No subas una foto que muestre el número de la tarjeta.</span>{cardImageError&&<p className="card-catalog-error" role="alert">{cardImageError}</p>}</div>
             {catalogError&&<p className="card-catalog-error">{catalogError}</p>}
             <div className="card-derived-info card-derived-info--preview"><div><span>Saldo usado</span><strong>Se calcula con tus movimientos</strong></div><div><span>Disponible</span><strong>Se calcula con tus movimientos</strong></div></div>
           </section>

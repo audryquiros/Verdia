@@ -826,21 +826,20 @@
 .cards-page .credit-card--image {
   background: #26342b;
 }
-.cards-page .card-image-upload {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0 0 16px;
-}
+.cards-page .card-design-row { display: flex; align-items: stretch; gap: 10px; }
+.cards-page .card-design-row .card-design-select { flex: 1 1 auto; min-width: 0; }
+.cards-page .card-image-upload { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
 .cards-page .card-image-upload__button,
 .cards-page .card-image-upload__remove {
-  min-height: 40px;
+  position: relative;
+  width: 54px;
+  min-width: 44px;
+  height: 100%;
+  min-height: 54px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 13px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: 11px;
   background: var(--surface, #fff);
@@ -852,8 +851,9 @@
 .cards-page .card-image-upload__button input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cards-page .card-image-upload__button:focus-within,
 .cards-page .card-image-upload__remove:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
-.cards-page .card-image-upload__hint { flex: 1 1 100%; color: var(--text-muted, #6f7c73); font-size: .82rem; line-height: 1.45; }
-.cards-page .card-image-upload .card-catalog-error { flex-basis: 100%; margin: 0; }
+.cards-page .card-image-upload__details { margin: 7px 0 16px; }
+.cards-page .card-image-upload__hint { display: block; color: var(--text-muted, #6f7c73); font-size: .82rem; line-height: 1.45; }
+.cards-page .card-image-upload__details .card-catalog-error { margin: 4px 0 0; }
 .cards-page .credit-card__image,
 .cards-page .credit-card__overlay {
   position: absolute;
