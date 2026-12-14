@@ -4,9 +4,9 @@
 
 La pantalla de Pagos de servicios permite registrar y mantener servicios recurrentes, consultar próximos vencimientos e historial, y registrar un pago asociado a una cuenta. Los datos financieros se sincronizan con PostgreSQL mediante la API. Un pago crea un movimiento planificado y solo afecta saldos cuando la persona lo confirma.
 
-Al seleccionar un comprobante, Vera intenta leer el total pagado y su moneda. Admite JPG, PNG, WebP y PDF con texto de hasta cinco páginas, con un límite de 3 MiB por archivo para el análisis. La pantalla compara el total detectado con el monto estimado del servicio cuando las monedas coinciden. Si la lectura falla o las monedas difieren, la persona introduce el monto manualmente. Solo quedan registrados el nombre del comprobante y los datos del pago; se envía a Groq la imagen o el texto extraído para el análisis.
+Al seleccionar un comprobante, Vera intenta leer el total, su moneda y la fecha efectiva del pago. Admite JPG, PNG, WebP y PDF con texto de hasta cinco páginas, con un límite de 3 MiB por archivo para el análisis. La pantalla compara el total detectado con el monto estimado del servicio cuando las monedas coinciden y completa la fecha editable cuando puede identificarla. Los campos que requieran revisión pueden corregirse manualmente. El análisis envía a Groq la imagen o el texto extraído. Al registrar el pago se conservan el nombre del comprobante y los datos revisados.
 
-Desde **Revisar pago**, en Historial o Últimos pagos, se puede corregir el importe de un pago pendiente y guardarlo para confirmar después, o confirmar el importe revisado. La edición actualiza juntos el pago y su movimiento planificado.
+Desde **Revisar pago**, en Historial o Últimos pagos, se pueden corregir el importe y la fecha de un pago pendiente. Guardar o confirmar actualiza juntos el pago y su movimiento. La fecha revisada del pago se usa para el movimiento y el historial. El periodo del servicio al que se aplicó el comprobante se conserva.
 
 Las frecuencias disponibles son semanal, mensual, cada dos meses y anual. Los recordatorios son parte de la experiencia de la pantalla; esta guía no afirma que se envíen notificaciones externas programadas.
 

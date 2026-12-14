@@ -160,14 +160,19 @@ test('service payment submission and confirmation update payment and movement to
   });
   assert.equal(submitted.data.services[0].payments[0].movementId, 'movement-2');
   assert.equal(submitted.movement.status, 'planned');
+  assert.equal(submitted.movement.date, '2026-12-05');
 
   const review = { serviceId: 'electricity', paymentId: 'payment-2', changedAt: '2026-12-06' };
   assert.ok(applyFinanceCommand(submitted.data, { ...review, action: 'update_service_payment', amount: 0 }).error);
-  const edited = applyFinanceCommand(submitted.data, { ...review, action: 'update_service_payment', amount: 5_250.75 });
+  assert.ok(applyFinanceCommand(submitted.data, { ...review, action: 'update_service_payment', amount: 5_250.75, date: '2999-01-01' }).error);
+  const edited = applyFinanceCommand(submitted.data, { ...review, action: 'update_service_payment', amount: 5_250.75, date: '2026-11-30' });
   assert.equal(edited.data.services[0].payments[0].status, 'pending_confirmation');
   assert.equal(edited.data.services[0].payments[0].amount, 5_250.75);
   assert.equal(edited.movement.status, 'planned');
   assert.equal(edited.movement.amount, 5_250.75);
+  assert.equal(edited.movement.date, '2026-11-30');
+  assert.equal(edited.data.services[0].payments[0].date, '2026-11-30');
+  assert.equal(edited.data.services[0].payments[0].periodKey, '2026-12');
   assert.equal(submitted.movement.amount, 5_000);
 
   const confirmation = { ...review, action: 'confirm_service_payment', amount: 5_260.50 };
@@ -176,6 +181,8 @@ test('service payment submission and confirmation update payment and movement to
   assert.equal(confirmed.data.services[0].payments[0].amount, 5_260.50);
   assert.equal(confirmed.movement.status, 'confirmed');
   assert.equal(confirmed.movement.amount, 5_260.50);
+  assert.equal(confirmed.movement.date, '2026-11-30');
+  assert.equal(confirmed.data.services[0].payments[0].date, '2026-11-30');
   assert.equal(confirmed.movement.history.at(-1).action, 'confirmed');
   assert.equal(applyFinanceCommand(confirmed.data, confirmation).noChange, true);
   assert.ok(applyFinanceCommand(confirmed.data, { ...review, action: 'update_service_payment', amount: 1 }).error);

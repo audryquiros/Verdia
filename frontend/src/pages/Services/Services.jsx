@@ -83,6 +83,7 @@ const dateLabel = (date) => date ? new Date(`${date}T12:00:00`).toLocaleDateStri
 const daysUntil = (date) => Math.ceil((new Date(`${date}T12:00:00`) - new Date(`${todayISO()}T12:00:00`)) / 86400000);
 const emptyService = { name: '', provider: '', category: 'electricity', reference: '', amount: '', currency: 'CRC', frequency: 'monthly', dueDate: todayISO(), reminderDays: '3' };
 const validPaymentAmount = (amount) => Number.isFinite(amount) && amount > 0 && amount < 1e13;
+const validPaymentDate = (date) => Boolean(date && date <= todayISO());
 
 function receiptMessage(result, estimated, currency) {
   if (!result) return '';
@@ -90,7 +91,7 @@ function receiptMessage(result, estimated, currency) {
   if (result.status === 'too_large') return 'Vera puede leer archivos de hasta 3 MB. Ingresa el monto manualmente.';
   if (result.status === 'invalid') return 'Vera puede leer JPG, PNG, WebP y PDF con texto. Ingresa el monto manualmente.';
   if (result.status === 'unavailable') return 'El análisis de Vera no está disponible. Ingresa el monto manualmente.';
-  if (result.status !== 'detected') return 'Vera no pudo identificar con claridad el total pagado y su moneda. Ingresa el monto manualmente.';
+  if (result.status !== 'detected' || result.amount == null) return 'Vera no pudo identificar el monto y su moneda. Ingresa el monto manualmente.';
   const detected = `Vera detectó ${formatMoney(result.amount, result.currency)} (${result.currency}).`;
   if (result.currency !== currency) return `${detected} La moneda es distinta a la del servicio (${currency}). Revisa el monto manualmente.`;
   if (!(estimated > 0)) return `${detected} Este servicio tiene monto variable.`;
@@ -113,7 +114,7 @@ export default function Services() {
   const [providerIsOther, setProviderIsOther] = useState(false);
   const [customProvider, setCustomProvider] = useState('');
   const [paymentForm, setPaymentForm] = useState({ amount: '', date: todayISO(), file: null, accountId: '' });
-  const [reviewAmount, setReviewAmount] = useState('');
+  const [paymentReview, setPaymentReview] = useState({ amount: '', date: '' });
   const [savingPayment, setSavingPayment] = useState(false);
   const [toast, setToast] = useState(null);
   const [activeInfo, setActiveInfo] = useState(null);
@@ -139,12 +140,14 @@ export default function Services() {
     const controller = new AbortController();
     const showResult = (analysis) => {
       if (controller.signal.aborted) return;
+      const date = validPaymentDate(analysis.date) ? analysis.date : null;
       setPaymentForm((current) => current.file === receiptFile ? {
         ...current,
-        analysis,
-        amount: analysis.status === 'detected' && analysis.currency === paymentCurrency
+        analysis: { ...analysis, date },
+        amount: analysis.amount != null && analysis.currency === paymentCurrency
           ? String(analysis.amount)
           : current.amount,
+        date: !current.dateEdited && date ? date : current.date,
       } : current);
     };
     analyzeServiceReceipt(receiptFile, controller.signal).then(showResult).catch((error) => {
@@ -228,7 +231,7 @@ export default function Services() {
     const service = modalService;
     const amount = Number(paymentForm.amount);
     if (savingPayment || paymentForm.analysis?.status === 'loading' || !service || !validPaymentAmount(amount)
-      || !paymentForm.date || !paymentForm.file || !paymentForm.accountId) return;
+      || !validPaymentDate(paymentForm.date) || !paymentForm.file || !paymentForm.accountId) return;
     const paymentId = paymentForm.id;
     const movement = {
       id: paymentId,
@@ -263,16 +266,17 @@ export default function Services() {
     setToast({ message: 'Comprobante registrado. El pago queda pendiente de tu confirmación.', type: 'success' });
   };
   const openPaymentReview = (service, payment) => {
-    setReviewAmount(String(payment.amount));
+    setPaymentReview({ amount: String(payment.amount), date: payment.date });
     setModal({ type: 'review-payment', serviceId: service.id, paymentId: payment.id });
   };
   const savePaymentReview = async (confirm) => {
-    const amount = Number(reviewAmount);
-    if (savingPayment || paymentToReview?.status !== 'pending_confirmation' || !validPaymentAmount(amount)) return;
+    const amount = Number(paymentReview.amount);
+    const { date } = paymentReview;
+    if (savingPayment || paymentToReview?.status !== 'pending_confirmation' || !validPaymentAmount(amount) || !validPaymentDate(date)) return;
     setSavingPayment(true);
     const remote = await applyFinanceCommand({
       action: confirm ? 'confirm_service_payment' : 'update_service_payment',
-      serviceId: modalService.id, paymentId: paymentToReview.id, amount, date: todayISO(),
+      serviceId: modalService.id, paymentId: paymentToReview.id, amount, date,
     });
     setSavingPayment(false);
     if (remote.available && !remote.success) {
@@ -285,10 +289,10 @@ export default function Services() {
         setToast({ message: 'El movimiento del pago ya no está disponible para revisar.', type: 'error' });
         return;
       }
-      reviewServicePayment(modalService.id, paymentToReview.id, amount, confirm);
+      reviewServicePayment(modalService.id, paymentToReview.id, { amount, date, confirm });
     }
     setModal(null);
-    setToast({ message: confirm ? 'El pago fue confirmado y agregado a tus movimientos.' : 'Monto actualizado. El pago sigue pendiente de confirmar.', type: 'success' });
+    setToast({ message: confirm ? 'El pago fue confirmado y agregado a tus movimientos.' : 'Cambios guardados. El pago sigue pendiente de confirmar.', type: 'success' });
   };
   const serviceIcon = (category) => categories.find((item) => item.value === category) || categories[5];
   const latestPayments = (service) => [...(service.payments || [])].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
@@ -430,35 +434,48 @@ export default function Services() {
       {modal?.type === 'payment' && modalService && (
         <Modal title="Registrar pago" description={`Adjunta el comprobante de ${modalService.name}. El pago quedará pendiente de tu confirmación.`} size="large" onClose={() => !savingPayment && setModal(null)} className="services-modal">
           <form className="services-form" onSubmit={submitPayment}>
-            <p className="services-form-note">Al seleccionar un archivo, Vera analiza la imagen o el texto del PDF con Groq. Verdia registra el nombre del comprobante y los datos del pago.</p>
+            <p className="services-form-note">Vera lee el comprobante para detectar el monto y la fecha del pago. Puedes revisarlos y editarlos antes de registrarlo.</p>
             <div className="services-form-grid">
               <label>Monto pagado<MoneyInput required disabled={paymentForm.analysis?.status === 'loading' || savingPayment} value={paymentForm.amount} onChange={(amount) => setPaymentForm((current) => ({ ...current, amount }))} currency={paymentCurrency} placeholder="0" /></label>
-              <label>Fecha del pago<DatePicker value={paymentForm.date} onChange={(date) => setPaymentForm((current) => ({ ...current, date }))} ariaLabel="Fecha del pago" /></label>
+              <label>Fecha del pago<DatePicker value={paymentForm.date} onChange={(date) => setPaymentForm((current) => ({ ...current, date, dateEdited: true }))} ariaLabel="Fecha del pago" /></label>
               <label>Cuenta de origen<select value={paymentForm.accountId} onChange={(e) => { const accountId = e.target.value; setPaymentForm((current) => ({ ...current, accountId })); }}><option value="">Selecciona una cuenta</option>{accounts.filter((account) => account.currency === paymentCurrency).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
               <label>Comprobante<input required disabled={savingPayment} type="file" accept="image/*,.pdf" onChange={(e) => {
                 const file = e.target.files?.[0] || null;
-                setPaymentForm((current) => ({ ...current, file, amount: '', analysis: file ? { status: 'loading' } : null }));
+                setPaymentForm((current) => ({
+                  ...current, file, amount: '',
+                  date: current.analysis?.date && !current.dateEdited ? todayISO() : current.date,
+                  dateEdited: false,
+                  analysis: file ? { status: 'loading' } : null,
+                }));
               }} /></label>
             </div>
-            {paymentForm.analysis && <p className="services-form-note" role="status">{receiptMessage(paymentForm.analysis, Number(modalService.amount), paymentCurrency)}</p>}
-            <div className="services-form-footer"><button type="button" className="secondary-button" disabled={savingPayment} onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="primary-button" disabled={savingPayment || paymentForm.analysis?.status === 'loading' || !paymentForm.file || !paymentForm.accountId || !validPaymentAmount(Number(paymentForm.amount))}>Registrar comprobante</button></div>
+            {paymentForm.analysis && <p className="services-form-note" role="status">
+              {receiptMessage(paymentForm.analysis, Number(modalService.amount), paymentCurrency)}
+              {paymentForm.analysis.status !== 'loading' && (paymentForm.analysis.date
+                ? ` Fecha detectada: ${dateLabel(paymentForm.analysis.date)}.`
+                : ' Revisa la fecha del pago.')}
+            </p>}
+            {paymentForm.date > referenceDate && <p className="services-form-note" role="status">La fecha del pago no puede ser posterior a hoy.</p>}
+            <div className="services-form-footer"><button type="button" className="secondary-button" disabled={savingPayment} onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="primary-button" disabled={savingPayment || paymentForm.analysis?.status === 'loading' || !paymentForm.file || !paymentForm.accountId || !validPaymentAmount(Number(paymentForm.amount)) || !validPaymentDate(paymentForm.date)}>Registrar comprobante</button></div>
           </form>
         </Modal>
       )}
 
       {modal?.type === 'review-payment' && paymentToReview?.status === 'pending_confirmation' && (
-        <Modal title="Revisar pago" description={`Verifica el monto pagado a ${modalService.name}.`} onClose={() => !savingPayment && setModal(null)} className="services-modal">
+        <Modal title="Revisar pago" description={`Verifica el monto y la fecha del pago a ${modalService.name}.`} onClose={() => !savingPayment && setModal(null)} className="services-modal">
           <form className="services-form" onSubmit={(event) => {
             event.preventDefault();
             savePaymentReview(false);
           }}>
             {paymentToReview.receiptName && <div className="services-file-selected"><ReceiptText size={18} /><span>{paymentToReview.receiptName}</span></div>}
             <div className="services-form-grid">
-              <label>Monto pagado<MoneyInput required value={reviewAmount} onChange={setReviewAmount} currency={paymentToReview.currency} /></label>
+              <label>Monto pagado<MoneyInput required value={paymentReview.amount} onChange={(amount) => setPaymentReview((current) => ({ ...current, amount }))} currency={paymentToReview.currency} /></label>
+              <label>Fecha del pago<DatePicker value={paymentReview.date} onChange={(date) => setPaymentReview((current) => ({ ...current, date }))} ariaLabel="Fecha del pago" /></label>
             </div>
+            {paymentReview.date > referenceDate && <p className="services-form-note" role="status">La fecha del pago no puede ser posterior a hoy.</p>}
             <div className="services-form-footer services-review-footer">
-              <button type="submit" className="secondary-button" disabled={savingPayment || !validPaymentAmount(Number(reviewAmount))}>Guardar monto</button>
-              <button type="button" className="primary-button" disabled={savingPayment || !validPaymentAmount(Number(reviewAmount))} onClick={() => savePaymentReview(true)}>Confirmar pago</button>
+              <button type="submit" className="secondary-button" disabled={savingPayment || !validPaymentAmount(Number(paymentReview.amount)) || !validPaymentDate(paymentReview.date)}>Guardar cambios</button>
+              <button type="button" className="primary-button" disabled={savingPayment || !validPaymentAmount(Number(paymentReview.amount)) || !validPaymentDate(paymentReview.date)} onClick={() => savePaymentReview(true)}>Confirmar pago</button>
             </div>
           </form>
         </Modal>

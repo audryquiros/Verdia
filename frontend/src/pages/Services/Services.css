@@ -1080,10 +1080,14 @@
   overflow: auto;
 }
 .services-redesign .verdia-toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 1200;
+  bottom: 82px;
+}
+@media (max-width: 850px) {
+  .services-redesign .verdia-toast {
+    right: 12px;
+    bottom: calc(124px + max(16px, env(safe-area-inset-bottom)));
+    max-width: calc(100vw - 24px);
+  }
 }
 @media (max-width: 1150px) {
   .services-redesign .services-heading-row {

@@ -8,7 +8,7 @@ const png = {
 };
 
 function receiptPdf() {
-  const contents = 'BT /F1 12 Tf 50 700 Td (Total pagado CRC 25321.45) Tj ET';
+  const contents = 'BT /F1 12 Tf 50 700 Td (Total pagado CRC 25321.45 el 10/12/2025) Tj ET';
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -35,25 +35,32 @@ test('Vera sends extracted PDF text to the text model', async () => {
     return {
       configured: true,
       async generate({ prompt }) {
-        assert.match(JSON.parse(prompt).comprobante, /Total pagado CRC 25321.45/);
-        return { text: '{"amount":25321.45,"currency":"CRC"}' };
+        assert.match(JSON.parse(prompt).comprobante, /Total pagado CRC 25321\.45 el 10\/12\/2025/);
+        return { text: '{"amount":25321.45,"currency":"CRC","date":"2025-12-10"}' };
       },
     };
   });
-  assert.deepEqual(result, { status: 'detected', amount: 25321.45, currency: 'CRC' });
+  assert.deepEqual(result, { status: 'detected', amount: 25321.45, currency: 'CRC', date: '2025-12-10' });
 });
 
-test('Vera requests only amount and currency from the service receipt image', async () => {
+test('Vera reads the receipt image without forwarding unrelated data and discards invalid dates', async () => {
   const result = await analyzeServiceReceipt({ ...png, accountId: 'fixture-account' }, () => ({
     configured: true,
     async generate({ prompt, responseFormat }) {
       assert.equal(prompt[1].image_url.url, `data:image/png;base64,${png.contentBase64}`);
       assert.ok(!JSON.stringify(prompt).includes('fixture-account'));
       assert.deepEqual(responseFormat, { type: 'json_object' });
-      return { text: '{"amount":1200.50,"currency":"CRC","extra":"discard"}' };
+      return { text: '{"amount":1200.50,"currency":"CRC","date":"2025-02-30","extra":"discard"}' };
     },
   }));
-  assert.deepEqual(result, { status: 'detected', amount: 1200.50, currency: 'CRC' });
+  assert.deepEqual(result, { status: 'detected', amount: 1200.50, currency: 'CRC', date: null });
+});
+
+test('Vera can return a valid payment date even when it cannot read the amount', async () => {
+  const result = await analyzeServiceReceipt(png, () => ({
+    configured: true, generate: async () => ({ text: '{"amount":null,"currency":null,"date":"2025-12-10"}' }),
+  }));
+  assert.deepEqual(result, { status: 'detected', amount: null, currency: null, date: '2025-12-10' });
 });
 
 test('Vera rejects an invalid receipt and returns no amount on ambiguous or unavailable analysis', async () => {

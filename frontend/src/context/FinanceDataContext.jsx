@@ -526,23 +526,23 @@ export function FinanceDataProvider({ children, userId = null }) {
         movements: [{ ...movement, history: movement.history || [] }, ...(current.movements || [])],
       };
     }),
-    reviewServicePayment: (serviceId, paymentId, amount, confirm) => setData((current) => {
+    reviewServicePayment: (serviceId, paymentId, { amount, date, confirm }) => setData((current) => {
       const service = (current.services || []).find((item) => item.id === serviceId);
       const payment = service?.payments?.find((item) => item.id === paymentId);
       const movement = (current.movements || []).find((item) => item.id === payment?.movementId && item.status === 'planned');
       if (payment?.status !== 'pending_confirmation' || !movement) return current;
-      if (!confirm && amount === payment.amount && amount === movement.amount) return current;
+      if (!confirm && amount === payment.amount && amount === movement.amount && date === payment.date && date === movement.date) return current;
       const changedAt = today();
       return {
         ...current,
         services: (current.services || []).map((item) => item.id === serviceId ? {
           ...item,
           payments: item.payments.map((entry) => entry.id === paymentId ? {
-            ...entry, amount, ...(confirm ? { status: 'confirmed', confirmedAt: changedAt } : {}),
+            ...entry, amount, date, ...(confirm ? { status: 'confirmed', confirmedAt: changedAt } : {}),
           } : entry),
         } : item),
         movements: (current.movements || []).map((item) => item.id === movement.id ? {
-          ...item, amount, ...(confirm ? { status: 'confirmed', date: changedAt } : {}),
+          ...item, amount, date, ...(confirm ? { status: 'confirmed' } : {}),
           history: [...(item.history || []), { changedAt, ...(confirm ? { action: 'confirmed' } : {}), snapshot: item }],
         } : item),
       };

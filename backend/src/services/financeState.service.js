@@ -344,13 +344,16 @@ export function applyFinanceCommand(data, command) {
       const payment = command.payment;
       const movementInput = command.movement;
       if (!payment || !movementInput || !Number.isFinite(Number(payment.amount)) || Number(payment.amount) <= 0) return { error: 'Los datos del pago no son válidos.' };
+      const date = dateOnly(payment.date);
+      const dateValidation = validateConfirmedMovementDate({ date, status: 'confirmed' });
+      if (!dateValidation.valid) return { error: dateValidation.message };
       const account = (data.accounts || []).find((item) => item.id === movementInput.originAccountId && !item.archived);
       if (!account) return { error: 'La cuenta seleccionada no está disponible.' };
       const paymentId = payment.id || makeId('sp');
       const existing = service.payments.find((item) => item.id === paymentId);
       if (existing) return { data, noChange: true };
-      const movement = { ...movementInput, amount: Number(payment.amount), id: movementInput.id || makeId('m'), status: 'planned', serviceId: service.id, servicePaymentId: paymentId, history: movementInput.history || [] };
-      service.payments.push({ ...payment, id: paymentId, movementId: movement.id, status: 'pending_confirmation', submittedAt: changedAt });
+      const movement = { ...movementInput, date, amount: Number(payment.amount), id: movementInput.id || makeId('m'), status: 'planned', serviceId: service.id, servicePaymentId: paymentId, history: movementInput.history || [] };
+      service.payments.push({ ...payment, date, id: paymentId, movementId: movement.id, status: 'pending_confirmation', submittedAt: changedAt });
       service.lastSubmittedPeriod = payment.periodKey;
       movements.unshift(movement);
       services[serviceIndex] = service;
@@ -367,15 +370,20 @@ export function applyFinanceCommand(data, command) {
     const currentMovement = movements[movementIndex];
     const amount = command.amount === undefined && confirming ? Number(payment.amount) : command.amount;
     if (!Number.isFinite(amount) || amount <= 0 || amount >= 1e13) return { error: 'El monto pagado no es válido.' };
-    if (!confirming && amount === payment.amount && amount === currentMovement.amount) return { data, noChange: true };
+    const date = dateOnly(command.date ?? payment.date);
+    const dateValidation = validateConfirmedMovementDate({ date, status: 'confirmed' });
+    if (!dateValidation.valid) return { error: dateValidation.message };
+    if (!confirming && amount === payment.amount && amount === currentMovement.amount
+      && date === payment.date && date === currentMovement.date) return { data, noChange: true };
     const movement = {
       ...currentMovement,
       amount,
-      ...(confirming ? { status: 'confirmed', date: command.date || changedAt } : {}),
+      date,
+      ...(confirming ? { status: 'confirmed' } : {}),
       history: [...(currentMovement.history || []), { changedAt, ...(confirming ? { action: 'confirmed' } : {}), snapshot: currentMovement }],
     };
     movements[movementIndex] = movement;
-    service.payments[paymentIndex] = { ...payment, amount, ...(confirming ? { status: 'confirmed', confirmedAt: changedAt } : {}) };
+    service.payments[paymentIndex] = { ...payment, amount, date, ...(confirming ? { status: 'confirmed', confirmedAt: changedAt } : {}) };
     services[serviceIndex] = service;
     return { data: { ...data, services, movements }, movement, excludeMovementId: currentMovement.id };
   }
