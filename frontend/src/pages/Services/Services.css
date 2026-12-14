@@ -1064,6 +1064,12 @@
   color: var(--forest);
   font-size: 0.8rem;
 }
+.services-review-footer {
+  flex-wrap: wrap;
+}
+.services-file-selected span {
+  overflow-wrap: anywhere;
+}
 .services-delete-confirm p {
   margin: 0 0 18px;
   color: var(--graphite);

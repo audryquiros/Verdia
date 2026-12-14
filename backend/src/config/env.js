@@ -19,6 +19,7 @@ export const env = {
   RAG_SPACE_ID: process.env.RAG_SPACE_ID || '',
   GROQ_API_KEY: process.env.GROQ_API_KEY || '',
   GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
+  GROQ_RECEIPT_VISION_MODEL: process.env.GROQ_RECEIPT_VISION_MODEL || 'qwen/qwen3.8-27b',
   GMAIL_SENDER_CLIENT_ID: process.env.GMAIL_SENDER_CLIENT_ID || '',
   GMAIL_SENDER_CLIENT_SECRET: process.env.GMAIL_SENDER_CLIENT_SECRET || '',
   GMAIL_SENDER_REFRESH_TOKEN: process.env.GMAIL_SENDER_REFRESH_TOKEN || '',

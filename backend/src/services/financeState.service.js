@@ -334,7 +334,7 @@ export function applyFinanceCommand(data, command) {
     return { data: { ...data, debts } };
   }
 
-  if (command.action === 'create_service_payment' || command.action === 'confirm_service_payment') {
+  if (['create_service_payment', 'update_service_payment', 'confirm_service_payment'].includes(command.action)) {
     const services = [...(data.services || [])];
     const serviceIndex = services.findIndex((item) => item.id === command.serviceId);
     if (serviceIndex < 0) return { error: 'El servicio ya no está disponible.' };
@@ -347,8 +347,10 @@ export function applyFinanceCommand(data, command) {
       const account = (data.accounts || []).find((item) => item.id === movementInput.originAccountId && !item.archived);
       if (!account) return { error: 'La cuenta seleccionada no está disponible.' };
       const paymentId = payment.id || makeId('sp');
-      const movement = { ...movementInput, id: movementInput.id || makeId('m'), status: 'planned', serviceId: service.id, servicePaymentId: paymentId, history: movementInput.history || [] };
-      service.payments.push({ ...payment, id: paymentId, movementId: movement.id, submittedAt: changedAt });
+      const existing = service.payments.find((item) => item.id === paymentId);
+      if (existing) return { data, noChange: true };
+      const movement = { ...movementInput, amount: Number(payment.amount), id: movementInput.id || makeId('m'), status: 'planned', serviceId: service.id, servicePaymentId: paymentId, history: movementInput.history || [] };
+      service.payments.push({ ...payment, id: paymentId, movementId: movement.id, status: 'pending_confirmation', submittedAt: changedAt });
       service.lastSubmittedPeriod = payment.periodKey;
       movements.unshift(movement);
       services[serviceIndex] = service;
@@ -357,15 +359,25 @@ export function applyFinanceCommand(data, command) {
     const paymentIndex = service.payments.findIndex((item) => item.id === command.paymentId);
     if (paymentIndex < 0) return { error: 'El pago del servicio ya no está disponible.' };
     const payment = service.payments[paymentIndex];
-    if (payment.status === 'confirmed') return { data, movement: movements.find((item) => item.id === payment.movementId) || null, noChange: true };
+    const confirming = command.action === 'confirm_service_payment';
+    if (payment.status === 'confirmed' && confirming) return { data, noChange: true };
+    if (payment.status !== 'pending_confirmation') return { error: 'El pago ya no está pendiente de revisión.' };
     const movementIndex = movements.findIndex((item) => item.id === payment.movementId && item.status === 'planned');
-    if (movementIndex < 0) return { error: 'El movimiento del pago ya no está disponible para confirmar.' };
+    if (movementIndex < 0) return { error: 'El movimiento del pago ya no está disponible para revisar.' };
     const currentMovement = movements[movementIndex];
-    const movement = { ...currentMovement, status: 'confirmed', date: command.date || changedAt, history: [...(currentMovement.history || []), { changedAt, action: 'confirmed', snapshot: currentMovement }] };
+    const amount = command.amount === undefined && confirming ? Number(payment.amount) : command.amount;
+    if (!Number.isFinite(amount) || amount <= 0 || amount >= 1e13) return { error: 'El monto pagado no es válido.' };
+    if (!confirming && amount === payment.amount && amount === currentMovement.amount) return { data, noChange: true };
+    const movement = {
+      ...currentMovement,
+      amount,
+      ...(confirming ? { status: 'confirmed', date: command.date || changedAt } : {}),
+      history: [...(currentMovement.history || []), { changedAt, ...(confirming ? { action: 'confirmed' } : {}), snapshot: currentMovement }],
+    };
     movements[movementIndex] = movement;
-    service.payments[paymentIndex] = { ...payment, status: 'confirmed', confirmedAt: changedAt };
+    service.payments[paymentIndex] = { ...payment, amount, ...(confirming ? { status: 'confirmed', confirmedAt: changedAt } : {}) };
     services[serviceIndex] = service;
-    return { data: { ...data, services, movements }, movement };
+    return { data: { ...data, services, movements }, movement, excludeMovementId: currentMovement.id };
   }
 
   if (command.action === 'save_service') {

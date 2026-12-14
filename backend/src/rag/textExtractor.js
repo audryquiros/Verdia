@@ -13,10 +13,12 @@ async function extractDocxWithMammoth(buffer) {
   }
 }
 
-async function extractPdfWithUnpdf(buffer) {
+async function extractPdfWithUnpdf(buffer, maxPages) {
+  let pdf;
   try {
     const unpdf = await import('unpdf');
-    const pdf = await unpdf.getDocumentProxy(new Uint8Array(buffer));
+    pdf = await unpdf.getDocumentProxy(new Uint8Array(buffer));
+    if (pdf.numPages > maxPages) throw new Error('PDF exceeds the allowed page count');
     const pages = [];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
@@ -55,10 +57,12 @@ async function extractPdfWithUnpdf(buffer) {
     return pages.join('\n\n');
   } catch (error) {
     throw new Error(`PDF extraction failed: ${error.message}`);
+  } finally {
+    await pdf?.loadingTask.destroy();
   }
 }
 
-export async function extractText({ buffer, mimeType, fileName = '' }) {
+export async function extractText({ buffer, mimeType, fileName = '', maxPages = Infinity }) {
   if (!Buffer.isBuffer(buffer)) throw new Error('A file buffer is required');
 
   if (fileName.toLowerCase().endsWith('.csv') || mimeType === 'application/csv' || mimeType === 'application/vnd.ms-excel') {
@@ -75,7 +79,7 @@ export async function extractText({ buffer, mimeType, fileName = '' }) {
   }
 
   if (PDF_MIME_TYPES.has(mimeType) || fileName.toLowerCase().endsWith('.pdf')) {
-    return extractPdfWithUnpdf(buffer);
+    return extractPdfWithUnpdf(buffer, maxPages);
   }
 
   throw new Error(`Unsupported file type for text extraction: ${mimeType || fileName}`);

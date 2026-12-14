@@ -12,6 +12,7 @@ import MoneyInput, { parseMoneyInput } from '../../components/MoneyInput/MoneyIn
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx';
 import DatePicker from '../../components/DatePicker/DatePicker.jsx';
 import { formatMoney, useFinanceData } from '../../context/FinanceDataContext.jsx';
+import { analyzeServiceReceipt } from '../../services/vera.js';
 import '../SimplePage.css';
 import './Services.css';
 
@@ -81,9 +82,26 @@ const periodKey = (date) => String(date || todayISO()).slice(0, 7);
 const dateLabel = (date) => date ? new Date(`${date}T12:00:00`).toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha';
 const daysUntil = (date) => Math.ceil((new Date(`${date}T12:00:00`) - new Date(`${todayISO()}T12:00:00`)) / 86400000);
 const emptyService = { name: '', provider: '', category: 'electricity', reference: '', amount: '', currency: 'CRC', frequency: 'monthly', dueDate: todayISO(), reminderDays: '3' };
+const validPaymentAmount = (amount) => Number.isFinite(amount) && amount > 0 && amount < 1e13;
+
+function receiptMessage(result, estimated, currency) {
+  if (!result) return '';
+  if (result.status === 'loading') return 'Vera está leyendo el comprobante…';
+  if (result.status === 'too_large') return 'Vera puede leer archivos de hasta 3 MB. Ingresa el monto manualmente.';
+  if (result.status === 'invalid') return 'Vera puede leer JPG, PNG, WebP y PDF con texto. Ingresa el monto manualmente.';
+  if (result.status === 'unavailable') return 'El análisis de Vera no está disponible. Ingresa el monto manualmente.';
+  if (result.status !== 'detected') return 'Vera no pudo identificar con claridad el total pagado y su moneda. Ingresa el monto manualmente.';
+  const detected = `Vera detectó ${formatMoney(result.amount, result.currency)} (${result.currency}).`;
+  if (result.currency !== currency) return `${detected} La moneda es distinta a la del servicio (${currency}). Revisa el monto manualmente.`;
+  if (!(estimated > 0)) return `${detected} Este servicio tiene monto variable.`;
+  const difference = Math.round((result.amount - estimated) * 100);
+  const reference = formatMoney(estimated, currency);
+  if (difference === 0) return `${detected} Coincide con el monto estimado de ${reference}.`;
+  return `${detected} Son ${formatMoney(Math.abs(difference) / 100, currency)} de ${difference > 0 ? 'más' : 'menos'} respecto al monto estimado de ${reference}.`;
+}
 
 export default function Services() {
-  const { data, addService, updateService, removeService, addMovement, registerServicePayment, confirmServicePayment, applyFinanceCommand, getPeriodCalculations, periodCalculationsVersion } = useFinanceData();
+  const { data, addService, updateService, removeService, registerServicePayment, reviewServicePayment, applyFinanceCommand, getPeriodCalculations, periodCalculationsVersion } = useFinanceData();
   const services = data.services || [];
   const referenceDate = todayISO();
   const currentPeriod = periodKey(referenceDate);
@@ -95,6 +113,8 @@ export default function Services() {
   const [providerIsOther, setProviderIsOther] = useState(false);
   const [customProvider, setCustomProvider] = useState('');
   const [paymentForm, setPaymentForm] = useState({ amount: '', date: todayISO(), file: null, accountId: '' });
+  const [reviewAmount, setReviewAmount] = useState('');
+  const [savingPayment, setSavingPayment] = useState(false);
   const [toast, setToast] = useState(null);
   const [activeInfo, setActiveInfo] = useState(null);
 
@@ -109,6 +129,29 @@ export default function Services() {
   const validServiceSummary = remoteServiceSummary?.referenceDate === referenceDate ? remoteServiceSummary : null;
 
   const selected = services.find((item) => item.id === selectedId) || services[0] || null;
+  const modalService = services.find((item) => item.id === modal?.serviceId);
+  const paymentToReview = modalService?.payments?.find((item) => item.id === modal?.paymentId);
+  const receiptFile = modal?.type === 'payment' ? paymentForm.file : null;
+  const paymentCurrency = modalService?.currency || 'CRC';
+
+  useEffect(() => {
+    if (!receiptFile) return;
+    const controller = new AbortController();
+    const showResult = (analysis) => {
+      if (controller.signal.aborted) return;
+      setPaymentForm((current) => current.file === receiptFile ? {
+        ...current,
+        analysis,
+        amount: analysis.status === 'detected' && analysis.currency === paymentCurrency
+          ? String(analysis.amount)
+          : current.amount,
+      } : current);
+    };
+    analyzeServiceReceipt(receiptFile, controller.signal).then(showResult).catch((error) => {
+      showResult({ status: error.status === 400 ? 'invalid' : 'unavailable' });
+    });
+    return () => controller.abort();
+  }, [receiptFile, paymentCurrency]);
   const activeServices = services.filter((item) => item.active !== false);
   const enriched = useMemo(() => activeServices.map((service) => {
     const dueDate = nextDueDate(service);
@@ -177,15 +220,16 @@ export default function Services() {
   };
   const openPayment = (service) => {
     setSelectedId(service.id);
-    setPaymentForm({ amount: String(service.amount || ''), date: todayISO(), file: null, accountId: '' });
+    setPaymentForm({ id: `service-${crypto.randomUUID()}`, amount: '', date: todayISO(), file: null, accountId: '', analysis: null });
     setModal({ type: 'payment', serviceId: service.id });
   };
   const submitPayment = async (event) => {
     event.preventDefault();
-    const service = services.find((item) => item.id === modal.serviceId);
-    const amount = parseMoneyInput(paymentForm.amount);
-    if (!service || amount <= 0 || !paymentForm.date || !paymentForm.file || !paymentForm.accountId) return;
-    const paymentId = `service-${Date.now()}`;
+    const service = modalService;
+    const amount = Number(paymentForm.amount);
+    if (savingPayment || paymentForm.analysis?.status === 'loading' || !service || !validPaymentAmount(amount)
+      || !paymentForm.date || !paymentForm.file || !paymentForm.accountId) return;
+    const paymentId = paymentForm.id;
     const movement = {
       id: paymentId,
       date: paymentForm.date,
@@ -203,11 +247,13 @@ export default function Services() {
       note: `Comprobante adjunto: ${paymentForm.file.name}`,
     };
     const payment = {
-      amount, date: paymentForm.date, currency: service.currency || 'CRC',
+      id: paymentId, amount, date: paymentForm.date, currency: service.currency || 'CRC',
       periodKey: periodKey(nextDueDate(service) || todayISO()),
       receiptName: paymentForm.file.name, status: 'pending_confirmation',
     };
-    const remote = await applyFinanceCommand({ action: 'create_service_payment', serviceId: service.id, payment: { ...payment, id: paymentId }, movement });
+    setSavingPayment(true);
+    const remote = await applyFinanceCommand({ action: 'create_service_payment', serviceId: service.id, payment, movement });
+    setSavingPayment(false);
     if (remote.available && !remote.success) {
       setToast({ message: remote.message || 'No se pudo registrar el comprobante.', type: 'error' });
       return;
@@ -216,14 +262,33 @@ export default function Services() {
     setModal(null);
     setToast({ message: 'Comprobante registrado. El pago queda pendiente de tu confirmación.', type: 'success' });
   };
-  const confirmPayment = async (service, payment) => {
-    const remote = await applyFinanceCommand({ action: 'confirm_service_payment', serviceId: service.id, paymentId: payment.id, date: todayISO() });
+  const openPaymentReview = (service, payment) => {
+    setReviewAmount(String(payment.amount));
+    setModal({ type: 'review-payment', serviceId: service.id, paymentId: payment.id });
+  };
+  const savePaymentReview = async (confirm) => {
+    const amount = Number(reviewAmount);
+    if (savingPayment || paymentToReview?.status !== 'pending_confirmation' || !validPaymentAmount(amount)) return;
+    setSavingPayment(true);
+    const remote = await applyFinanceCommand({
+      action: confirm ? 'confirm_service_payment' : 'update_service_payment',
+      serviceId: modalService.id, paymentId: paymentToReview.id, amount, date: todayISO(),
+    });
+    setSavingPayment(false);
     if (remote.available && !remote.success) {
-      setToast({ message: remote.message || 'No se pudo confirmar el pago.', type: 'error' });
+      setToast({ message: remote.message || 'No se pudo actualizar el pago.', type: 'error' });
       return;
     }
-    if (!remote.available) confirmServicePayment(service.id, payment.id);
-    setToast({ message: 'El pago fue confirmado y agregado a tus movimientos.', type: 'success' });
+    if (!remote.available) {
+      const movement = data.movements.find((item) => item.id === paymentToReview.movementId && item.status === 'planned');
+      if (!movement) {
+        setToast({ message: 'El movimiento del pago ya no está disponible para revisar.', type: 'error' });
+        return;
+      }
+      reviewServicePayment(modalService.id, paymentToReview.id, amount, confirm);
+    }
+    setModal(null);
+    setToast({ message: confirm ? 'El pago fue confirmado y agregado a tus movimientos.' : 'Monto actualizado. El pago sigue pendiente de confirmar.', type: 'success' });
   };
   const serviceIcon = (category) => categories.find((item) => item.value === category) || categories[5];
   const latestPayments = (service) => [...(service.payments || [])].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
@@ -281,7 +346,7 @@ export default function Services() {
               <article className="services-history-row" key={payment.id}>
                 <span><strong>{service.name}</strong><small>{dateLabel(payment.date)} · {payment.status === 'confirmed' ? 'Confirmado' : 'Pendiente de confirmar'}</small></span>
                 <strong>{formatMoney(payment.amount, payment.currency)}</strong>
-                {payment.status === 'pending_confirmation' && <button type="button" onClick={() => confirmPayment(service, payment)}>Confirmar</button>}
+                {payment.status === 'pending_confirmation' && <button type="button" onClick={() => openPaymentReview(service, payment)}>Revisar pago</button>}
               </article>
             ))}
             {((tab === 'history' && services.every((service) => !(service.payments || []).length)) || (tab !== 'history' && !enriched.some((item) => tab !== 'upcoming' || (item.days !== null && item.days <= 7)))) && (
@@ -334,7 +399,7 @@ export default function Services() {
                   <span className={`services-latest-check ${payment.status === 'confirmed' ? 'confirmed' : ''}`}>{payment.status === 'confirmed' ? <Check size={15} /> : <Clock3 size={15} />}</span>
                   <span className="services-latest-copy"><strong>{payment.status === 'confirmed' ? 'Pagado' : 'Pendiente de confirmar'}</strong><small>{dateLabel(payment.date)}</small></span>
                   <strong>{formatMoney(payment.amount, payment.currency)}</strong>
-                  {payment.status === 'pending_confirmation' && <button type="button" onClick={() => confirmPayment(selected, payment)}>Confirmar</button>}
+                  {payment.status === 'pending_confirmation' && <button type="button" onClick={() => openPaymentReview(selected, payment)}>Revisar pago</button>}
                 </article>
               ))}</div> : <p className="services-no-history">Los pagos registrados aparecerán aquí.</p>}
             </>;
@@ -362,18 +427,39 @@ export default function Services() {
         </Modal>
       )}
 
-      {modal?.type === 'payment' && selected && (
-        <Modal title="Registrar pago" description={`Adjunta el comprobante de ${selected.name}. El pago quedará pendiente de tu confirmación.`} size="large" onClose={() => setModal(null)} className="services-modal">
+      {modal?.type === 'payment' && modalService && (
+        <Modal title="Registrar pago" description={`Adjunta el comprobante de ${modalService.name}. El pago quedará pendiente de tu confirmación.`} size="large" onClose={() => !savingPayment && setModal(null)} className="services-modal">
           <form className="services-form" onSubmit={submitPayment}>
+            <p className="services-form-note">Al seleccionar un archivo, Vera analiza la imagen o el texto del PDF con Groq. Verdia registra el nombre del comprobante y los datos del pago.</p>
             <div className="services-form-grid">
-              <label>Monto pagado<MoneyInput required value={paymentForm.amount} onChange={(value) => setPaymentForm({ ...paymentForm, amount: value })} currency={selected.currency} placeholder="0" /></label>
-              <label>Fecha del pago<DatePicker value={paymentForm.date} onChange={(value) => setPaymentForm({ ...paymentForm, date: value })} ariaLabel="Fecha del pago" /></label>
-              <label>Cuenta de origen<select value={paymentForm.accountId} onChange={(e) => setPaymentForm({ ...paymentForm, accountId: e.target.value })}><option value="">Selecciona una cuenta</option>{accounts.filter((account) => account.currency === selected.currency).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
-              <label>Comprobante<input required type="file" accept="image/*,.pdf" onChange={(e) => setPaymentForm({ ...paymentForm, file: e.target.files?.[0] || null })} /></label>
+              <label>Monto pagado<MoneyInput required disabled={paymentForm.analysis?.status === 'loading' || savingPayment} value={paymentForm.amount} onChange={(amount) => setPaymentForm((current) => ({ ...current, amount }))} currency={paymentCurrency} placeholder="0" /></label>
+              <label>Fecha del pago<DatePicker value={paymentForm.date} onChange={(date) => setPaymentForm((current) => ({ ...current, date }))} ariaLabel="Fecha del pago" /></label>
+              <label>Cuenta de origen<select value={paymentForm.accountId} onChange={(e) => { const accountId = e.target.value; setPaymentForm((current) => ({ ...current, accountId })); }}><option value="">Selecciona una cuenta</option>{accounts.filter((account) => account.currency === paymentCurrency).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
+              <label>Comprobante<input required disabled={savingPayment} type="file" accept="image/*,.pdf" onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                setPaymentForm((current) => ({ ...current, file, amount: '', analysis: file ? { status: 'loading' } : null }));
+              }} /></label>
             </div>
-            {paymentForm.file && <div className="services-file-selected"><ReceiptText size={18} /><span>{paymentForm.file.name}</span></div>}
-            <p className="services-form-note">Selecciona la cuenta desde la que realizaste el pago. El comprobante se selecciona en esta versión de frontend, pero el archivo aún no se almacena en un servidor. El movimiento se crea como planificado y no afecta el balance hasta confirmarlo.</p>
-            <div className="services-form-footer"><button type="button" className="secondary-button" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="primary-button" disabled={!paymentForm.file || !paymentForm.accountId || parseMoneyInput(paymentForm.amount) <= 0}>Registrar comprobante</button></div>
+            {paymentForm.analysis && <p className="services-form-note" role="status">{receiptMessage(paymentForm.analysis, Number(modalService.amount), paymentCurrency)}</p>}
+            <div className="services-form-footer"><button type="button" className="secondary-button" disabled={savingPayment} onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="primary-button" disabled={savingPayment || paymentForm.analysis?.status === 'loading' || !paymentForm.file || !paymentForm.accountId || !validPaymentAmount(Number(paymentForm.amount))}>Registrar comprobante</button></div>
+          </form>
+        </Modal>
+      )}
+
+      {modal?.type === 'review-payment' && paymentToReview?.status === 'pending_confirmation' && (
+        <Modal title="Revisar pago" description={`Verifica el monto pagado a ${modalService.name}.`} onClose={() => !savingPayment && setModal(null)} className="services-modal">
+          <form className="services-form" onSubmit={(event) => {
+            event.preventDefault();
+            savePaymentReview(false);
+          }}>
+            {paymentToReview.receiptName && <div className="services-file-selected"><ReceiptText size={18} /><span>{paymentToReview.receiptName}</span></div>}
+            <div className="services-form-grid">
+              <label>Monto pagado<MoneyInput required value={reviewAmount} onChange={setReviewAmount} currency={paymentToReview.currency} /></label>
+            </div>
+            <div className="services-form-footer services-review-footer">
+              <button type="submit" className="secondary-button" disabled={savingPayment || !validPaymentAmount(Number(reviewAmount))}>Guardar monto</button>
+              <button type="button" className="primary-button" disabled={savingPayment || !validPaymentAmount(Number(reviewAmount))} onClick={() => savePaymentReview(true)}>Confirmar pago</button>
+            </div>
           </form>
         </Modal>
       )}

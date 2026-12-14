@@ -9,6 +9,7 @@ Este pack registra decisiones y controles del producto, no crea por sí mismo un
 - [`../adr/0001-modelo-y-proveedor-de-ia.md`](../adr/0001-modelo-y-proveedor-de-ia.md): proveedor y datos enviados a Vera.
 - [`../adr/0002-decisiones-y-propuestas-de-vera.md`](../adr/0002-decisiones-y-propuestas-de-vera.md): límites de decisión y confirmación humana.
 - [`../adr/0003-residencia-y-flujo-de-datos.md`](../adr/0003-residencia-y-flujo-de-datos.md): persistencia y transferencias externas pendientes de evidencias.
+- [`../adr/0004-analisis-de-comprobantes-de-servicios.md`](../adr/0004-analisis-de-comprobantes-de-servicios.md): lectura de comprobantes y datos enviados a Groq.
 - [`../../AGENTS.md`](../../AGENTS.md): reglas para que agentes y colaboradores respeten decisiones y límites del proyecto.
 - [`../rag/legal/`](../rag/legal/): documentos legales y revisiones históricas; consultar vigencia y estado antes de reutilizarlos.
 
