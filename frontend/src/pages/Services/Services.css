@@ -1083,17 +1083,6 @@
   max-height: 70vh;
   overflow: auto;
 }
-.services-redesign .verdia-toast {
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  bottom: auto;
-}
-@media (max-width: 850px) {
-  .services-redesign .verdia-toast {
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    right: 12px;
-    max-width: calc(100vw - 24px);
-  }
-}
 @media (max-width: 1150px) {
   .services-redesign .services-heading-row {
     align-items: stretch;

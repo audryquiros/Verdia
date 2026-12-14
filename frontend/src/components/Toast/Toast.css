@@ -1,7 +1,7 @@
 .verdia-toast {
   position: fixed;
+  top: calc(24px + env(safe-area-inset-top, 0px));
   right: 24px;
-  bottom: 24px;
   z-index: 1200;
   display: flex;
   align-items: center;
@@ -64,14 +64,14 @@
 }
 
 @keyframes verdia-toast-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 850px) {
   .verdia-toast {
+    top: calc(12px + env(safe-area-inset-top, 0px));
     right: 12px;
-    bottom: 12px;
     max-width: calc(100vw - 24px);
   }
 }
