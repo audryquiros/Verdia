@@ -335,13 +335,20 @@ export default function Services() {
             {(tab === 'history' ? [] : enriched.filter((item) => tab !== 'upcoming' || (item.days !== null && item.days <= 7))).map((service) => {
               const { Icon, label } = serviceIcon(service.category);
               const isSelected = selected?.id === service.id;
+              const periodPayments = (service.payments || []).filter((payment) => payment.periodKey === service.currentPeriod);
+              const isPaid = periodPayments.some((payment) => payment.status === 'confirmed');
+              const needsConfirmation = periodPayments.some((payment) => payment.status === 'pending_confirmation');
+              const isDue = service.days !== null && service.days <= 3;
+              const status = isPaid ? 'paid' : needsConfirmation ? 'pending' : isDue ? 'due' : 'upcoming';
+              const statusLabel = { paid: 'Pagado', pending: 'Por confirmar', due: 'Por pagar', upcoming: 'Próximo' }[status];
+              const dueLabel = service.days === null ? 'Sin fecha' : service.days === 0 ? 'Vence hoy' : service.days > 0 ? `Vence en ${service.days} días` : `Venció hace ${Math.abs(service.days)} días`;
               return (
                 <button type="button" key={service.id} className={`services-record ${isSelected ? 'selected' : ''}`} onClick={() => setSelectedId(service.id)}>
                   <span className={`services-record-icon services-tone-${service.category}`}><Icon size={21} /></span>
                   <span className="services-record-copy"><strong>{service.name}</strong><small>{service.provider || 'Proveedor por definir'}</small></span>
-                  <span className="services-record-due"><CalendarDays size={15} />{service.submitted ? 'Comprobante enviado' : service.days === 0 ? 'Vence hoy' : service.days > 0 ? `Vence en ${service.days} días` : `Venció hace ${Math.abs(service.days)} días`}</span>
+                  <span className="services-record-due"><CalendarDays size={15} />{isPaid ? 'Pago confirmado' : needsConfirmation ? 'Falta confirmar el pago' : dueLabel}</span>
                   <strong className="services-record-amount">{service.amount ? formatMoney(service.amount, service.currency) : 'Monto variable'}</strong>
-                  <span className={`services-status ${service.submitted ? 'status-pending' : service.days !== null && service.days <= 3 ? 'status-due' : 'status-upcoming'}`}>{service.submitted ? 'En revisión' : service.days !== null && service.days <= 3 ? 'Por pagar' : 'Próximo'}</span>
+                  <span className={`services-status status-${status}`}>{statusLabel}</span>
                   <ArrowRight size={17} className="services-record-arrow" />
                 </button>
               );
