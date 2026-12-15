@@ -52,25 +52,36 @@
 
 .help-contact {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 18px;
-  gap: 13px;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  gap: 12px;
   align-items: center;
   margin-top: 28px;
-  padding: 15px 17px;
-  border: 1px solid rgba(40, 94, 69, .09);
-  border-radius: 18px;
-  background: rgba(228, 237, 225, .55);
+  padding: 12px 16px 12px 12px;
+  border: 1px solid rgba(40, 94, 69, .22);
+  border-radius: 16px;
+  background: rgba(228, 237, 225, .8);
   color: var(--forest);
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
-.help-contact-icon {
-  width: 42px;
-  height: 42px;
+.help-contact:hover { background: #dcebd8; border-color: var(--forest); }
+.help-contact:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+
+.help-contact .help-contact-icon {
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 13px;
-  background: #fff;
+  border-radius: 50%;
+  background: #285e45;
+  color: #fff;
 }
+
+.help-contact-icon svg, .help-contact-arrow svg { display: block; }
+.help-contact .help-contact-arrow { display: grid; place-items: center; }
+:root[data-theme="dark"] .help-contact .help-contact-icon { background: #285e45; color: #fff; }
 
 .help-contact strong,
 .help-contact span {
