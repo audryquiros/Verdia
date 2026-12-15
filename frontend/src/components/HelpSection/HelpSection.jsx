@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Play, X } from 'lucide-react';
 import introVideo from '../../assets/landing/video/verdia-introduccion.mp4?url';
 import './HelpSection.css';
@@ -35,14 +35,25 @@ export default function HelpSection() {
   const [openIndex, setOpenIndex] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const videoDialog = useRef(null);
+  const videoPlayer = useRef(null);
   const guideButton = useRef(null);
 
-  useEffect(() => {
-    if (!showGuide) return;
-    const dialog = videoDialog.current;
-    dialog?.showModal();
-    return () => { dialog?.close(); guideButton.current?.focus(); };
-  }, [showGuide]);
+  function openGuide() {
+    videoDialog.current.showModal();
+    setShowGuide(true);
+    const video = videoPlayer.current;
+    video.muted = false;
+    // Native controls remain available if the browser blocks playback.
+    video.play().catch(() => {});
+  }
+
+  function stopGuide() {
+    const video = videoPlayer.current;
+    video.pause();
+    video.currentTime = 0;
+    setShowGuide(false);
+    guideButton.current?.focus();
+  }
 
   function toggle(index) {
     setOpenIndex((current) => (current === index ? -1 : index));
@@ -63,7 +74,7 @@ export default function HelpSection() {
             ref={guideButton}
             type="button"
             className="help-contact"
-            onClick={() => setShowGuide(true)}
+            onClick={openGuide}
             aria-expanded={showGuide}
             aria-controls="verdia-guide"
           >
@@ -79,15 +90,13 @@ export default function HelpSection() {
             </span>
           </button>
 
-          {showGuide && (
-            <dialog ref={videoDialog} id="verdia-guide" className="help-video-dialog" aria-labelledby="verdia-video-title" onCancel={() => setShowGuide(false)} onClick={(event) => { if (event.target === event.currentTarget) setShowGuide(false); }}>
-              <div className="help-video-header">
-                <strong id="verdia-video-title">Conoce Verdia</strong>
-                <button type="button" autoFocus onClick={() => setShowGuide(false)} aria-label="Cerrar video"><X size={20} /></button>
-              </div>
-              <video controls playsInline preload="none" src={introVideo}>Tu navegador no puede reproducir este video.</video>
-            </dialog>
-          )}
+          <dialog ref={videoDialog} id="verdia-guide" className="help-video-dialog" aria-labelledby="verdia-video-title" onClose={stopGuide} onClick={(event) => { if (event.target === event.currentTarget) videoDialog.current.close(); }}>
+            <div className="help-video-header">
+              <strong id="verdia-video-title">Conoce Verdia</strong>
+              <button type="button" onClick={() => videoDialog.current.close()} aria-label="Cerrar video"><X size={20} /></button>
+            </div>
+            <video ref={videoPlayer} controls playsInline preload="none" src={introVideo}>Tu navegador no puede reproducir este video.</video>
+          </dialog>
         </div>
 
         <div className="help-faq" aria-label="Preguntas frecuentes">
