@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, MessageCircleQuestion } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Play, X } from 'lucide-react';
+import introVideo from '../../assets/landing/video/verdia-introduccion.mp4?url';
 import './HelpSection.css';
 
 const QUESTIONS = [
@@ -33,6 +34,15 @@ const QUESTIONS = [
 export default function HelpSection() {
   const [openIndex, setOpenIndex] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
+  const videoDialog = useRef(null);
+  const guideButton = useRef(null);
+
+  useEffect(() => {
+    if (!showGuide) return;
+    const dialog = videoDialog.current;
+    dialog?.showModal();
+    return () => { dialog?.close(); guideButton.current?.focus(); };
+  }, [showGuide]);
 
   function toggle(index) {
     setOpenIndex((current) => (current === index ? -1 : index));
@@ -50,18 +60,19 @@ export default function HelpSection() {
           </p>
 
           <button
+            ref={guideButton}
             type="button"
             className="help-contact"
-            onClick={() => setShowGuide((current) => !current)}
+            onClick={() => setShowGuide(true)}
             aria-expanded={showGuide}
             aria-controls="verdia-guide"
           >
             <span className="help-contact-icon" aria-hidden="true">
-              <MessageCircleQuestion size={20} strokeWidth={1.8} />
+              <Play size={20} strokeWidth={1.8} />
             </span>
             <span className="help-contact-copy">
               <strong>¿Es tu primera vez en Verdia?</strong>
-              <span>Conoce la app, a Vera y cómo empezar.</span>
+              <span>Mira el video y conoce cómo empezar.</span>
             </span>
             <span className={`help-contact-arrow ${showGuide ? 'is-open' : ''}`} aria-hidden="true">
               <ArrowRight size={18} strokeWidth={1.9} />
@@ -69,29 +80,13 @@ export default function HelpSection() {
           </button>
 
           {showGuide && (
-            <div id="verdia-guide" className="help-guide">
-              <div className="help-guide-head">
-                <span>EMPIEZA CON VERDIA</span>
-                <button type="button" onClick={() => setShowGuide(false)}>Cerrar</button>
+            <dialog ref={videoDialog} id="verdia-guide" className="help-video-dialog" aria-labelledby="verdia-video-title" onCancel={() => setShowGuide(false)} onClick={(event) => { if (event.target === event.currentTarget) setShowGuide(false); }}>
+              <div className="help-video-header">
+                <strong id="verdia-video-title">Conoce Verdia</strong>
+                <button type="button" autoFocus onClick={() => setShowGuide(false)} aria-label="Cerrar video"><X size={20} /></button>
               </div>
-              <div className="help-guide-steps">
-                <div>
-                  <b>01</b>
-                  <strong>Prepara tu espacio</strong>
-                  <p>Agrega una cuenta y su saldo inicial para empezar tu resumen financiero.</p>
-                </div>
-                <div>
-                  <b>02</b>
-                  <strong>Registra y revisa</strong>
-                  <p>Anota tus movimientos y consulta tus gastos, presupuestos y metas del mes.</p>
-                </div>
-                <div>
-                  <b>03</b>
-                  <strong>Conoce a Vera</strong>
-                  <p>Pregúntale por tus finanzas. Si propone un movimiento, tú lo revisas y decides si lo confirmas.</p>
-                </div>
-              </div>
-            </div>
+              <video controls playsInline preload="none" src={introVideo}>Tu navegador no puede reproducir este video.</video>
+            </dialog>
           )}
         </div>
 
